@@ -25,7 +25,6 @@ function LeaderboardPage() {
   }, [loadLeaderboard]);
 
   const podium = players.slice(0, 3);
-  const rest = players.slice(3);
 
   return (
     <section className="relative min-h-[70vh] overflow-hidden bg-gradient-to-b from-crimson-950 via-crimson-900 to-black py-12 sm:py-16">
