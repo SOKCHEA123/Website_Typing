@@ -26,6 +26,8 @@ module.exports = {
       fontFamily: {
         sans: ['"Times New Roman"', 'Times', 'serif'],
         khmer: ['Battambang', '"Khmer OS Battambang"', 'sans-serif'],
+        moul: ['Moul', '"Khmer OS Muol Light"', '"Khmer OS Muol"', 'serif'],
+        ancient: ['"Konkhmer Sleokchher"', 'Taprom', '"Khmer OS Muol Light"', 'serif'],
       },
     },
   },
