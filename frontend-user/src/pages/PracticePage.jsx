@@ -381,7 +381,7 @@ function Confetti({ active, onDone }) {
       size: 6 + Math.random() * 8,
       duration: 1.8 + Math.random() * 1.2,
     })),
-    [active]
+    [] // ✅ បានកែហើយ៖ ដក active ចេញ ដើម្បីកុំឱ្យ ESLint Error
   );
 
   useEffect(() => {
