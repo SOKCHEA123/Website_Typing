@@ -3,6 +3,7 @@ import Header from './components/Layout/Header';
 import HeroSection from './components/Home/HeroSection';
 import ArenaShowcase from './components/Home/ArenaShowcase';
 import Footer from './components/Layout/Footer';
+import Telegram from './components/Telegram/Telegram'; // ✅ បន្ថែម Import នៅទីនេះ
 import PracticePage from './pages/PracticePage';
 import ChallengePage from './pages/ChallengePage';
 import LeaderboardPage from './pages/LeaderboardPage';
@@ -15,7 +16,6 @@ function App() {
   const [lang, setLang] = useState('KH');
   const [user, setUser] = useState(null);
 
-  // ទាញយកទិន្នន័យ User ពី localStorage ពេល Refresh ទំព័រ
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
@@ -31,7 +31,6 @@ function App() {
     setActiveTab(tab);
   };
 
-  // មុខងារចូលគណនី (Login)
   const handleLogin = async ({ email, password }) => {
     const data = await authService.login(email, password);
     const loggedInUser = (data && data.user) || { email };
@@ -40,14 +39,11 @@ function App() {
     navigate('Home');
   };
 
-  // មុខងារចុះឈ្មោះ (Register)
   const handleRegister = async ({ username, email, password }) => {
     await authService.register(username, email, password);
-    // ចូលគណនីស្វ័យប្រវត្តិក្រោយចុះឈ្មោះជោគជ័យ ឬប្តូរទៅផ្ទាំង Login
     navigate('Login');
   };
 
-  // មុខងារចាកចេញ (Logout)
   const handleLogout = () => {
     authService.logout();
     setUser(null);
@@ -97,6 +93,9 @@ function App() {
       </main>
 
       <Footer onNavigate={navigate} />
+
+      {/* ✅ ដាក់ Telegram នៅជ្រុងខាងក្រោមស្តាំ */}
+      <Telegram />
     </div>
   );
 }
