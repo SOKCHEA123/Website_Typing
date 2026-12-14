@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TypingTest from '../components/Typing/TypingTest';
 import { khmerLessons } from '../data/typingData';
 import { saveTypingResult } from '../services/typingService';
+
+const STORAGE_LESSON_KEY = 'khmer_typing_last_lesson_id';
 
 /* ── Decorative floating Khmer letters ── */
 const FLOATING_GLYPHS = [
@@ -25,50 +27,125 @@ const DOTS = Array.from({ length: 18 }, (_, i) => ({
 }));
 
 /* ══════════════════════════════════════════════
-   KHMER KEYBOARD LAYOUT MAPPING
+   KHMER KEYBOARD LAYOUT MAPPING (NORMAL + SHIFT)
 ══════════════════════════════════════════════ */
 const KEYBOARD_ROWS = [
   // Row 1
   [
-    { code: '`', kh: '«' }, { code: '1', kh: '១' }, { code: '2', kh: '២' }, { code: '3', kh: '៣' }, 
-    { code: '4', kh: '៤' }, { code: '5', kh: '៥' }, { code: '6', kh: '៦' }, { code: '7', kh: '៧' }, 
-    { code: '8', kh: '៨' }, { code: '9', kh: '៩' }, { code: '0', kh: '០' }, { code: '-', kh: '-' }, 
-    { code: '=', kh: '=' }, { code: 'Backspace', kh: 'លុប', flex: 'flex-[2]' }
+    { code: '`', kh: '«', shiftKh: '»' },
+    { code: '1', kh: '១', shiftKh: '!' },
+    { code: '2', kh: '២', shiftKh: 'ៗ' },
+    { code: '3', kh: '៣', shiftKh: '"' },
+    { code: '4', kh: '៤', shiftKh: '៛' },
+    { code: '5', kh: '៥', shiftKh: '%' },
+    { code: '6', kh: '៦', shiftKh: '៍' },
+    { code: '7', kh: '៧', shiftKh: '័' },
+    { code: '8', kh: '៨', shiftKh: '៏' },
+    { code: '9', kh: '៩', shiftKh: '(' },
+    { code: '0', kh: '០', shiftKh: ')' },
+    { code: '-', kh: '-', shiftKh: '៌' },
+    { code: '=', kh: '=', shiftKh: '៎' },
+    { code: 'Backspace', kh: 'លុប', shiftKh: 'លុប', flex: 'flex-[2]' },
   ],
   // Row 2
   [
-    { code: 'Tab', kh: 'Tab', flex: 'flex-[1.5]' },
-    { code: 'q', kh: 'ឆ' }, { code: 'w', kh: 'ឹ' }, { code: 'e', kh: 'ើ' }, { code: 'r', kh: 'ភ' }, 
-    { code: 't', kh: 'រ' }, { code: 'y', kh: 'ត' }, { code: 'u', kh: 'យ' }, { code: 'i', kh: 'ុ' }, 
-    { code: 'o', kh: 'វ' }, { code: 'p', kh: 'ប' }, { code: '[', kh: 'ន' }, { code: ']', kh: 'ម' }, 
-    { code: '\\', kh: '្', flex: 'flex-[1.5]' }
+    { code: 'Tab', kh: 'Tab', shiftKh: 'Tab', flex: 'flex-[1.5]' },
+    { code: 'q', kh: 'ឆ', shiftKh: 'ឈ' },
+    { code: 'w', kh: 'ឹ', shiftKh: 'ឺ' },
+    { code: 'e', kh: 'ើ', shiftKh: 'ែ' },
+    { code: 'r', kh: 'ភ', shiftKh: 'ឬ' },
+    { code: 't', kh: 'រ', shiftKh: 'ឫ' },
+    { code: 'y', kh: 'ត', shiftKh: 'ទ' },
+    { code: 'u', kh: 'យ', shiftKh: 'ូ' },
+    { code: 'i', kh: 'ុ', shiftKh: 'ី' },
+    { code: 'o', kh: 'វ', shiftKh: 'ៅ' },
+    { code: 'p', kh: 'ប', shiftKh: 'ផ' },
+    { code: '[', kh: 'ន', shiftKh: 'ៀ' },
+    { code: ']', kh: 'ម', shiftKh: 'ឿ' },
+    { code: '\\', kh: '្', shiftKh: '៖', flex: 'flex-[1.5]' },
   ],
   // Row 3
   [
-    { code: 'CapsLock', kh: 'Caps', flex: 'flex-[1.8]' },
-    { code: 'a', kh: 'អ' }, { code: 's', kh: '់' }, { code: 'd', kh: 'ិ' }, { code: 'f', kh: 'ទ' }, 
-    { code: 'g', kh: 'ផ' }, { code: 'h', kh: '។' }, { code: 'j', kh: 'ស' }, { code: 'k', kh: 'ដ' }, 
-    { code: 'l', kh: 'ថ' }, { code: ';', kh: 'ង' }, { code: "'", kh: 'ហ' }, 
-    { code: 'Enter', kh: 'បញ្ចូល', flex: 'flex-[2.2]' }
+    { code: 'CapsLock', kh: 'Caps', shiftKh: 'Caps', flex: 'flex-[1.8]' },
+    { code: 'a', kh: 'អ', shiftKh: 'ាំ' },
+    { code: 's', kh: '់', shiftKh: 'ៃ' },
+    { code: 'd', kh: 'ិ', shiftKh: 'ី' },
+    { code: 'f', kh: 'ទ', shiftKh: 'ធ' },
+    { code: 'g', kh: 'ផ', shiftKh: 'ព' },
+    { code: 'h', kh: '។', shiftKh: 'ហ' },
+    { code: 'j', kh: 'ស', shiftKh: '្ស' },
+    { code: 'k', kh: 'ដ', shiftKh: 'ឌ' },
+    { code: 'l', kh: 'ថ', shiftKh: 'ឋ' },
+    { code: ';', kh: 'ង', shiftKh: 'ញ' },
+    { code: "'", kh: 'ហ', shiftKh: '៉' },
+    { code: 'Enter', kh: 'បញ្ចូល', shiftKh: 'បញ្ចូល', flex: 'flex-[2.2]' },
   ],
   // Row 4
   [
-    { code: 'Shift', kh: 'Shift', flex: 'flex-[2.3]' },
-    { code: 'z', kh: 'ព' }, { code: 'x', kh: 'ោ' }, { code: 'c', kh: 'ះ' }, { code: 'v', kh: 'ឫ' }, 
-    { code: 'b', kh: 'ឈ' }, { code: 'n', kh: 'ខ' }, { code: 'm', kh: 'ៃ' }, { code: ',', kh: 'ច' }, 
-    { code: '.', kh: 'ហ' }, { code: '/', kh: '។' }, 
-    { code: 'ShiftRight', kh: 'Shift', flex: 'flex-[2.7]' }
+    { code: 'Shift', kh: 'Shift', shiftKh: 'Shift', flex: 'flex-[2.3]' },
+    { code: 'z', kh: 'ព', shiftKh: 'ឍ' },
+    { code: 'x', kh: 'ោ', shiftKh: 'ៅ' },
+    { code: 'c', kh: 'ះ', shiftKh: 'ច' },
+    { code: 'v', kh: 'ឫ', shiftKh: 'ឬ' },
+    { code: 'b', kh: 'ឈ', shiftKh: 'ញ' },
+    { code: 'n', kh: 'ខ', shiftKh: 'ខ្' },
+    { code: 'm', kh: 'ៃ', shiftKh: 'ំ' },
+    { code: ',', kh: 'ច', shiftKh: '៖' },
+    { code: '.', kh: 'ហ', shiftKh: '។' },
+    { code: '/', kh: '។', shiftKh: '៊' },
+    { code: 'ShiftRight', kh: 'Shift', shiftKh: 'Shift', flex: 'flex-[2.7]' },
   ],
   // Row 5
   [
-    { code: 'Control', kh: 'Ctrl', flex: 'flex-[1.5]' },
-    { code: 'Alt', kh: 'Alt', flex: 'flex-[1.2]' },
-    { code: 'Meta', kh: 'Win', flex: 'flex-[1.2]' },
-    { code: ' ', kh: 'ចន្លោះ', flex: 'flex-[6]' },
-    { code: 'AltRight', kh: 'Alt', flex: 'flex-[1.2]' },
-    { code: 'ControlRight', kh: 'Ctrl', flex: 'flex-[1.5]' }
-  ]
+    { code: 'Control', kh: 'Ctrl', shiftKh: 'Ctrl', flex: 'flex-[1.5]' },
+    { code: 'Alt', kh: 'Alt', shiftKh: 'Alt', flex: 'flex-[1.2]' },
+    { code: 'Meta', kh: 'Win', shiftKh: 'Win', flex: 'flex-[1.2]' },
+    { code: ' ', kh: 'ចន្លោះ', shiftKh: 'ចន្លោះ', flex: 'flex-[6]' },
+    { code: 'AltRight', kh: 'Alt', shiftKh: 'Alt', flex: 'flex-[1.2]' },
+    { code: 'ControlRight', kh: 'Ctrl', shiftKh: 'Ctrl', flex: 'flex-[1.5]' },
+  ],
 ];
+
+const COPY = {
+  KH: {
+    badge: 'មេរៀនហ្វឹកហាត់',
+    title: 'ហ្វឹកហាត់វាយអក្សរខ្មែរតាមលំដាប់',
+    subtitle: 'ជ្រើសរើសមេរៀន ហើយវាយតាមអត្ថបទ ដើម្បីវាស់ល្បឿន និងភាពត្រឹមត្រូវរបស់អ្នក។',
+    progressLabel: 'វឌ្ឍនភាពមេរៀន',
+    totalLessons: 'មេរៀនសរុប',
+    currentLevel: 'កម្រិតបច្ចុប្បន្ន',
+    targetWpm: 'គោលដៅ WPM',
+    pickLesson: 'ជ្រើសរើសមេរៀន',
+    goalPrefix: 'គោលដៅ',
+    practicing: 'កំពុងហាត់',
+    startLesson: 'ចាប់ផ្តើម →',
+    prevLesson: '← មេរៀនមុន',
+    nextLesson: 'មេរៀនបន្ទាប់ →',
+    savedNotice: 'បានរក្សាទុកលទ្ធផលហ្វឹកហាត់រួចរាល់!',
+    tryKeyboard: 'សាកល្បងចុចលើក្តារចុចរបស់អ្នក',
+    shiftHint: 'សង្កត់ Shift ដើម្បីមើលជួរលើ',
+    saveError: 'មិនអាចរក្សាទុកលទ្ធផលបានទេ។',
+  },
+  EN: {
+    badge: 'Practice Lessons',
+    title: 'Progressive Khmer Typing Practice',
+    subtitle: 'Select a lesson and type along to build speed and accuracy.',
+    progressLabel: 'Lesson Progress',
+    totalLessons: 'Total Lessons',
+    currentLevel: 'Current Level',
+    targetWpm: 'Target WPM',
+    pickLesson: 'Choose a Lesson',
+    goalPrefix: 'Target',
+    practicing: 'Active',
+    startLesson: 'Start →',
+    prevLesson: '← Previous',
+    nextLesson: 'Next Lesson →',
+    savedNotice: 'Practice result saved!',
+    tryKeyboard: 'Try pressing keys on your keyboard',
+    shiftHint: 'Hold Shift for upper layer',
+    saveError: 'Unable to save result.',
+  },
+};
 
 /* ── Corner ornament ── */
 function CornerOrnament({ className = '' }) {
@@ -83,26 +160,29 @@ function CornerOrnament({ className = '' }) {
 /* ══════════════════════════════════════════════
    INTERACTIVE KHMER KEYBOARD
 ══════════════════════════════════════════════ */
-function InteractiveKeyboard() {
+function InteractiveKeyboard({ lang = 'KH' }) {
+  const t = COPY[lang] || COPY.KH;
   const [activeKeys, setActiveKeys] = useState(new Set());
+  const [shiftPressed, setShiftPressed] = useState(false);
+
+  const normalizeKey = (e) => {
+    let keyName = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (keyName === 'Shift' && e.location === 2) keyName = 'ShiftRight';
+    if (keyName === 'Control' && e.location === 2) keyName = 'ControlRight';
+    if (keyName === 'Alt' && e.location === 2) keyName = 'AltRight';
+    return keyName;
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Normalize key name (spacebar is ' ', others are lowercase or specific names)
-      let keyName = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (keyName === 'Shift' && e.location === 2) keyName = 'ShiftRight';
-      if (keyName === 'Control' && e.location === 2) keyName = 'ControlRight';
-      if (keyName === 'Alt' && e.location === 2) keyName = 'AltRight';
-      
+      if (e.key === 'Shift') setShiftPressed(true);
+      const keyName = normalizeKey(e);
       setActiveKeys((prev) => new Set(prev).add(keyName));
     };
 
     const handleKeyUp = (e) => {
-      let keyName = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (keyName === 'Shift' && e.location === 2) keyName = 'ShiftRight';
-      if (keyName === 'Control' && e.location === 2) keyName = 'ControlRight';
-      if (keyName === 'Alt' && e.location === 2) keyName = 'AltRight';
-
+      if (e.key === 'Shift') setShiftPressed(false);
+      const keyName = normalizeKey(e);
       setActiveKeys((prev) => {
         const next = new Set(prev);
         next.delete(keyName);
@@ -110,20 +190,31 @@ function InteractiveKeyboard() {
       });
     };
 
+    const handleBlur = () => {
+      setActiveKeys(new Set());
+      setShiftPressed(false);
+    };
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
     };
   }, []);
 
+  const isShiftActive = shiftPressed || activeKeys.has('Shift') || activeKeys.has('ShiftRight');
+
   const handleMouseDown = (code) => {
+    if (code === 'Shift' || code === 'ShiftRight') setShiftPressed(true);
     setActiveKeys((prev) => new Set(prev).add(code));
   };
 
   const handleMouseUp = (code) => {
+    if (code === 'Shift' || code === 'ShiftRight') setShiftPressed(false);
     setActiveKeys((prev) => {
       const next = new Set(prev);
       next.delete(code);
@@ -132,16 +223,18 @@ function InteractiveKeyboard() {
   };
 
   return (
-    <div className="mt-8 rounded-2xl border border-[#333] bg-[#18181b] p-4 shadow-2xl shadow-black/50 overflow-x-auto">
-      <div className="mb-4 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-primary-300/60">
+    <div className="mt-8 overflow-x-auto rounded-2xl border border-[#333] bg-[#18181b] p-4 shadow-2xl shadow-black/50">
+      <div className="mb-4 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-primary-300/60">
         <span className="flex items-center gap-2">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8" strokeLinecap="round" />
           </svg>
-          សាកល្បងចុចលើក្តារចុចរបស់អ្នក
+          {t.tryKeyboard}
         </span>
-        <span className="hidden sm:inline">Khmer Unicode Layout</span>
+        <span className="hidden sm:inline">
+          {isShiftActive ? 'Shift Layer Active' : t.shiftHint}
+        </span>
       </div>
 
       <div className="min-w-[700px] space-y-2">
@@ -149,6 +242,7 @@ function InteractiveKeyboard() {
           <div key={rowIndex} className="flex gap-1.5">
             {row.map((key, keyIndex) => {
               const isActive = activeKeys.has(key.code);
+              const displayChar = isShiftActive ? key.shiftKh : key.kh;
               return (
                 <button
                   key={`${rowIndex}-${keyIndex}`}
@@ -156,21 +250,20 @@ function InteractiveKeyboard() {
                   onMouseDown={() => handleMouseDown(key.code)}
                   onMouseUp={() => handleMouseUp(key.code)}
                   onMouseLeave={() => handleMouseUp(key.code)}
-                  className={`relative flex h-12 items-center justify-center rounded-lg border text-sm font-bold transition-all duration-75 select-none ${
+                  className={`relative flex h-12 select-none items-center justify-center rounded-lg border text-sm font-bold transition-all duration-75 ${
                     key.flex || 'flex-1'
                   } ${
                     isActive
-                      ? 'translate-y-[2px] border-primary-400 bg-primary-500/20 text-primary-200 shadow-[0_0_15px_rgba(var(--primary-500),0.3)]'
-                      : 'border-[#3f3f46] bg-[#27272a] text-[#e4e4e7] shadow-[0_2px_0_#18181b] hover:bg-[#3f3f46] hover:border-[#52525b]'
+                      ? 'translate-y-[2px] border-primary-400 bg-primary-500/20 text-primary-200 shadow-[0_0_15px_rgba(251,191,36,0.3)]'
+                      : 'border-[#3f3f46] bg-[#27272a] text-[#e4e4e7] shadow-[0_2px_0_#18181b] hover:border-[#52525b] hover:bg-[#3f3f46]'
                   }`}
                 >
-                  {/* Optional: Show physical key letter in the corner for beginners */}
                   {key.code.length === 1 && (
                     <span className="absolute top-1 left-1.5 text-[9px] font-normal text-[#71717a]">
                       {key.code.toUpperCase()}
                     </span>
                   )}
-                  <span className={key.code.length === 1 ? 'mt-1' : ''}>{key.kh}</span>
+                  <span className={key.code.length === 1 ? 'mt-1' : ''}>{displayChar}</span>
                 </button>
               );
             })}
@@ -184,9 +277,55 @@ function InteractiveKeyboard() {
 /* ══════════════════════════════════════════════
    MAIN PAGE
 ══════════════════════════════════════════════ */
-function PracticePage() {
-  const [selectedLesson, setSelectedLesson] = useState(khmerLessons[0]);
+function PracticePage({ lang = 'KH' }) {
+  const t = COPY[lang] || COPY.KH;
+  const typingAreaRef = useRef(null);
+
+  const [selectedLesson, setSelectedLesson] = useState(() => {
+    try {
+      const savedId = window.localStorage.getItem(STORAGE_LESSON_KEY);
+      return khmerLessons.find((l) => String(l.id) === String(savedId)) || khmerLessons[0];
+    } catch {
+      return khmerLessons[0];
+    }
+  });
+
   const [saveError, setSaveError] = useState('');
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_LESSON_KEY, String(selectedLesson.id));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [selectedLesson.id]);
+
+  const selectedIndex = Math.max(
+    0,
+    khmerLessons.findIndex((l) => l.id === selectedLesson.id)
+  );
+  const progress = ((selectedIndex + 1) / Math.max(khmerLessons.length, 1)) * 100;
+
+  const handleSelectLesson = useCallback((lesson, shouldScroll = false) => {
+    if (!lesson) return;
+    setSelectedLesson(lesson);
+    setSaveError('');
+    setSavedNotice(false);
+    if (shouldScroll && typingAreaRef.current) {
+      typingAreaRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, []);
+
+  const handlePrevLesson = useCallback(() => {
+    const prevIdx = (selectedIndex - 1 + khmerLessons.length) % khmerLessons.length;
+    handleSelectLesson(khmerLessons[prevIdx], true);
+  }, [selectedIndex, handleSelectLesson]);
+
+  const handleNextLesson = useCallback(() => {
+    const nextIdx = (selectedIndex + 1) % khmerLessons.length;
+    handleSelectLesson(khmerLessons[nextIdx], true);
+  }, [selectedIndex, handleSelectLesson]);
 
   const handleComplete = useCallback(
     (result) => {
@@ -198,22 +337,19 @@ function PracticePage() {
           mode: 'practice',
         });
         setSaveError('');
+        setSavedNotice(true);
       } catch (error) {
-        setSaveError(
-          error instanceof Error ? error.message : 'មិនអាចរក្សាទុកលទ្ធផលបានទេ។'
-        );
+        setSavedNotice(false);
+        setSaveError(error instanceof Error ? error.message : t.saveError);
       }
     },
-    [selectedLesson]
+    [selectedLesson, t.saveError]
   );
-
-  const selectedIndex = khmerLessons.findIndex((l) => l.id === selectedLesson.id);
-  const progress = ((selectedIndex + 1) / khmerLessons.length) * 100;
 
   const stats = useMemo(
     () => [
       {
-        label: 'មេរៀនសរុប',
+        label: t.totalLessons,
         value: khmerLessons.length,
         icon: (
           <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -222,7 +358,7 @@ function PracticePage() {
         ),
       },
       {
-        label: 'កម្រិតបច្ចុប្បន្ន',
+        label: t.currentLevel,
         value: selectedLesson.level,
         icon: (
           <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -231,7 +367,7 @@ function PracticePage() {
         ),
       },
       {
-        label: 'គោលដៅ WPM',
+        label: t.targetWpm,
         value: selectedLesson.targetWpm,
         icon: (
           <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -240,11 +376,15 @@ function PracticePage() {
         ),
       },
     ],
-    [selectedLesson]
+    [selectedLesson, t.totalLessons, t.currentLevel, t.targetWpm]
   );
 
   return (
-    <section className="arena-page-background relative min-h-screen overflow-hidden py-12 sm:py-16">
+    <section
+      className={`arena-page-background relative min-h-screen overflow-hidden py-12 text-primary-50 sm:py-16 ${
+        lang === 'EN' ? 'font-sans' : 'font-khmer'
+      }`}
+    >
       {/* ═══════ DECORATIVE LAYER ═══════ */}
       <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary-500/20 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 -right-40 h-[28rem] w-[28rem] rounded-full bg-crimson-500/15 blur-3xl" />
@@ -299,21 +439,27 @@ function PracticePage() {
         {/* Header */}
         <header className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/40 bg-primary-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-300 shadow-[0_0_20px_-6px] shadow-primary-500/50">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border border-primary-400/40 bg-primary-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-primary-300 shadow-[0_0_20px_-6px] shadow-primary-500/50 ${
+                lang === 'EN' ? '' : 'font-moul leading-relaxed'
+              }`}
+            >
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary-400" />
               </span>
-              មេរៀនហ្វឹកហាត់
+              {t.badge}
             </span>
 
-            <h1 className="mt-4 bg-gradient-to-r from-primary-50 via-primary-100 to-primary-300 bg-clip-text text-3xl font-extrabold leading-tight text-transparent sm:text-4xl lg:text-5xl">
-              ហ្វឹកហាត់វាយអក្សរខ្មែរតាមលំដាប់
+            <h1
+              className={`mt-4 bg-gradient-to-r from-primary-50 via-primary-100 to-primary-300 bg-clip-text text-3xl text-transparent sm:text-4xl lg:text-5xl ${
+                lang === 'EN' ? 'font-extrabold leading-tight' : 'font-ancient leading-[1.45]'
+              }`}
+            >
+              {t.title}
             </h1>
 
-            <p className="mt-3 max-w-xl leading-7 text-primary-100/70">
-              ជ្រើសរើសមេរៀន ហើយវាយតាមអត្ថបទ ដើម្បីវាស់ល្បឿន និងភាពត្រឹមត្រូវរបស់អ្នក។
-            </p>
+            <p className="mt-3 max-w-xl leading-7 text-primary-100/70">{t.subtitle}</p>
           </div>
 
           <div className="group relative w-full rounded-2xl border border-primary-500/20 bg-crimson-900/40 p-4 shadow-lg shadow-black/20 backdrop-blur-sm transition-all duration-300 hover:border-primary-400/40 md:w-auto md:min-w-[240px]">
@@ -325,16 +471,16 @@ function PracticePage() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-300/80">
-                  វឌ្ឍនភាពមេរៀន
+                  {t.progressLabel}
                 </p>
-                <p className="mt-1 text-2xl font-extrabold text-primary-50">
+                <p className="mt-1 font-sans text-2xl font-extrabold text-primary-50">
                   {selectedIndex + 1}
                   <span className="text-base font-bold text-primary-300/60">
                     /{khmerLessons.length}
                   </span>
                 </p>
               </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-500/15 text-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-500/15 text-2xl transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
                 ⌨️
               </div>
             </div>
@@ -350,13 +496,22 @@ function PracticePage() {
         {/* Stats strip */}
         <div className="mb-8 grid grid-cols-3 gap-3">
           {stats.map((s, i) => (
-            <div key={i} className="group relative overflow-hidden rounded-xl border border-primary-500/15 bg-crimson-900/40 p-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-400/35 hover:bg-crimson-900/60">
+            <div
+              key={i}
+              className="group relative overflow-hidden rounded-xl border border-primary-500/15 bg-crimson-900/40 p-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-400/35 hover:bg-crimson-900/60"
+            >
               <div className="pointer-events-none absolute -top-6 -right-6 h-16 w-16 rounded-full bg-primary-500/10 blur-2xl" />
               <div className="flex items-center gap-2 text-primary-300">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-500/15">{s.icon}</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary-300/80">{s.label}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-500/15">
+                  {s.icon}
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primary-300/80">
+                  {s.label}
+                </span>
               </div>
-              <p className="mt-2 truncate text-lg font-extrabold text-primary-50">{s.value}</p>
+              <p className="mt-2 truncate font-sans text-lg font-extrabold text-primary-50">
+                {s.value}
+              </p>
             </div>
           ))}
         </div>
@@ -365,7 +520,9 @@ function PracticePage() {
         <div className="mb-8">
           <div className="mb-3 flex items-center gap-2">
             <span className="h-4 w-1 rounded-full bg-gradient-to-b from-primary-400 to-primary-300" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-primary-200/80">ជ្រើសរើសមេរៀន</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-primary-200/80">
+              {t.pickLesson}
+            </h2>
             <span className="h-px flex-1 bg-gradient-to-r from-primary-500/30 to-transparent" />
           </div>
 
@@ -376,34 +533,47 @@ function PracticePage() {
                 <button
                   key={lesson.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedLesson(lesson);
-                    setSaveError('');
-                  }}
+                  onClick={() => handleSelectLesson(lesson, false)}
                   aria-pressed={isSelected}
-                  className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 ${
+                  className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 ${
                     isSelected
                       ? 'border-primary-400/70 bg-gradient-to-br from-primary-500/20 to-primary-500/5 shadow-[0_0_30px_-10px] shadow-primary-400/50'
                       : 'border-primary-500/15 bg-crimson-900/50 hover:-translate-y-0.5 hover:border-primary-400/40 hover:bg-crimson-900/70 hover:shadow-lg hover:shadow-black/20'
                   }`}
                 >
-                  {isSelected && <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary-400 to-transparent" />}
+                  {isSelected && (
+                    <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary-400 to-transparent" />
+                  )}
                   <span className="pointer-events-none absolute -top-1/2 left-0 h-full w-full -translate-x-full rotate-12 bg-gradient-to-r from-transparent via-white/5 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${isSelected ? 'bg-primary-400 text-crimson-950' : 'bg-primary-500/15 text-primary-300'}`}>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-bold ${
+                            isSelected
+                              ? 'bg-primary-400 text-crimson-950'
+                              : 'bg-primary-500/15 text-primary-300'
+                          }`}
+                        >
                           {idx + 1}
                         </span>
-                        <span className="truncate text-[11px] font-bold uppercase tracking-wider text-primary-400">{lesson.level}</span>
+                        <span className="truncate text-[11px] font-bold uppercase tracking-wider text-primary-400">
+                          {lesson.level}
+                        </span>
                       </div>
-                      <span className="mt-2 block truncate font-bold text-primary-50">{lesson.title}</span>
+                      <span className="mt-2 block truncate font-bold text-primary-50">
+                        {lesson.title}
+                      </span>
                     </div>
                     {isSelected && (
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-400 text-crimson-950">
                         <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          <path
+                            fillRule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clipRule="evenodd"
+                          />
                         </svg>
                       </span>
                     )}
@@ -412,12 +582,22 @@ function PracticePage() {
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-500/10 px-2 py-1 text-[10px] font-semibold text-primary-200/80">
                       <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3 text-primary-400">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                          clipRule="evenodd"
+                        />
                       </svg>
-                      គោលដៅ {lesson.targetWpm} WPM
+                      {t.goalPrefix} <span className="font-sans">{lesson.targetWpm} WPM</span>
                     </span>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider transition-opacity ${isSelected ? 'text-primary-300' : 'text-primary-400/60 opacity-0 group-hover:opacity-100'}`}>
-                      {isSelected ? 'កំពុងហាត់' : 'ចាប់ផ្តើម →'}
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider transition-opacity ${
+                        isSelected
+                          ? 'text-primary-300'
+                          : 'text-primary-400/60 opacity-0 group-hover:opacity-100'
+                      }`}
+                    >
+                      {isSelected ? t.practicing : t.startLesson}
                     </span>
                   </div>
                 </button>
@@ -427,7 +607,7 @@ function PracticePage() {
         </div>
 
         {/* Typing test */}
-        <div className="relative">
+        <div ref={typingAreaRef} className="relative">
           <div className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary-500/10 via-transparent to-primary-500/10 blur-xl" />
           <div className="relative rounded-3xl border border-primary-500/15 bg-crimson-900/30 p-1 shadow-2xl shadow-black/30 backdrop-blur-sm">
             <CornerOrnament className="absolute -top-1 -left-1 z-10 h-6 w-6 text-primary-400/60" />
@@ -444,16 +624,45 @@ function PracticePage() {
               onComplete={handleComplete}
             />
           </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-primary-200/75">
+              {savedNotice ? t.savedNotice : ''}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrevLesson}
+                className="cursor-pointer rounded-full border border-primary-500/30 bg-black/35 px-4 py-1.5 text-xs font-bold text-primary-200 transition hover:border-primary-400/50 hover:bg-primary-500/10 active:scale-95"
+              >
+                {t.prevLesson}
+              </button>
+              <button
+                type="button"
+                onClick={handleNextLesson}
+                className="cursor-pointer rounded-full border border-primary-400/40 bg-primary-500/15 px-4 py-1.5 text-xs font-bold text-primary-200 transition hover:border-primary-300 hover:bg-primary-500/25 active:scale-95"
+              >
+                {t.nextLesson}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* ═══════ INTERACTIVE KEYBOARD ═══════ */}
-        <InteractiveKeyboard />
+        <InteractiveKeyboard lang={lang} />
 
         {/* Save error */}
         {saveError && (
-          <div role="alert" className="mt-4 flex items-start gap-3 rounded-xl border border-red-400/30 bg-red-950/40 p-3 text-sm text-red-200 shadow-lg shadow-red-950/20">
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-3 rounded-xl border border-red-400/30 bg-red-950/40 p-3 text-sm text-red-200 shadow-lg shadow-red-950/20"
+          >
             <svg viewBox="0 0 20 20" fill="currentColor" className="mt-0.5 h-4 w-4 shrink-0 text-red-400">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
             <span>{saveError}</span>
           </div>

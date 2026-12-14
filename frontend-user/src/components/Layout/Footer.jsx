@@ -151,12 +151,12 @@ function Footer({ onNavigate }) {
               href="#home"
               onClick={(event) => handleLinkClick(event, '#home')}
               className="inline-flex items-center gap-3.5 group rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400"
-              aria-label="Khmer Typing Arena - Home"
+              aria-label="Khmer Typing | cambodia - Home"
             >
               <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/50 bg-white shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all duration-300 group-hover:border-amber-300">
                 <img
                   src={logo}
-                  alt="Khmer Typing Arena Logo"
+                  alt="Khmer Typing | cambodia Logo"
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -166,7 +166,7 @@ function Footer({ onNavigate }) {
                   អក្សរខ្មែរ
                 </span>
                 <span className="text-[10px] font-bold tracking-[0.2em] text-amber-300/85 uppercase -mt-0.5">
-                  KHMER TYPING ARENA
+                  KHMER TYPING | CAMBODIA
                 </span>
               </div>
             </a>
@@ -256,7 +256,7 @@ function Footer({ onNavigate }) {
         {/* ផ្នែករក្សាសិទ្ធិខាងក្រោមបំផុត (Bottom Copyright Bar) */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-amber-100/60">
           <p>
-            © {currentYear} <span className="text-amber-300 font-semibold">អក្សរខ្មែរ (Khmer Typing Arena)</span>. រក្សាសិទ្ធិគ្រប់យ៉ាង។
+            © {currentYear} <span className="text-amber-300 font-semibold">អក្សរខ្មែរ (Khmer Typing | Cambodia)</span>. រក្សាសិទ្ធិគ្រប់យ៉ាង។
           </p>
           <p className="text-amber-300/80 font-medium">
             រចនាដោយក្តីស្រឡាញ់សម្រាប់អក្សរសាស្ត្រខ្មែរ 🇰🇭

@@ -333,8 +333,7 @@ const Header = ({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-3">
-            <LanguageSwitch lang={lang} setLang={setLang} />
+          <div className="flex items-center justify-end border-t border-current/10 pt-3">
             <AuthActions
               lang={lang}
               user={user}

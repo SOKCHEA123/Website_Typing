@@ -1,33 +1,122 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { getLeaderboard } from '../services/typingService';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-function LeaderboardPage() {
+const COPY = {
+  KH: {
+    badge: 'សមិទ្ធផលអ្នកលេង · Season 1',
+    title: 'តារាងពិន្ទុ',
+    subtitle: 'ចំណាត់ថ្នាក់តាមល្បឿនវាយអក្សរ (WPM) · ធ្វើបច្ចុប្បន្នភាពរាល់ពេលចុច',
+    refresh: 'ធ្វើបច្ចុប្បន្នភាព',
+    searchPlaceholder: 'ស្វែងរកឈ្មោះអ្នកលេង...',
+    sortWpm: 'តម្រៀបតាម WPM',
+    sortAcc: 'តម្រៀបតាម Accuracy',
+    rankPrefix: 'ចំណាត់ថ្នាក់',
+    wpmLabel: 'WPM',
+    colRank: 'ចំណាត់ថ្នាក់',
+    colPlayer: 'អ្នកលេង',
+    colWpm: 'WPM',
+    colAccuracy: 'ភាពត្រឹមត្រូវ',
+    colTitle: 'ប្រភេទ',
+    emptyTitle: 'មិនទាន់មានលទ្ធផលទេ',
+    emptyDesc: 'សូមចូលហ្វឹកហាត់ជាមុនសិន ដើម្បីបង្ហាញឈ្មោះរបស់អ្នកនៅទីនេះ។',
+    noMatch: 'រកមិនឃើញអ្នកលេងដែលត្រូវនឹងពាក្យស្វែងរកទេ។',
+    loadError: 'មិនអាចទាញយកតារាងពិន្ទុបានទេ។',
+    defaultPlayer: 'អ្នកលេង',
+    defaultTitle: 'អ្នកហ្វឹកហាត់',
+  },
+  EN: {
+    badge: 'Player Standings · Season 1',
+    title: 'Leaderboard',
+    subtitle: 'Ranked by typing speed (WPM) · Updated on every refresh',
+    refresh: 'Refresh',
+    searchPlaceholder: 'Search player name...',
+    sortWpm: 'Sort: WPM',
+    sortAcc: 'Sort: Accuracy',
+    rankPrefix: 'Rank',
+    wpmLabel: 'WPM',
+    colRank: 'Rank',
+    colPlayer: 'Player',
+    colWpm: 'WPM',
+    colAccuracy: 'Accuracy',
+    colTitle: 'Title',
+    emptyTitle: 'No results yet',
+    emptyDesc: 'Complete a practice or challenge session first to appear on the leaderboard.',
+    noMatch: 'No players matched your search.',
+    loadError: 'Unable to load leaderboard.',
+    defaultPlayer: 'Player',
+    defaultTitle: 'Learner',
+  },
+};
+
+function LeaderboardPage({ lang = 'KH' }) {
+  const t = COPY[lang] || COPY.KH;
+
   const [players, setPlayers] = useState([]);
   const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('wpm');
 
   const loadLeaderboard = useCallback(() => {
     try {
-      setPlayers(getLeaderboard());
+      const data = getLeaderboard();
+      setPlayers(Array.isArray(data) ? data : []);
       setError('');
     } catch (loadError) {
-      setError(
-        loadError instanceof Error
-          ? loadError.message
-          : 'មិនអាចទាញយកតារាងពិន្ទុបានទេ។'
-      );
+      setError(loadError instanceof Error ? loadError.message : t.loadError);
     }
-  }, []);
+  }, [t.loadError]);
 
   useEffect(() => {
     loadLeaderboard();
   }, [loadLeaderboard]);
 
-  const podium = players.slice(0, 3);
+  const rankedPlayers = useMemo(() => {
+    const withRanks = players.map((player, index) => ({
+      ...player,
+      id: player.id ?? `player-${index}`,
+      name: player.name || t.defaultPlayer,
+      wpm: Number(player.wpm) || 0,
+      accuracy: Number(player.accuracy) || 0,
+      title: player.title || t.defaultTitle,
+      rank: player.rank ?? index + 1,
+    }));
+
+    const query = searchQuery.trim().toLowerCase();
+    const filtered = query
+      ? withRanks.filter(
+          (p) =>
+            p.name.toLowerCase().includes(query) ||
+            p.title.toLowerCase().includes(query)
+        )
+      : withRanks;
+
+    return [...filtered].sort((a, b) =>
+      sortBy === 'accuracy' ? b.accuracy - a.accuracy || b.wpm - a.wpm : b.wpm - a.wpm || b.accuracy - a.accuracy
+    );
+  }, [players, searchQuery, sortBy, t.defaultPlayer, t.defaultTitle]);
+
+  const podium = useMemo(() => {
+    return [...players]
+      .map((player, index) => ({
+        ...player,
+        id: player.id ?? `podium-${index}`,
+        name: player.name || t.defaultPlayer,
+        wpm: Number(player.wpm) || 0,
+        accuracy: Number(player.accuracy) || 0,
+        title: player.title || t.defaultTitle,
+        rank: player.rank ?? index + 1,
+      }))
+      .slice(0, 3);
+  }, [players, t.defaultPlayer, t.defaultTitle]);
 
   return (
-    <section className="relative min-h-[70vh] overflow-hidden bg-gradient-to-b from-crimson-950 via-crimson-900 to-crimson-950 py-12 font-khmer sm:py-16">
+    <section
+      className={`relative min-h-[70vh] overflow-hidden bg-gradient-to-b from-crimson-950 via-crimson-900 to-crimson-950 py-12 text-primary-50 sm:py-16 ${
+        lang === 'EN' ? 'font-sans' : 'font-khmer'
+      }`}
+    >
       {/* Warm amber & crimson glow decorations */}
       <div className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full bg-primary-500/15 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-crimson-800/70 blur-3xl" />
@@ -37,21 +126,27 @@ function LeaderboardPage() {
         {/* Header */}
         <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-400/35 bg-primary-500/10 px-3.5 py-1 text-xs font-bold text-primary-300 shadow-sm shadow-primary-500/10">
-              🏆 សមិទ្ធផលអ្នកលេង · Season 1
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border border-primary-400/35 bg-primary-500/10 px-3.5 py-1.5 text-xs font-bold text-primary-300 shadow-sm shadow-primary-500/10 ${
+                lang === 'EN' ? '' : 'font-moul leading-relaxed'
+              }`}
+            >
+              🏆 {t.badge}
             </span>
-            <h1 className="mt-4 bg-gradient-to-r from-primary-50 via-primary-200 to-primary-400 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
-              តារាងពិន្ទុ
+            <h1
+              className={`mt-4 bg-gradient-to-r from-primary-50 via-primary-200 to-primary-400 bg-clip-text text-3xl tracking-tight text-transparent sm:text-4xl ${
+                lang === 'EN' ? 'font-extrabold' : 'font-ancient leading-[1.45]'
+              }`}
+            >
+              {t.title}
             </h1>
-            <p className="mt-2 text-sm text-primary-100/65">
-              ចំណាត់ថ្នាក់តាមល្បឿនវាយអក្សរ (WPM) · ធ្វើបច្ចុប្បន្នភាពរាល់ពេលចុច
-            </p>
+            <p className="mt-2 text-sm text-primary-100/65">{t.subtitle}</p>
           </div>
 
           <button
             type="button"
             onClick={loadLeaderboard}
-            className="group inline-flex items-center gap-2 rounded-xl border border-primary-400/35 bg-crimson-800/70 px-4 py-2.5 text-sm font-bold text-primary-200 shadow-md shadow-crimson-950/50 transition hover:border-primary-300 hover:bg-primary-500/15 hover:text-primary-50 active:scale-95"
+            className="group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-primary-400/35 bg-crimson-800/70 px-4 py-2.5 text-sm font-bold text-primary-200 shadow-md shadow-crimson-950/50 transition hover:border-primary-300 hover:bg-primary-500/15 hover:text-primary-50 active:scale-95"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -64,7 +159,7 @@ function LeaderboardPage() {
               <path d="M21 12a9 9 0 1 1-3-6.7" strokeLinecap="round" />
               <path d="M21 3v6h-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            ធ្វើបច្ចុប្បន្នភាព
+            <span>{t.refresh}</span>
           </button>
         </header>
 
@@ -94,29 +189,25 @@ function LeaderboardPage() {
                   }`}
                 >
                   <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-primary-400/10 blur-2xl" />
-                  <div className="absolute right-3.5 top-3.5 text-2xl">
-                    {MEDALS[idx]}
-                  </div>
+                  <div className="absolute right-3.5 top-3.5 text-2xl">{MEDALS[idx]}</div>
                   <p className="text-xs font-bold uppercase tracking-wider text-primary-300/80">
-                    ចំណាត់ថ្នាក់ #{player.rank}
+                    {t.rankPrefix} <span className="font-sans">#{player.rank}</span>
                   </p>
                   <p className="mt-2 truncate text-lg font-extrabold text-primary-50">
                     {player.name}
                   </p>
                   <div className="mt-4 flex items-end justify-between border-t border-primary-500/15 pt-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-primary-200/50">
-                        WPM
+                      <p className="font-sans text-[10px] font-semibold uppercase tracking-wider text-primary-200/50">
+                        {t.wpmLabel}
                       </p>
                       <p className="font-sans text-3xl font-black text-primary-300">
                         {player.wpm}
                       </p>
                     </div>
                     <p className="text-xs font-medium text-primary-100/70">
-                      <span className="font-sans text-primary-200">
-                        {player.accuracy}%
-                      </span>{' '}
-                      · {player.title}
+                      <span className="font-sans text-primary-200">{player.accuracy}%</span> ·{' '}
+                      {player.title}
                     </p>
                   </div>
                 </div>
@@ -125,23 +216,73 @@ function LeaderboardPage() {
           </div>
         )}
 
-        {/* Main Table */}
+        {/* Filter & Sort Bar */}
         {!error && players.length > 0 && (
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-primary-300/60">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"
+                  />
+                </svg>
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                className="w-full rounded-xl border border-primary-500/25 bg-black/40 py-2 pl-9 pr-3.5 text-sm text-primary-50 placeholder-primary-100/40 transition focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/25"
+              />
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-primary-500/25 bg-black/35 p-1">
+              <button
+                type="button"
+                onClick={() => setSortBy('wpm')}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  sortBy === 'wpm'
+                    ? 'bg-primary-400 text-crimson-950'
+                    : 'text-primary-200/75 hover:bg-white/5 hover:text-primary-100'
+                }`}
+              >
+                {t.sortWpm}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortBy('accuracy')}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  sortBy === 'accuracy'
+                    ? 'bg-primary-400 text-crimson-950'
+                    : 'text-primary-200/75 hover:bg-white/5 hover:text-primary-100'
+                }`}
+              >
+                {t.sortAcc}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Main Table */}
+        {!error && rankedPlayers.length > 0 && (
           <div className="overflow-hidden rounded-3xl border border-primary-500/25 bg-crimson-900/75 shadow-2xl shadow-crimson-950/70 backdrop-blur-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left">
                 <thead className="border-b border-primary-500/20 bg-crimson-800/60 text-xs font-bold uppercase tracking-wide text-primary-200/70">
                   <tr>
-                    <th scope="col" className="px-5 py-4">ចំណាត់ថ្នាក់</th>
-                    <th scope="col" className="px-5 py-4">អ្នកលេង</th>
-                    <th scope="col" className="px-5 py-4">WPM</th>
-                    <th scope="col" className="px-5 py-4">ភាពត្រឹមត្រូវ</th>
-                    <th scope="col" className="px-5 py-4">ប្រភេទ</th>
+                    <th scope="col" className="px-5 py-4">{t.colRank}</th>
+                    <th scope="col" className="px-5 py-4">{t.colPlayer}</th>
+                    <th scope="col" className="px-5 py-4">{t.colWpm}</th>
+                    <th scope="col" className="px-5 py-4">{t.colAccuracy}</th>
+                    <th scope="col" className="px-5 py-4">{t.colTitle}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary-500/10">
-                  {players.map((player, idx) => {
-                    const isTop3 = idx < 3;
+                  {rankedPlayers.map((player, idx) => {
+                    const isTop3 = player.rank <= 3;
                     return (
                       <tr
                         key={player.id}
@@ -155,7 +296,7 @@ function LeaderboardPage() {
                                 : 'border border-primary-500/15 bg-crimson-800/50 text-primary-200/80'
                             }`}
                           >
-                            {isTop3 ? MEDALS[idx] : `#${player.rank}`}
+                            {isTop3 ? MEDALS[player.rank - 1] || `#${player.rank}` : `#${player.rank}`}
                           </span>
                         </td>
                         <td className="px-5 py-4">
@@ -174,7 +315,7 @@ function LeaderboardPage() {
                               <div
                                 className="h-full rounded-full bg-gradient-to-r from-primary-500 via-primary-400 to-primary-300"
                                 style={{
-                                  width: `${Math.min(player.accuracy, 100)}%`,
+                                  width: `${Math.min(Math.max(player.accuracy, 0), 100)}%`,
                                 }}
                               />
                             </div>
@@ -197,18 +338,21 @@ function LeaderboardPage() {
           </div>
         )}
 
+        {/* No search match */}
+        {!error && players.length > 0 && rankedPlayers.length === 0 && (
+          <div className="rounded-3xl border border-dashed border-primary-400/30 bg-crimson-800/35 p-10 text-center">
+            <p className="text-base font-bold text-primary-100">{t.noMatch}</p>
+          </div>
+        )}
+
         {/* Empty state */}
         {!error && players.length === 0 && (
           <div className="rounded-3xl border border-dashed border-primary-400/30 bg-crimson-800/35 p-12 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-primary-400/25 bg-primary-500/10 text-3xl">
               ⌨️
             </div>
-            <p className="text-lg font-bold text-primary-50">
-              មិនទាន់មានលទ្ធផលទេ
-            </p>
-            <p className="mt-1 text-sm text-primary-100/65">
-              សូមចូលហ្វឹកហាត់ជាមុនសិន ដើម្បីបង្ហាញឈ្មោះរបស់អ្នកនៅទីនេះ។
-            </p>
+            <p className="text-lg font-bold text-primary-50">{t.emptyTitle}</p>
+            <p className="mt-1 text-sm text-primary-100/65">{t.emptyDesc}</p>
           </div>
         )}
       </div>
