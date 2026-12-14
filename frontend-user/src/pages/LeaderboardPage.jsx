@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getLeaderboard } from '../services/typingService';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+const KHMER_FALLBACK_GLYPHS = ['ក', 'ខ', 'គ', 'ឃ', 'ង', 'ច', 'ឆ', 'ជ', 'ញ', 'ដ', 'ត', 'ស', 'អ'];
 
 const COPY = {
   KH: {
@@ -9,7 +10,7 @@ const COPY = {
     title: 'តារាងពិន្ទុ',
     subtitle: 'ចំណាត់ថ្នាក់តាមល្បឿនវាយអក្សរ (WPM) · ធ្វើបច្ចុប្បន្នភាពរាល់ពេលចុច',
     refresh: 'ធ្វើបច្ចុប្បន្នភាព',
-    searchPlaceholder: 'ស្វែងរកឈ្មោះអ្នកលេង...',
+    searchPlaceholder: 'ស្វែងរកឈ្មោះអ្នកលេង ឬវាយអក្សរ...',
     sortWpm: 'តម្រៀបតាម WPM',
     sortAcc: 'តម្រៀបតាម Accuracy',
     rankPrefix: 'ចំណាត់ថ្នាក់',
@@ -31,7 +32,7 @@ const COPY = {
     title: 'Leaderboard',
     subtitle: 'Ranked by typing speed (WPM) · Updated on every refresh',
     refresh: 'Refresh',
-    searchPlaceholder: 'Search player name...',
+    searchPlaceholder: 'Search player name or type glyphs...',
     sortWpm: 'Sort: WPM',
     sortAcc: 'Sort: Accuracy',
     rankPrefix: 'Rank',
@@ -57,16 +58,46 @@ function LeaderboardPage({ lang = 'KH' }) {
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('wpm');
+  const [typedTrails, setTypedTrails] = useState([]);
+  const trailCounterRef = useRef(0);
+
+  const spawnGlyphTrail = useCallback((rawChar, matchedPlayer = false) => {
+    const trimmed = (rawChar || '').trim();
+    const glyph =
+      trimmed ||
+      KHMER_FALLBACK_GLYPHS[trailCounterRef.current % KHMER_FALLBACK_GLYPHS.length];
+
+    const id = `${Date.now()}-${trailCounterRef.current++}`;
+    const leftPercent = 12 + ((trailCounterRef.current * 19) % 76);
+    const driftX = ((trailCounterRef.current % 5) - 2) * 28;
+    const rotateDeg = ((trailCounterRef.current % 7) - 3) * 14;
+
+    const item = {
+      id,
+      glyph,
+      left: `${leftPercent}%`,
+      driftX,
+      rotateDeg,
+      matched: matchedPlayer,
+    };
+
+    setTypedTrails((prev) => [...prev.slice(-14), item]);
+
+    window.setTimeout(() => {
+      setTypedTrails((prev) => prev.filter((entry) => entry.id !== id));
+    }, 1500);
+  }, []);
 
   const loadLeaderboard = useCallback(() => {
     try {
       const data = getLeaderboard();
       setPlayers(Array.isArray(data) ? data : []);
       setError('');
+      spawnGlyphTrail('🏆', true);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : t.loadError);
     }
-  }, [t.loadError]);
+  }, [t.loadError, spawnGlyphTrail]);
 
   useEffect(() => {
     loadLeaderboard();
@@ -93,7 +124,9 @@ function LeaderboardPage({ lang = 'KH' }) {
       : withRanks;
 
     return [...filtered].sort((a, b) =>
-      sortBy === 'accuracy' ? b.accuracy - a.accuracy || b.wpm - a.wpm : b.wpm - a.wpm || b.accuracy - a.accuracy
+      sortBy === 'accuracy'
+        ? b.accuracy - a.accuracy || b.wpm - a.wpm
+        : b.wpm - a.wpm || b.accuracy - a.accuracy
     );
   }, [players, searchQuery, sortBy, t.defaultPlayer, t.defaultTitle]);
 
@@ -111,6 +144,27 @@ function LeaderboardPage({ lang = 'KH' }) {
       .slice(0, 3);
   }, [players, t.defaultPlayer, t.defaultTitle]);
 
+  const handleSearchChange = (e) => {
+    const nextValue = e.target.value;
+    const prevChars = Array.from(searchQuery);
+    const nextChars = Array.from(nextValue);
+
+    setSearchQuery(nextValue);
+
+    if (nextChars.length > prevChars.length) {
+      const latestChar = nextChars[nextChars.length - 1];
+      const normalized = nextValue.trim().toLowerCase();
+      const hasMatch =
+        normalized.length > 0 &&
+        players.some(
+          (p) =>
+            String(p.name || '').toLowerCase().includes(normalized) ||
+            String(p.title || '').toLowerCase().includes(normalized)
+        );
+      spawnGlyphTrail(latestChar, hasMatch);
+    }
+  };
+
   return (
     <section
       className={`relative min-h-[70vh] overflow-hidden bg-gradient-to-b from-crimson-950 via-crimson-900 to-crimson-950 py-12 text-primary-50 sm:py-16 ${
@@ -121,6 +175,32 @@ function LeaderboardPage({ lang = 'KH' }) {
       <div className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full bg-primary-500/15 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-crimson-800/70 blur-3xl" />
       <div className="pointer-events-none absolute left-0 top-1/3 h-64 w-64 rounded-full bg-primary-600/10 blur-3xl" />
+
+      {/* Animated Glyphs / Motion Trail spawned by typing */}
+      <div
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+        aria-hidden="true"
+      >
+        {typedTrails.map((item) => (
+          <span
+            key={item.id}
+            style={{
+              left: item.left,
+              bottom: '18%',
+              '--drift-x': `${item.driftX}px`,
+              '--rotate-deg': `${item.rotateDeg}deg`,
+              animation: 'typedGlyphFloat 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+            className={`absolute select-none font-khmer text-4xl font-black sm:text-5xl ${
+              item.matched
+                ? 'text-primary-300 drop-shadow-[0_0_18px_rgba(251,191,36,0.85)]'
+                : 'text-primary-200/75 drop-shadow-[0_0_10px_rgba(251,191,36,0.35)]'
+            }`}
+          >
+            {item.glyph}
+          </span>
+        ))}
+      </div>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
         {/* Header */}
@@ -233,7 +313,7 @@ function LeaderboardPage({ lang = 'KH' }) {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={handleSearchChange}
                 placeholder={t.searchPlaceholder}
                 className="w-full rounded-xl border border-primary-500/25 bg-black/40 py-2 pl-9 pr-3.5 text-sm text-primary-50 placeholder-primary-100/40 transition focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/25"
               />
@@ -242,7 +322,10 @@ function LeaderboardPage({ lang = 'KH' }) {
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-primary-500/25 bg-black/35 p-1">
               <button
                 type="button"
-                onClick={() => setSortBy('wpm')}
+                onClick={() => {
+                  setSortBy('wpm');
+                  spawnGlyphTrail('⚡', true);
+                }}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   sortBy === 'wpm'
                     ? 'bg-primary-400 text-crimson-950'
@@ -253,7 +336,10 @@ function LeaderboardPage({ lang = 'KH' }) {
               </button>
               <button
                 type="button"
-                onClick={() => setSortBy('accuracy')}
+                onClick={() => {
+                  setSortBy('accuracy');
+                  spawnGlyphTrail('🎯', true);
+                }}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   sortBy === 'accuracy'
                     ? 'bg-primary-400 text-crimson-950'
@@ -281,7 +367,7 @@ function LeaderboardPage({ lang = 'KH' }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary-500/10">
-                  {rankedPlayers.map((player, idx) => {
+                  {rankedPlayers.map((player) => {
                     const isTop3 = player.rank <= 3;
                     return (
                       <tr
@@ -356,6 +442,30 @@ function LeaderboardPage({ lang = 'KH' }) {
           </div>
         )}
       </div>
+
+      <style>{`
+        @keyframes typedGlyphFloat {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 12px, 0) scale(0.75) rotate(0deg);
+          }
+          20% {
+            opacity: 1;
+            transform: translate3d(calc(var(--drift-x) * 0.25), -18px, 0) scale(1.12) rotate(calc(var(--rotate-deg) * 0.4));
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(var(--drift-x), -140px, 0) scale(0.95) rotate(var(--rotate-deg));
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          [style*="typedGlyphFloat"] {
+            animation: none !important;
+            opacity: 0 !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }
