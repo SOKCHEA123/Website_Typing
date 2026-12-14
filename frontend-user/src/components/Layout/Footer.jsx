@@ -1,0 +1,270 @@
+import React from 'react';
+import logo from '../../assets/Logo.png';
+
+function Footer({ onNavigate }) {
+  const currentYear = new Date().getFullYear();
+  const handleLinkClick = (event, href) => {
+    const tabs = {
+      '#home': 'Home',
+      '#practice': 'Practice',
+      '#challenge': 'Challenge',
+      '#leaderboard': 'Leaderboard',
+    };
+    const tab = tabs[href];
+
+    if (tab && onNavigate) {
+      event.preventDefault();
+      onNavigate(tab);
+    }
+  };
+
+  const quickLinks = [
+    {
+      label: 'ទំព័រដើម',
+      href: '#home',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: 'ហ្វឹកហាត់',
+      href: '#practice',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="2" y="6" width="20" height="12" rx="2.5" strokeWidth={2} />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: 'ប្រកួតប្រជែង',
+      href: '#challenge',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M13 10V3L4 14h7v7l9-11h-7z"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: 'តារាងពិន្ទុ',
+      href: '#leaderboard',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8 21h8m-4-4v4m-4.5-9.5L5 9V5h3m8 6.5L19 9V5h-3M8 5h8v5a4 4 0 01-8 0V5z"
+          />
+        </svg>
+      ),
+    },
+  ];
+
+  const supportLinks = [
+    {
+      label: 'របៀបប្រើប្រាស់ក្តារចុចខ្មែរ',
+      href: '#guide',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: 'សំណួរញឹកញាប់ (FAQ)',
+      href: '#faq',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: 'គោលការណ៍ឯកជនភាព',
+      href: '#privacy',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: 'លក្ខខណ្ឌប្រើប្រាស់',
+      href: '#terms',
+      icon: (
+        <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <footer className="relative overflow-hidden bg-gradient-to-b from-[#120302] via-[#190504] to-[#0f0202] text-amber-50 border-t border-amber-500/25">
+      {/* បន្ទាត់ពន្លឺពណ៌មាស និង Ambient Glow ខាងលើ */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
+      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-16 w-[32rem] h-28 bg-amber-500/10 blur-3xl rounded-full" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-14 pb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-amber-500/15">
+          {/* ១. Brand & អត្ថបទសង្ខេប */}
+          <div className="lg:col-span-5 space-y-4">
+            <a
+              href="#home"
+              onClick={(event) => handleLinkClick(event, '#home')}
+              className="inline-flex items-center gap-3.5 group rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400"
+              aria-label="Khmer Typing Arena - Home"
+            >
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/50 bg-white shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all duration-300 group-hover:border-amber-300">
+                <img
+                  src={logo}
+                  alt="Khmer Typing Arena Logo"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <span className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+                  អក្សរខ្មែរ
+                </span>
+                <span className="text-[10px] font-bold tracking-[0.2em] text-amber-300/85 uppercase -mt-0.5">
+                  KHMER TYPING ARENA
+                </span>
+              </div>
+            </a>
+
+            <p className="text-sm text-amber-100/70 leading-relaxed max-w-md">
+              វេទិកាហ្វឹកហាត់ និងប្រកួតប្រជែងវាយអក្សរខ្មែរ Unicode តាមអនឡាញ ជួយលើកកម្ពស់ល្បឿន ភាពត្រឹមត្រូវ និងការថែរក្សាអក្សរសាស្ត្រជាតិក្នុងយុគសម័យឌីជីថល។
+            </p>
+
+            {/* ប៊ូតុងបណ្តាញសង្គម (Social Icons) */}
+            <div className="flex items-center gap-3 pt-1">
+              <a
+                href="#facebook"
+                aria-label="Facebook"
+                className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V22h3.2z" />
+                </svg>
+              </a>
+              <a
+                href="#youtube"
+                aria-label="YouTube"
+                className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M21.6 7.2a2.7 2.7 0 00-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 00-1.9 1.9A28.4 28.4 0 002 12a28.4 28.4 0 00.4 4.8 2.7 2.7 0 001.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 001.9-1.9A28.4 28.4 0 0022 12a28.4 28.4 0 00-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z" />
+                </svg>
+              </a>
+              <a
+                href="#telegram"
+                aria-label="Telegram"
+                className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M9.8 15.4l-.4 5.2c.5 0 .8-.2 1.1-.5l2.6-2.5 5.4 4c1 .5 1.7.3 2-.9l3.6-16.8c.4-1.5-.5-2.1-1.5-1.7L2.1 10.2c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.8 5.8c.6-.4 1.1-.2.7.2L9.8 15.4z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          {/* ២. តំណភ្ជាប់រហ័ស (Quick Links) */}
+          <div className="lg:col-span-3 space-y-4">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-400">
+              តំណភ្ជាប់រហ័ស
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {quickLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    onClick={(event) => handleLinkClick(event, link.href)}
+                    className="group inline-flex items-center gap-2.5 text-amber-100/75 hover:text-amber-300 transition-colors"
+                  >
+                    <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+                      {link.icon}
+                    </span>
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* ៣. ជំនួយ និងគោលការណ៍ (Support & Legal) */}
+          <div className="lg:col-span-4 space-y-4">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-400">
+              ជំនួយ និងគោលការណ៍
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {supportLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    className="group inline-flex items-center gap-2.5 text-amber-100/75 hover:text-amber-300 transition-colors"
+                  >
+                    <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+                      {link.icon}
+                    </span>
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* ផ្នែករក្សាសិទ្ធិខាងក្រោមបំផុត (Bottom Copyright Bar) */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-amber-100/60">
+          <p>
+            © {currentYear} <span className="text-amber-300 font-semibold">អក្សរខ្មែរ (Khmer Typing Arena)</span>. រក្សាសិទ្ធិគ្រប់យ៉ាង។
+          </p>
+          <p className="text-amber-300/80 font-medium">
+            រចនាដោយក្តីស្រឡាញ់សម្រាប់អក្សរសាស្ត្រខ្មែរ 🇰🇭
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default Footer;

@@ -1,0 +1,248 @@
+import React, { useMemo, useState } from 'react';
+
+const HeroSection = ({ onStartChallenge, onStartPractice }) => {
+  const sampleText = 'អក្សរសាស្ត្រខ្មែរជាដួងព្រលឹងនៃជាតិ';
+  const [typedText, setTypedText] = useState('អក្សរសាស្ត្រខ្មែរ');
+  const [wpm, setWpm] = useState(68);
+  const [startTime, setStartTime] = useState(null);
+
+  const accuracy = useMemo(() => {
+    if (!typedText.length) return 100;
+    let correctCount = 0;
+    for (let i = 0; i < typedText.length; i += 1) {
+      if (typedText[i] === sampleText[i]) {
+        correctCount += 1;
+      }
+    }
+    return Math.max(0, Math.round((correctCount / typedText.length) * 100));
+  }, [typedText, sampleText]);
+
+  const progressPercent = Math.min(100, Math.round((typedText.length / sampleText.length) * 100));
+
+  const handleTyping = (e) => {
+    const val = e.target.value;
+    if (!startTime && val.length > 0) {
+      setStartTime(Date.now());
+    }
+    setTypedText(val);
+
+    if (startTime && val.length > 1) {
+      const minutes = Math.max((Date.now() - startTime) / 60000, 0.02);
+      const calculatedWpm = Math.min(180, Math.max(15, Math.round(val.length / 5 / minutes)));
+      setWpm(calculatedWpm);
+    }
+  };
+
+  const resetDemo = () => {
+    setTypedText('');
+    setStartTime(null);
+    setWpm(0);
+  };
+
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#180403] via-[#260805] to-[#120302] pt-16 pb-24 text-amber-50 lg:pt-24 lg:pb-32">
+      {/* Ambient Gold & Crimson Glow + Subtle Arena Grid */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.18),transparent_62%)]" />
+      <div className="pointer-events-none absolute -top-32 left-1/4 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-amber-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 right-0 h-[32rem] w-[32rem] rounded-full bg-rose-900/25 blur-3xl" />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.045]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(251,191,36,0.8) 1px, transparent 1px), linear-gradient(to bottom, rgba(251,191,36,0.8) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+        }}
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Headline, CTA & Stats */}
+          <div className="space-y-7 text-center lg:col-span-6 lg:text-left">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-400/35 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.18)] sm:text-sm">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-400" />
+              </span>
+              <span>សង្វៀនប្រកួតវាយអក្សរខ្មែរលឿនបំផុត • Season 1</span>
+            </div>
+
+            <h1 className="text-4xl font-black leading-[1.2] tracking-tight sm:text-5xl lg:text-[56px]">
+              <span className="block text-amber-50">បង្កើនល្បឿនម្រាមដៃ</span>
+              <span className="mt-1.5 block bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(251,191,36,0.35)]">
+                លើក្តារចុចអក្សរខ្មែរ
+              </span>
+            </h1>
+
+            <p className="mx-auto max-w-xl text-base leading-relaxed text-amber-100/75 sm:text-lg lg:mx-0">
+              ហ្វឹកហាត់វាយអក្សរខ្មែរ Unicode ឱ្យកាន់តែស្ទាត់ជំនាញ ត្រឹមត្រូវ និងចូលរួមប្រកួតប្រជែងល្បឿន (WPM) ជាមួយអ្នកលេងទូទាំងប្រទេសកម្ពុជាក្នុងពេលតែមួយ។
+            </p>
+
+            <div className="flex flex-col items-center justify-center gap-4 pt-2 sm:flex-row lg:justify-start">
+              <button
+                type="button"
+                onClick={onStartChallenge}
+                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-8 py-4 text-base font-black text-[#1b0503] shadow-[0_10px_30px_rgba(251,191,36,0.38)] transition-all duration-300 hover:-translate-y-0.5 hover:from-amber-200 hover:to-amber-400 hover:shadow-[0_14px_38px_rgba(251,191,36,0.6)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
+              >
+                <svg className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>ចាប់ផ្តើមប្រកួតឥឡូវនេះ</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onStartPractice}
+                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-amber-400/30 bg-white/[0.04] px-7 py-4 text-base font-bold text-amber-200 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300/60 hover:bg-amber-500/15 sm:w-auto"
+              >
+                <svg className="h-5 w-5 text-amber-400 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <rect x="2" y="6" width="20" height="12" rx="2.5" strokeWidth={2} />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+                </svg>
+                <span>ហ្វឹកហាត់តាមមេរៀន</span>
+              </button>
+            </div>
+
+            <div className="mx-auto grid max-w-lg grid-cols-3 gap-4 border-t border-amber-500/15 pt-7 lg:mx-0">
+              <div className="rounded-2xl border border-amber-500/10 bg-white/[0.02] p-3 text-center lg:text-left">
+                <div className="text-2xl font-black text-amber-400 sm:text-3xl">12.5K+</div>
+                <div className="mt-1 text-xs text-amber-100/65 sm:text-sm">អ្នកចូលរួមហ្វឹកហាត់</div>
+              </div>
+              <div className="rounded-2xl border border-amber-500/10 bg-white/[0.02] p-3 text-center lg:text-left">
+                <div className="text-2xl font-black text-amber-400 sm:text-3xl">142 WPM</div>
+                <div className="mt-1 text-xs text-amber-100/65 sm:text-sm">កំណត់ត្រាលឿនបំផុត</div>
+              </div>
+              <div className="rounded-2xl border border-amber-500/10 bg-white/[0.02] p-3 text-center lg:text-left">
+                <div className="text-2xl font-black text-amber-400 sm:text-3xl">50+</div>
+                <div className="mt-1 text-xs text-amber-100/65 sm:text-sm">មេរៀន និងអត្ថបទខ្មែរ</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Interactive Live Arena Preview Card */}
+          <div className="lg:col-span-6">
+            <div className="relative rounded-[2rem] border border-amber-400/25 bg-gradient-to-b from-[#2b0a07]/95 to-[#1b0504]/95 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_45px_rgba(245,158,11,0.12)] backdrop-blur-xl sm:p-8">
+              {/* Top Window Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/20 pb-5">
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-full bg-rose-500/85" />
+                  <span className="h-3 w-3 rounded-full bg-amber-400/85" />
+                  <span className="h-3 w-3 rounded-full bg-emerald-400/85" />
+                  <span className="ml-2 text-xs font-bold uppercase tracking-widest text-amber-300/80">
+                    Live Arena Preview
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="rounded-full border border-amber-400/35 bg-amber-500/15 px-3.5 py-1 text-xs font-black text-amber-300">
+                    ⚡ {wpm} WPM
+                  </div>
+                  <div className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-1 text-xs font-black text-emerald-300">
+                    🎯 {accuracy}%
+                  </div>
+                </div>
+              </div>
+
+              {/* Mini Race Track */}
+              <div className="my-5 space-y-3.5 rounded-2xl border border-amber-500/15 bg-black/35 p-4">
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span className="text-amber-300">អ្នក (You)</span>
+                    <span className="text-amber-400">{progressPercent}%</span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 shadow-[0_0_14px_rgba(251,191,36,0.75)] transition-all duration-300"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-xs font-semibold text-amber-100/60">
+                    <span>Bot ជើងឯកអង្គរ</span>
+                    <span>62%</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full w-[62%] rounded-full bg-amber-100/25" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Target Khmer Prompt */}
+              <div className="mb-4 rounded-2xl border border-amber-400/20 bg-[#140302]/90 p-5 shadow-inner">
+                <p className="mb-2 text-xs font-semibold tracking-wide text-amber-400/75">
+                  សាកល្បងវាយឃ្លាខាងក្រោម៖
+                </p>
+                <p className="text-xl font-bold leading-relaxed tracking-wide sm:text-2xl">
+                  {sampleText.split('').map((char, index) => {
+                    let stateClass = 'text-amber-100/40';
+                    if (index < typedText.length) {
+                      stateClass =
+                        typedText[index] === char
+                          ? 'text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]'
+                          : 'rounded bg-rose-500/25 text-rose-300 underline decoration-rose-400';
+                    } else if (index === typedText.length) {
+                      stateClass = 'border-b-2 border-amber-400 text-amber-50';
+                    }
+                    return (
+                      <span key={index} className={stateClass}>
+                        {char}
+                      </span>
+                    );
+                  })}
+                </p>
+              </div>
+
+              {/* Typing Input + Reset Button */}
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="text"
+                  value={typedText}
+                  onChange={handleTyping}
+                  placeholder="ចាប់ផ្តើមវាយអក្សរខ្មែរនៅទីនេះ..."
+                  className="w-full rounded-xl border border-amber-400/35 bg-black/50 px-4 py-3.5 text-base font-medium text-amber-100 placeholder-amber-100/35 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/30 sm:text-lg"
+                />
+                <button
+                  type="button"
+                  onClick={resetDemo}
+                  title="សាកល្បងម្តងទៀត"
+                  className="shrink-0 cursor-pointer rounded-xl border border-amber-400/30 bg-amber-500/15 p-3.5 text-amber-300 transition hover:border-amber-300/60 hover:bg-amber-500/25 active:scale-95"
+                >
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.2}
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Decorative Khmer Keycaps */}
+              <div className="mt-5 flex flex-wrap justify-center gap-2 border-t border-amber-500/15 pt-4">
+                {['ក', 'ខ', 'គ', 'ឃ', 'ង', 'ច', 'ឆ', 'ជ', 'ឈ', 'ញ'].map((keyChar) => {
+                  const isActive = typedText.includes(keyChar);
+                  return (
+                    <span
+                      key={keyChar}
+                      className={`flex h-9 w-9 select-none items-center justify-center rounded-lg border text-sm font-bold transition ${
+                        isActive
+                          ? 'border-amber-300/70 border-b-2 border-b-amber-300 bg-amber-400/20 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.25)]'
+                          : 'border-amber-500/25 border-b-2 border-b-amber-500/50 bg-[#330d08] text-amber-300/90'
+                      }`}
+                    >
+                      {keyChar}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default HeroSection;

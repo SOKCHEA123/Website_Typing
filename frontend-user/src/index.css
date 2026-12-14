@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: Battambang, "Khmer OS Battambang", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.arena-page-background {
+  color: #fffbeb;
+  background-color: #120302;
+  background-image:
+    linear-gradient(to right, rgb(251 191 36 / 5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(251 191 36 / 5%) 1px, transparent 1px),
+    radial-gradient(circle at top center, rgb(245 158 11 / 16%), transparent 60%),
+    linear-gradient(to bottom, #160403, #220705 55%, #120302);
+  background-size: 48px 48px, 48px 48px, auto, auto;
+}
