@@ -55,12 +55,12 @@ const icons = {
   ),
   menu: (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" />
     </svg>
   ),
   close: (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
     </svg>
   ),
 };
@@ -91,14 +91,13 @@ const themeStyles = {
   navInactive: 'text-primary-100/75 hover:bg-white/5 hover:text-primary-200',
   navIconActive: 'text-crimson-950',
   navIconInactive: 'text-primary-400/75',
-  mobileBtn: 'border-primary-500/20 text-primary-300 hover:bg-white/5',
+  mobileBtn:
+    'border-primary-400/35 bg-crimson-900/90 text-primary-300 hover:border-primary-300 hover:bg-primary-500/15',
   mobileMenu: 'border-primary-500/15 bg-crimson-950',
   mobileActive: 'bg-primary-400 text-crimson-950',
   mobileInactive: 'text-primary-100/80 hover:bg-white/5',
-  langWrap: 'border-primary-500/25 bg-crimson-800/95',
-  langActive:
-    'border border-primary-400/50 bg-primary-500/20 text-primary-300 shadow-[0_0_12px_rgba(245,158,11,0.35)]',
-  langInactive: 'border border-transparent text-primary-100/60 hover:text-primary-200',
+  flagBtn:
+    'border-primary-400/35 bg-crimson-900/90 hover:border-primary-300 hover:bg-primary-500/15 shadow-[0_4px_14px_rgba(0,0,0,0.3)]',
   userText: 'text-primary-300',
   logoutBtn:
     'border-primary-400/40 bg-primary-500/10 text-primary-200 hover:bg-primary-500/20 hover:text-primary-100',
@@ -106,31 +105,29 @@ const themeStyles = {
     'from-primary-300 via-primary-400 to-primary-500 text-crimson-950 shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:from-primary-200 hover:to-primary-400',
 };
 
-/* ---------- Language Switch ---------- */
+/* ---------- Single Flag Toggle Button ---------- */
 const LanguageSwitch = ({ lang, setLang }) => {
   const s = themeStyles;
+  const nextLang = lang === 'KH' ? 'EN' : 'KH';
+  const titleText =
+    lang === 'KH'
+      ? 'ភាសាបច្ចុប្បន្ន៖ ខ្មែរ (ចុចដើម្បីប្ដូរទៅ English)'
+      : 'Current: English (Click to switch to Khmer)';
+
   return (
-    <div className={`flex items-center gap-1 rounded-full border p-1 shadow-inner ${s.langWrap}`}>
-      {['KH', 'EN'].map((code) => (
-        <button
-          key={code}
-          type="button"
-          onClick={() => setLang(code)}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-all duration-300 cursor-pointer ${
-            lang === code ? s.langActive : s.langInactive
-          }`}
-        >
-          <img
-            src={FLAG_URLS[code]}
-            alt={`${code} Flag`}
-            className="h-3 w-4 rounded-[2px] object-cover"
-          />
-          <span className={code === 'KH' ? 'mt-0.5 font-khmer' : 'font-sans'}>
-            {code === 'KH' ? 'ខ្មែរ' : 'EN'}
-          </span>
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      onClick={() => setLang(nextLang)}
+      title={titleText}
+      aria-label={titleText}
+      className={`group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition duration-200 active:scale-95 cursor-pointer ${s.flagBtn}`}
+    >
+      <img
+        src={FLAG_URLS[lang]}
+        alt={lang === 'KH' ? 'Khmer Flag' : 'English Flag'}
+        className="h-4 w-6 rounded-[3px] object-cover ring-1 ring-white/20 transition-transform duration-200 group-hover:scale-105"
+      />
+    </button>
   );
 };
 
@@ -140,15 +137,21 @@ const AuthActions = ({ lang, user, onLoginClick, onLogout, compact = false }) =>
   const s = themeStyles;
 
   if (user) {
+    const displayName =
+      user.username || user.name || user.email || (lang === 'EN' ? 'Account' : 'គណនី');
+
     return (
-      <div className="flex items-center gap-2.5">
-        <span className={`max-w-[130px] truncate text-xs font-bold ${s.userText}`}>
-          {user.username || user.email}
+      <div className="flex shrink-0 items-center gap-2.5">
+        <span
+          title={displayName}
+          className={`max-w-[160px] truncate whitespace-nowrap text-xs font-bold ${s.userText}`}
+        >
+          {displayName}
         </span>
         <button
           type="button"
           onClick={onLogout}
-          className={`inline-flex items-center gap-1.5 rounded-full border font-semibold text-xs transition active:scale-95 cursor-pointer ${s.logoutBtn} ${
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border text-xs font-semibold transition active:scale-95 cursor-pointer ${s.logoutBtn} ${
             compact ? 'px-3 py-1.5' : 'px-4 py-2'
           }`}
         >
@@ -163,7 +166,7 @@ const AuthActions = ({ lang, user, onLoginClick, onLogout, compact = false }) =>
     <button
       type="button"
       onClick={onLoginClick}
-      className={`inline-flex items-center gap-2 rounded-full bg-gradient-to-r font-semibold text-sm transition active:scale-95 cursor-pointer ${s.loginBtn} ${
+      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r text-sm font-semibold transition active:scale-95 cursor-pointer ${s.loginBtn} ${
         compact ? 'px-4 py-2' : 'px-5 py-2.5'
       }`}
     >
@@ -216,7 +219,7 @@ const Header = ({
     <header
       className={`sticky top-0 z-50 w-full border-b backdrop-blur-lg transition-colors duration-300 ${s.header}`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Logo */}
         <button
           type="button"
@@ -258,7 +261,7 @@ const Header = ({
                 key={item.id}
                 type="button"
                 onClick={() => navigateTo(item.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm transition cursor-pointer ${
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition cursor-pointer ${
                   isActive ? s.navActive : s.navInactive
                 }`}
               >
@@ -272,7 +275,7 @@ const Header = ({
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden shrink-0 items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
           <LanguageSwitch lang={lang} setLang={setLang} />
           <AuthActions
             lang={lang}
@@ -282,11 +285,24 @@ const Header = ({
           />
         </div>
 
-        {/* Mobile Toggle */}
+        {/* Mobile Quick Flag Toggle + Menu */}
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <LanguageSwitch lang={lang} setLang={setLang} />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl border transition active:scale-95 cursor-pointer ${s.mobileBtn}`}
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? icons.close : icons.menu}
+          </button>
+        </div>
+
+        {/* Tablet Menu Toggle (md to lg) */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className={`rounded-lg border p-2 transition cursor-pointer lg:hidden ${s.mobileBtn}`}
+          className={`hidden h-10 w-10 items-center justify-center rounded-xl border transition active:scale-95 cursor-pointer md:flex lg:hidden ${s.mobileBtn}`}
           aria-label="Toggle Menu"
         >
           {mobileMenuOpen ? icons.close : icons.menu}
@@ -318,9 +334,7 @@ const Header = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-3">
-            <div className="flex items-center gap-2">
-              <LanguageSwitch lang={lang} setLang={setLang} />
-            </div>
+            <LanguageSwitch lang={lang} setLang={setLang} />
             <AuthActions
               lang={lang}
               user={user}

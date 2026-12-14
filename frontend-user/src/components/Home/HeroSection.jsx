@@ -1,10 +1,37 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+
+const BACKGROUND_IMAGES = [
+  {
+    src: 'https://s.rfi.fr/media/display/eb9e666a-346a-11eb-ac64-005056a98db9/w:1024/p:16x9/Angkor_Wat_W-Seite.jpg',
+    alt: 'Angkor Wat',
+  },
+  {
+    src: 'https://cdn.cc-times.com/kh.cc-times.com/media/42060/large/410551212_890456396047913_7339970178606610258_n.jpg?1703225930',
+    alt: 'Cambodia Heritage 1',
+  },
+  {
+    src: 'https://s3.ams.com.kh/infotainment/2023/09/PP-1.jpg',
+    alt: 'Phnom Penh',
+  },
+  {
+    src: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxG2CjpN62FFUqxwaXmLaJsz02HqxN9GGDjG9WOrGGqT8Lk4B9JkOBhoGT&s=10',
+    alt: 'Cambodia Landmark',
+  },
+];
 
 const HeroSection = ({ onStartChallenge, onStartPractice }) => {
   const sampleText = 'អក្សរសាស្ត្រខ្មែរជាដួងព្រលឹងនៃជាតិ';
   const [typedText, setTypedText] = useState('អក្សរសាស្ត្រខ្មែរ');
   const [wpm, setWpm] = useState(68);
   const [startTime, setStartTime] = useState(null);
+  const [bgIndex, setBgIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBgIndex((prev) => (prev + 1) % BACKGROUND_IMAGES.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const accuracy = useMemo(() => {
     if (!typedText.length) return 100;
@@ -41,8 +68,27 @@ const HeroSection = ({ onStartChallenge, onStartPractice }) => {
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#180403] via-[#260805] to-[#120302] pt-16 pb-24 text-amber-50 lg:pt-24 lg:pb-32">
+      {/* Auto-sliding Background Images */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {BACKGROUND_IMAGES.map((item, idx) => {
+          const isActive = idx === bgIndex;
+          return (
+            <img
+              key={item.src}
+              src={item.src}
+              alt={item.alt}
+              loading="eager"
+              className={`absolute inset-0 h-full w-full object-cover object-center mix-blend-luminosity transition-all duration-1000 ease-in-out ${
+                isActive ? 'scale-105 opacity-30' : 'scale-100 opacity-0'
+              }`}
+            />
+          );
+        })}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#180403]/80 via-[#260805]/70 to-[#120302]/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.18),transparent_65%)]" />
+      </div>
+
       {/* Ambient Gold & Crimson Glow + Subtle Arena Grid */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.18),transparent_62%)]" />
       <div className="pointer-events-none absolute -top-32 left-1/4 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-amber-500/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 right-0 h-[32rem] w-[32rem] rounded-full bg-rose-900/25 blur-3xl" />
       <div
@@ -115,6 +161,23 @@ const HeroSection = ({ onStartChallenge, onStartPractice }) => {
                 <div className="text-2xl font-black text-amber-400 sm:text-3xl">50+</div>
                 <div className="mt-1 text-xs text-amber-100/65 sm:text-sm">មេរៀន និងអត្ថបទខ្មែរ</div>
               </div>
+            </div>
+
+            {/* Slide Indicators */}
+            <div className="flex items-center justify-center gap-2 pt-1 lg:justify-start">
+              {BACKGROUND_IMAGES.map((item, idx) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  onClick={() => setBgIndex(idx)}
+                  aria-label={`Slide ${idx + 1}: ${item.alt}`}
+                  className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                    idx === bgIndex
+                      ? 'w-7 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.7)]'
+                      : 'w-2 bg-amber-100/25 hover:bg-amber-100/50'
+                  }`}
+                />
+              ))}
             </div>
           </div>
 
