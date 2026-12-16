@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Bell,
-  Check,
-  ChevronDown,
   HelpCircle,
   KeyRound,
   LogOut,
@@ -15,20 +13,20 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../../translate";
 
-const LANGUAGE_OPTIONS = [
-  {
+const LANGUAGE_OPTIONS = {
+  km: {
     code: "km",
     label: "ខ្មែរ",
     title: "ភាសាខ្មែរ",
     flagUrl: "https://flagcdn.com/w40/kh.png",
   },
-  {
+  en: {
     code: "en",
     label: "English",
     title: "English",
     flagUrl: "https://flagcdn.com/w40/us.png",
   },
-];
+};
 
 export default function Topbar({
   onOpenMenu,
@@ -50,18 +48,28 @@ export default function Topbar({
 }) {
   const searchInputRef = useRef(null);
   const profileMenuRef = useRef(null);
-  const langMenuRef = useRef(null);
+  const langButtonRef = useRef(null);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const { language, setLanguage, t } = useLanguage();
+
+  const {
+    language: rawLang,
+    lang: altLang,
+    setLanguage: rawSetLang,
+    setLang: altSetLang,
+    t,
+  } = useLanguage();
+
+  const activeLanguage = rawLang || altLang || "km";
+  const applyLanguage = rawSetLang || altSetLang;
   const isLight = theme === "light";
   const accountName = user?.username || user?.email || "Profile";
-  const currentLang =
-    LANGUAGE_OPTIONS.find((item) => item.code === language) || LANGUAGE_OPTIONS[0];
+  const currentLang = LANGUAGE_OPTIONS[activeLanguage] || LANGUAGE_OPTIONS.km;
+  const nextLanguage = currentLang.code === "km" ? "en" : "km";
 
-  function selectLanguage(nextLanguage) {
-    setLanguage(nextLanguage);
-    setLangOpen(false);
+  function handleToggleLanguage() {
+    if (!applyLanguage) return;
+    applyLanguage(nextLanguage);
+    langButtonRef.current?.blur();
   }
 
   function handleSelectProfile() {
@@ -84,16 +92,12 @@ export default function Topbar({
 
       if (e.key === "Escape") {
         setProfileOpen(false);
-        setLangOpen(false);
       }
     };
 
     const handlePointerDown = (e) => {
       if (!profileMenuRef.current?.contains(e.target)) {
         setProfileOpen(false);
-      }
-      if (!langMenuRef.current?.contains(e.target)) {
-        setLangOpen(false);
       }
     };
 
@@ -107,7 +111,7 @@ export default function Topbar({
 
   return (
     <header
-      className={`sticky top-0 z-20 flex min-h-[76px] flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 backdrop-blur-2xl transition sm:px-6 lg:px-8 ${
+      className={`sticky top-0 z-20 flex min-h-[76px] flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 backdrop-blur-2xl sm:px-6 lg:px-8 ${
         isLight
           ? "border-stone-200/80 bg-stone-50/90 text-stone-900"
           : "border-white/[0.07] bg-[#100e0e]/80 text-stone-50"
@@ -118,12 +122,12 @@ export default function Topbar({
         <button
           type="button"
           onClick={onOpenMenu}
-          className={`shrink-0 rounded-xl border p-2.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 lg:hidden ${
+          className={`shrink-0 rounded-xl border p-2.5 lg:hidden ${
             isLight
               ? "border-stone-200 bg-white text-stone-700 hover:bg-stone-100"
               : "border-white/[0.08] bg-white/[0.04] text-stone-300 hover:border-amber-200/20 hover:bg-white/[0.08] hover:text-amber-100"
           }`}
-          aria-label={t("បើកម៉ឺនុយ")}
+          aria-label={t("nav.open_menu")}
           aria-expanded={sidebarOpen}
           aria-controls="admin-sidebar"
         >
@@ -131,7 +135,7 @@ export default function Topbar({
         </button>
 
         <div
-          className={`flex h-11 w-full max-w-sm items-center gap-2.5 rounded-2xl border px-2.5 transition focus-within:border-amber-300/35 ${
+          className={`hidden h-11 w-full max-w-sm items-center gap-2.5 rounded-2xl border px-2.5 focus-within:border-amber-300/35 sm:flex ${
             isLight
               ? "border-stone-200 bg-white focus-within:bg-white"
               : "border-white/[0.08] bg-white/[0.04] focus-within:bg-white/[0.06]"
@@ -157,8 +161,8 @@ export default function Topbar({
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              aria-label={t("សម្អាតការស្វែងរក")}
-              className="rounded-lg p-1 text-stone-400 transition hover:bg-white/[0.08] hover:text-stone-200"
+              aria-label={t("common.clear_search")}
+              className="rounded-lg p-1 text-stone-400 hover:bg-white/[0.08] hover:text-stone-200"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -178,104 +182,60 @@ export default function Topbar({
 
       {/* Actions and profile */}
       <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-        {/* Language selector dropdown */}
-        <div className="relative" ref={langMenuRef}>
-          <button
-            type="button"
-            onClick={() => setLangOpen((prev) => !prev)}
-            aria-haspopup="listbox"
-            aria-expanded={langOpen}
-            aria-label={t("ជ្រើសភាសា")}
-            title={currentLang.title}
-            className={`inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-2xl border px-3 text-xs font-semibold leading-none transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${
-              isLight
-                ? "border-stone-200/90 bg-white text-stone-800 hover:bg-stone-100"
-                : "border-white/[0.09] bg-[#2a3341]/90 text-stone-100 hover:border-white/20 hover:bg-[#323d4e]"
-            }`}
-          >
-            <img
-              src={currentLang.flagUrl}
-              alt={currentLang.label}
-              className="h-3.5 w-5 shrink-0 rounded-[3px] object-cover ring-1 ring-black/15"
-            />
+        {/* Static one-click language toggle without movement (km <-> en) */}
+        <button
+          ref={langButtonRef}
+          type="button"
+          onClick={handleToggleLanguage}
+          aria-label={t("common.select_language")}
+          title={`${currentLang.title} → ${LANGUAGE_OPTIONS[nextLanguage].title}`}
+          className={`inline-flex h-11 min-w-[96px] cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3.5 text-xs font-semibold leading-none outline-none ${
+            isLight
+              ? "border-stone-200/90 bg-white text-stone-800 hover:bg-stone-50"
+              : "border-white/[0.09] bg-[#2a3341]/90 text-stone-100 hover:bg-[#323d4e]"
+          }`}
+        >
+          <span className="flex items-center gap-2">
+            <span className="flex h-5 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[4px] ring-1 ring-black/15">
+              <img
+                src={currentLang.flagUrl}
+                alt={currentLang.label}
+                className="h-full w-full object-cover"
+              />
+            </span>
             <span className="whitespace-nowrap leading-none">
               {currentLang.label}
             </span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 shrink-0 opacity-80 transition-transform ${
-                langOpen ? "rotate-180" : ""
-              }`}
-            />
-          </button>
+          </span>
+        </button>
 
-          {langOpen && (
-            <div
-              role="listbox"
-              aria-label={t("ជ្រើសភាសា")}
-              className={`absolute right-0 top-[calc(100%+0.55rem)] z-50 w-44 overflow-hidden rounded-2xl border p-1 shadow-xl ${
-                isLight
-                  ? "border-stone-200 bg-white text-stone-800"
-                  : "border-white/[0.1] bg-[#171414] text-stone-100"
-              }`}
-            >
-              {LANGUAGE_OPTIONS.map((option) => {
-                const isSelected = language === option.code;
-                return (
-                  <button
-                    key={option.code}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => selectLanguage(option.code)}
-                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold leading-none transition ${
-                      isSelected
-                        ? isLight
-                          ? "bg-amber-100/80 text-amber-900"
-                          : "bg-amber-400/15 text-amber-200"
-                        : isLight
-                          ? "text-stone-700 hover:bg-stone-100"
-                          : "text-stone-300 hover:bg-white/[0.07] hover:text-white"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <img
-                        src={option.flagUrl}
-                        alt=""
-                        className="h-3.5 w-5 shrink-0 rounded-[3px] object-cover ring-1 ring-black/15"
-                      />
-                      <span className="whitespace-nowrap leading-none">
-                        {option.label}
-                      </span>
-                    </span>
-                    {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
+        {/* Theme toggle */}
         <button
           type="button"
           onClick={() => onToggleTheme?.(isLight ? "dark" : "light")}
-          aria-label={t(isLight ? "ប្តូរទៅរបៀបងងឹត" : "ប្តូរទៅរបៀបភ្លឺ")}
+          aria-label={t(isLight ? "common.dark_mode" : "common.light_mode")}
           aria-pressed={isLight}
-          title={t(isLight ? "ប្តូរទៅរបៀបងងឹត" : "ប្តូរទៅរបៀបភ្លឺ")}
-          className={`flex h-11 w-11 items-center justify-center rounded-2xl border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${
+          title={t(isLight ? "common.dark_mode" : "common.light_mode")}
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border outline-none ${
             isLight
               ? "border-stone-200 bg-white text-stone-700 hover:bg-stone-100"
               : "border-white/[0.08] bg-white/[0.04] text-amber-200/90 hover:border-amber-200/20 hover:bg-white/[0.08]"
           }`}
         >
-          {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4 text-amber-300" />}
+          {isLight ? (
+            <Moon className="h-4 w-4" />
+          ) : (
+            <Sun className="h-4 w-4 text-amber-300" />
+          )}
         </button>
 
+        {/* Help button */}
         <button
           type="button"
           onClick={onOpenHelp}
-          aria-label={t("Help")}
-          title={t("Help")}
-          className={`hidden h-11 w-11 items-center justify-center rounded-2xl border transition md:flex ${
+          aria-label={t("common.help")}
+          title={t("common.help")}
+          className={`hidden h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border outline-none md:flex ${
             isLight
               ? "border-stone-200 bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900"
               : "border-white/[0.08] bg-white/[0.04] text-stone-300 hover:border-amber-200/20 hover:bg-white/[0.08] hover:text-amber-100"
@@ -284,12 +244,13 @@ export default function Topbar({
           <HelpCircle className="h-4 w-4" />
         </button>
 
+        {/* Notifications button */}
         <button
           type="button"
           onClick={onOpenNotifications}
-          aria-label={t("Notifications")}
-          title={t("Notifications")}
-          className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border transition ${
+          aria-label={t("common.notifications")}
+          title={t("common.notifications")}
+          className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border outline-none ${
             isLight
               ? "border-stone-200 bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900"
               : "border-white/[0.08] bg-white/[0.04] text-stone-300 hover:border-amber-200/20 hover:bg-white/[0.08] hover:text-amber-100"
@@ -303,15 +264,16 @@ export default function Topbar({
           )}
         </button>
 
+        {/* Profile dropdown */}
         <div className="relative" ref={profileMenuRef}>
           <button
             type="button"
             onClick={() => setProfileOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={profileOpen}
-            aria-label={`${t("Profile")}: ${accountName}`}
+            aria-label={`${t("common.profile")}: ${accountName}`}
             title={accountName}
-            className={`flex h-11 w-11 items-center justify-center rounded-2xl border p-1 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${
+            className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border p-1 outline-none ${
               isLight
                 ? "border-stone-200 bg-white hover:bg-stone-100"
                 : "border-white/[0.08] bg-white/[0.04] hover:border-amber-200/20 hover:bg-white/[0.08]"
@@ -350,7 +312,7 @@ export default function Topbar({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-sm font-bold">
-                      {user ? accountName : t("Guest account")}
+                      {user ? accountName : t("common.guest")}
                     </p>
                     {user && (
                       <span
@@ -360,30 +322,43 @@ export default function Topbar({
                             : "border-amber-400/30 bg-amber-500/15 text-amber-300"
                         }`}
                       >
-                        {user?.role || t("Admin")}
+                        {user?.role || t("common.admin")}
                       </span>
                     )}
                   </div>
-                  <p className={`mt-0.5 truncate text-xs ${isLight ? "text-stone-500" : "text-stone-400"}`}>
-                    {user?.email || (user ? t("Administrator") : t("Sign in to manage your arena"))}
+                  <p
+                    className={`mt-0.5 truncate text-xs ${
+                      isLight ? "text-stone-500" : "text-stone-400"
+                    }`}
+                  >
+                    {user?.email ||
+                      (user ? t("common.admin") : t("auth.signin_prompt"))}
                   </p>
                 </div>
               </div>
 
-              <div className={`my-1 border-t ${isLight ? "border-stone-100" : "border-white/[0.07]"}`} />
+              <div
+                className={`my-1 border-t ${
+                  isLight ? "border-stone-100" : "border-white/[0.07]"
+                }`}
+              />
 
               <button
                 type="button"
                 role="menuitem"
                 onClick={handleSelectProfile}
-                className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold ${
                   isLight
                     ? "text-stone-700 hover:bg-amber-50 hover:text-amber-900"
                     : "text-stone-200 hover:bg-white/[0.07] hover:text-amber-200"
                 }`}
               >
-                <UserRound className={`h-4 w-4 ${isLight ? "text-amber-700" : "text-amber-300"}`} />
-                <span>{t("Profile")}</span>
+                <UserRound
+                  className={`h-4 w-4 ${
+                    isLight ? "text-amber-700" : "text-amber-300"
+                  }`}
+                />
+                <span>{t("common.profile")}</span>
               </button>
 
               {user && typeof onOpenAccountSettings === "function" && (
@@ -394,14 +369,14 @@ export default function Topbar({
                     setProfileOpen(false);
                     onOpenAccountSettings();
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold ${
                     isLight
                       ? "text-stone-700 hover:bg-stone-100 hover:text-stone-900"
                       : "text-stone-200 hover:bg-white/[0.07] hover:text-white"
                   }`}
                 >
                   <KeyRound className="h-4 w-4 text-amber-500" />
-                  <span>{t("កំណត់គណនី")}</span>
+                  <span>{t("nav.settings")}</span>
                 </button>
               )}
 
@@ -413,14 +388,14 @@ export default function Topbar({
                   if (user) onLogout?.();
                   else onOpenLogin?.();
                 }}
-                className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold ${
                   isLight
                     ? "text-stone-600 hover:bg-rose-50 hover:text-rose-700"
                     : "text-stone-300 hover:bg-rose-400/10 hover:text-rose-200"
                 }`}
               >
                 <LogOut className="h-4 w-4" />
-                <span>{user ? t("Log out") : t("Sign in")}</span>
+                <span>{user ? t("auth.logout") : t("auth.login")}</span>
               </button>
             </div>
           )}

@@ -15,7 +15,7 @@ export default function ReportsPage() {
 
   // ដាក់ false ដើម្បីបង្ហាញសារ Placeholder ដូចកូដដើម
   // ដាក់ true ពេលចាប់ផ្តើមមានទិន្នន័យពិត
-  const isFeatureReady = false;
+  const isFeatureReady = true;
 
   return (
     <section className="rounded-2xl border border-stone-800 bg-stone-900 p-6">

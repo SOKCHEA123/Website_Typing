@@ -30,10 +30,13 @@ export const khmerTranslations = {
   "common.loading": "កំពុងផ្ទុក...",
   "common.retry": "ព្យាយាមម្តងទៀត",
   "common.server_error": "មិនអាចទាញទិន្នន័យពី Server បានទេ។",
+  "common.error_title": "មានបញ្ហាកើតឡើង",
   "common.from": "ពី",
   "common.results_unit": "លទ្ធផល",
   "common.view_all": "មើលទាំងអស់ →",
   "common.search": "ស្វែងរក",
+  "common.view": "មើល",
+  "common.export": "នាំចេញ",
   "common.confirm_delete_prefix": "តើអ្នកពិតជាចង់លុប",
   "common.confirm_delete_suffix": "មែនទេ?",
   "common.actions": "សកម្មភាព",
@@ -138,7 +141,22 @@ export const khmerTranslations = {
   "leaderboard.player_name": "ឈ្មោះអ្នកលេង",
   "leaderboard.player_title": "ងារ",
   "leaderboard.empty": "មិនទាន់មានទិន្នន័យលើ Leaderboard ទេ។",
-  "dashboard.view_all": "មើលទាំងអស់",
+
+  // Reports
+  "reports.subtitle": "ពិនិត្យស្ថិតិប្រើប្រាស់ និងរបាយការណ៍លទ្ធផល",
+  "reports.col_title": "ចំណងជើងរបាយការណ៍",
+  "reports.col_author": "អ្នករៀបចំ",
+  "reports.col_date": "កាលបរិច្ឆេទ",
+  "reports.detail_title": "ព័ត៌មានលម្អិតរបាយការណ៍",
+  "reports.no_detail": "មិនមានព័ត៌មានលម្អិតបន្ថែមទេ។",
+  "reports.empty_title": "មិនទាន់មានរបាយការណ៍",
+  "reports.empty_desc": "មិនទាន់មានទិន្នន័យរបាយការណ៍សម្រាប់បង្ហាញនៅឡើយទេ។",
+
+  // Settings
+  "settings.role": "តួនាទី",
+  "settings.description": "ការពិពណ៌នា",
+  "settings.permissions": "សិទ្ធិ",
+  "settings.no_roles": "មិនទាន់មានតួនាទីនៅឡើយទេ។",
 };
 
 export default khmerTranslations;

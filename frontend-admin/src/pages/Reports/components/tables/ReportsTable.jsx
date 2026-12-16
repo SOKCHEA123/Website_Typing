@@ -1,126 +1,131 @@
-// Reports/components/tables/ReportsTable.jsx
 import React from "react";
-import { FileText, Layers, Eye } from "lucide-react";
+import {
+  FileText,
+  User,
+  Calendar,
+  Eye,
+  Loader2,
+} from "lucide-react";
+import EmptyState from "../../shared/EmptyState";
 
 export default function ReportsTable({
   reports = [],
-  onSelect,
+  loading = false,
+  onView,
+  t = (text) => text,
   isLight = false,
 }) {
-  const safeReports = Array.isArray(reports) ? reports : [];
+  if (loading) {
+    return (
+      <div
+        className={`flex items-center justify-center gap-2 rounded-2xl border p-8 text-sm ${
+          isLight
+            ? "border-stone-200 bg-white text-stone-500"
+            : "border-stone-800 bg-stone-900 text-stone-400"
+        }`}
+      >
+        <Loader2 className="h-4 w-4 animate-spin text-amber-500" />
+        <span>{t("common.loading")}</span>
+      </div>
+    );
+  }
+
+  if (!reports.length) {
+    return <EmptyState t={t} isLight={isLight} />;
+  }
 
   return (
     <div
-      className={`overflow-hidden rounded-2xl border shadow-sm ${
+      className={`overflow-hidden rounded-2xl border ${
         isLight
-          ? "border-stone-200/80 bg-white text-stone-900"
-          : "border-stone-800 bg-stone-900 text-stone-100"
+          ? "border-stone-200 bg-white"
+          : "border-stone-800 bg-stone-900"
       }`}
     >
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr
-              className={`border-b text-[13px] font-bold tracking-normal ${
-                isLight
-                  ? "border-stone-200/80 bg-stone-50/90 text-stone-600"
-                  : "border-stone-800 bg-stone-950/70 text-stone-300"
-              }`}
-            >
-              <th className="px-4 py-3.5 whitespace-nowrap">
-                <span className="inline-flex items-center gap-2">
-                  <FileText className="h-4 w-4 shrink-0 opacity-80" />
-                  <span>ចំណងជើង</span>
+        <table className="w-full text-left text-sm">
+          <thead
+            className={`text-xs uppercase ${
+              isLight
+                ? "bg-stone-50 text-stone-500"
+                : "bg-stone-950/80 text-stone-400"
+            }`}
+          >
+            <tr>
+              <th className="px-4 py-3.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-amber-500" />
+                  <span>{t("reports.col_title")}</span>
                 </span>
               </th>
-              <th className="px-4 py-3.5 whitespace-nowrap">
-                <span className="inline-flex items-center gap-2">
-                  <Layers className="h-4 w-4 shrink-0 opacity-80" />
-                  <span>ប្រភេទ</span>
+              <th className="px-4 py-3.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-amber-500" />
+                  <span>{t("reports.col_author")}</span>
                 </span>
               </th>
-              <th className="px-4 py-3.5 text-right whitespace-nowrap">
-                <span className="inline-flex items-center justify-end gap-2">
-                  <Eye className="h-4 w-4 shrink-0 opacity-80" />
-                  <span>សកម្មភាព</span>
+              <th className="px-4 py-3.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-amber-500" />
+                  <span>{t("reports.col_date")}</span>
                 </span>
+              </th>
+              <th className="px-4 py-3.5 text-right">
+                <span>{t("common.actions")}</span>
               </th>
             </tr>
           </thead>
 
           <tbody
             className={`divide-y ${
-              isLight ? "divide-stone-100" : "divide-stone-800/80"
+              isLight ? "divide-stone-200/80" : "divide-stone-800"
             }`}
           >
-            {safeReports.map((item) => (
+            {reports.map((item) => (
               <tr
                 key={item.id}
                 className={`transition-colors ${
-                  isLight ? "hover:bg-stone-50" : "hover:bg-stone-800/45"
+                  isLight ? "hover:bg-stone-50" : "hover:bg-stone-800/40"
                 }`}
               >
                 <td
-                  className={`px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap ${
-                    isLight ? "text-stone-900" : "text-stone-100"
+                  className={`px-4 py-3.5 font-medium ${
+                    isLight ? "text-stone-900" : "text-white"
                   }`}
                 >
                   {item.title}
                 </td>
-
-                <td className="px-4 py-3.5 whitespace-nowrap">
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${
-                      isLight
-                        ? "border-amber-300/80 bg-amber-100/70 text-amber-800"
-                        : "border-amber-500/25 bg-amber-500/10 text-amber-300"
-                    }`}
-                  >
-                    {item.type}
-                  </span>
+                <td
+                  className={`px-4 py-3.5 ${
+                    isLight ? "text-stone-600" : "text-stone-300"
+                  }`}
+                >
+                  {item.author || "-"}
                 </td>
-
-                <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                <td
+                  className={`px-4 py-3.5 text-xs ${
+                    isLight ? "text-stone-500" : "text-stone-400"
+                  }`}
+                >
+                  {item.created_at || "-"}
+                </td>
+                <td className="px-4 py-3.5 text-right">
                   <button
                     type="button"
-                    onClick={() => onSelect?.(item)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                    onClick={() => onView?.(item)}
+                    title={t("common.view")}
+                    aria-label={t("common.view")}
+                    className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors ${
                       isLight
-                        ? "border-amber-300/80 bg-amber-50 text-amber-700 hover:bg-amber-100"
-                        : "border-amber-500/30 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+                        ? "text-amber-600 hover:bg-amber-50"
+                        : "text-amber-400 hover:bg-amber-500/15"
                     }`}
                   >
-                    <Eye className="h-3.5 w-3.5 shrink-0" />
-                    <span>មើលលម្អិត</span>
+                    <Eye className="h-4 w-4" />
                   </button>
                 </td>
               </tr>
             ))}
-
-            {safeReports.length === 0 && (
-              <tr>
-                <td colSpan={3} className="px-4 py-10 text-center">
-                  <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-2xl border ${
-                        isLight
-                          ? "border-stone-200 bg-stone-50 text-stone-400"
-                          : "border-stone-800 bg-stone-950 text-stone-500"
-                      }`}
-                    >
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <p
-                      className={`text-sm font-medium ${
-                        isLight ? "text-stone-500" : "text-stone-400"
-                      }`}
-                    >
-                      មិនទាន់មានរបាយការណ៍នៅឡើយទេ។
-                    </p>
-                  </div>
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>

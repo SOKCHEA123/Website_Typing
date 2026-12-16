@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AdminLayout from "./components/layout/AdminLayout";
 import DashboardPage from "./pages/Dashboard/pages/DashboardPage";
 import LessonsPage from "./pages/Lessons/pages/LessonsPage";
@@ -11,12 +11,34 @@ import LoginPage from "./pages/Auth/LoginPage";
 import useAuth from "./hooks/useAuth";
 import { LanguageProvider } from "./translate";
 
+function getSystemTheme() {
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  return "dark";
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [loginOpen, setLoginOpen] = useState(false);
-  const [theme, setTheme] = useState("dark");
+  const [themeMode, setThemeMode] = useState("auto"); // "auto" | "light" | "dark"
+  const [systemTheme, setSystemTheme] = useState(getSystemTheme);
   const { user, authChecked, loginRequired, setAuthenticatedUser, logout } =
     useAuth();
+
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = (e) => setSystemTheme(e.matches ? "dark" : "light");
+
+    setSystemTheme(mediaQuery.matches ? "dark" : "light");
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  const effectiveTheme = themeMode === "auto" ? systemTheme : themeMode;
 
   function handleLogout() {
     logout();
@@ -34,13 +56,14 @@ export default function App() {
             activeTab={activeTab}
             setActiveTab={setActiveTab}
             user={user}
-            theme={theme}
-            onToggleTheme={setTheme}
+            theme={effectiveTheme}
+            themeMode={themeMode}
+            onToggleTheme={setThemeMode}
             onLogout={handleLogout}
             onOpenLogin={() => setLoginOpen(true)}
           >
             {activeTab === "dashboard" && (
-              <DashboardPage onNavigate={setActiveTab} theme={theme} />
+              <DashboardPage onNavigate={setActiveTab} theme={effectiveTheme} />
             )}
             {activeTab === "lessons" && <LessonsPage />}
             {activeTab === "users" && <UsersPage />}
@@ -56,7 +79,7 @@ export default function App() {
             key={user ? "logged-in" : "logged-out"}
             open={showLoginModal}
             canClose={!loginRequired}
-            theme={theme}
+            theme={effectiveTheme}
             onClose={() => {
               if (!loginRequired) setLoginOpen(false);
             }}

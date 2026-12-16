@@ -30,10 +30,13 @@ export const englishTranslations = {
   "common.loading": "Loading...",
   "common.retry": "Retry",
   "common.server_error": "Could not load data from the server.",
+  "common.error_title": "Something went wrong",
   "common.from": "from",
   "common.results_unit": "results",
   "common.view_all": "View all →",
   "common.search": "Search",
+  "common.view": "View",
+  "common.export": "Export",
   "common.confirm_delete_prefix": "Are you sure you want to delete",
   "common.confirm_delete_suffix": "?",
   "common.actions": "Actions",
@@ -139,6 +142,22 @@ export const englishTranslations = {
   "leaderboard.player_name": "Player name",
   "leaderboard.player_title": "Title",
   "leaderboard.empty": "No leaderboard data yet.",
+
+  // Reports
+  "reports.subtitle": "Review usage statistics and result reports",
+  "reports.col_title": "Report title",
+  "reports.col_author": "Author",
+  "reports.col_date": "Date",
+  "reports.detail_title": "Report details",
+  "reports.no_detail": "No additional report details available.",
+  "reports.empty_title": "No reports yet",
+  "reports.empty_desc": "There are no report records to display yet.",
+
+  // Settings
+  "settings.role": "Role",
+  "settings.description": "Description",
+  "settings.permissions": "Permissions",
+  "settings.no_roles": "No roles configured yet.",
 };
 
 export default englishTranslations;

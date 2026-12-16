@@ -35,7 +35,11 @@ export default function LeaderboardPage({ theme = "dark" }) {
 
   useEffect(() => {
     loadBoard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, sortBy]);
+
+  const top3 = rows.slice(0, 3);
+  const medals = ["🥇", "🥈", "🥉"];
 
   return (
     <div className="space-y-6">
@@ -81,6 +85,41 @@ export default function LeaderboardPage({ theme = "dark" }) {
         t={t}
         isLight={isLight}
       />
+
+      {!loading && top3.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {top3.map((row, idx) => (
+            <div
+              key={row.id ?? idx}
+              className={`relative overflow-hidden rounded-2xl border p-5 transition hover:-translate-y-0.5 ${
+                idx === 0
+                  ? "border-amber-400/50 bg-gradient-to-br from-amber-500/15 via-stone-900 to-stone-950 shadow-lg shadow-amber-500/10"
+                  : isLight
+                    ? "border-stone-200 bg-white shadow-sm"
+                    : "border-stone-800 bg-stone-900"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  #{idx + 1}
+                </span>
+                <span className="text-2xl">{medals[idx]}</span>
+              </div>
+              <div className="mt-2 truncate text-lg font-bold">
+                {row.username || row.name || row.email || "Player"}
+              </div>
+              <div className="mt-3 flex items-baseline justify-between border-t border-stone-800/60 pt-3">
+                <span className="text-2xl font-black text-amber-400">
+                  {Math.round(Number(row.wpm) || 0)} <span className="text-xs font-semibold">WPM</span>
+                </span>
+                <span className="text-xs font-semibold text-emerald-400">
+                  {Math.round(Number(row.accuracy) || 0)}% Acc
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <LeaderboardTable
         rows={rows}
