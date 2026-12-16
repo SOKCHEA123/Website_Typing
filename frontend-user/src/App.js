@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import Header from './components/Layout/Header';
 import HeroSection from './components/Home/HeroSection';
 import ArenaShowcase from './components/Home/ArenaShowcase';
@@ -15,7 +16,9 @@ import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
 import { authService } from './services/authService';
 
-function App() {
+const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID || '';
+
+function AppContent() {
   const [activeTab, setActiveTab] = useState('Home');
   const [lang, setLang] = useState('KH');
   const [user, setUser] = useState(null);
@@ -29,6 +32,21 @@ function App() {
         localStorage.removeItem('user');
       }
     }
+
+    // ផ្ទៀងផ្ទាត់ session ជាមួយ backend បើមាន token ក្នុង localStorage
+    if (authService.getMe) {
+      authService
+        .getMe()
+        .then((freshUser) => {
+          if (freshUser) {
+            setUser(freshUser);
+          }
+        })
+        .catch(() => {
+          authService.logout();
+          setUser(null);
+        });
+    }
   }, []);
 
   const navigate = (tab) => setActiveTab(tab);
@@ -36,6 +54,27 @@ function App() {
   const handleLogin = async ({ email, password }) => {
     const data = await authService.login(email, password);
     const loggedInUser = (data && data.user) || { email };
+    localStorage.setItem('user', JSON.stringify(loggedInUser));
+    setUser(loggedInUser);
+    navigate('Home');
+  };
+
+  // ទទួល { accessToken, profile } ពី Login.jsx
+  const handleGoogleLogin = async ({ accessToken, profile } = {}) => {
+    const fallbackUser = profile
+      ? {
+          name: profile.name,
+          email: profile.email,
+          avatar: profile.picture,
+          provider: 'google',
+        }
+      : { provider: 'google' };
+
+    const data = authService.loginWithGoogle
+      ? await authService.loginWithGoogle(accessToken, profile)
+      : { user: fallbackUser };
+
+    const loggedInUser = (data && data.user) || fallbackUser;
     localStorage.setItem('user', JSON.stringify(loggedInUser));
     setUser(loggedInUser);
     navigate('Home');
@@ -84,6 +123,7 @@ function App() {
         {activeTab === 'Login' && (
           <Login
             onSubmitAuth={handleLogin}
+            onGoogleLogin={handleGoogleLogin}
             onSwitchToRegister={() => navigate('Register')}
           />
         )}
@@ -99,6 +139,14 @@ function App() {
       <Footer onNavigate={navigate} />
       <Telegram />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      <AppContent />
+    </GoogleOAuthProvider>
   );
 }
 
