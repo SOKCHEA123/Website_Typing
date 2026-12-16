@@ -1,12 +1,72 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { leaderboardList } from '../../data/typingData';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+
+/* ------------------------------------------------------------------ */
+/*  Khmer Fonts — ធានាថា Kantumruy Pro + Kdam Thmor Pro ដំណើរការជានិច្ច */
+/* ------------------------------------------------------------------ */
+
+const FONT_STYLE = `
+  .font-khmer {
+    font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Battambang', system-ui, sans-serif;
+    font-feature-settings: 'kern' 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .font-khmer-display {
+    font-family: 'Kdam Thmor Pro', 'Konkhmer Sleokchher', 'Kantumruy Pro', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.9;
+    letter-spacing: 0;
+    padding-top: 0.12em;
+    padding-bottom: 0.2em;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  @keyframes pulseSlow {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.85; }
+  }
+  .animate-pulse-slow {
+    animation: pulseSlow 5s ease-in-out infinite;
+  }
+`;
+
+const useKhmerFonts = () => {
+  useEffect(() => {
+    const LINK_ID = 'khmer-fonts-link';
+    const STYLE_ID = 'khmer-fonts-style';
+
+    if (!document.getElementById(LINK_ID)) {
+      const link = document.createElement('link');
+      link.id = LINK_ID;
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Kdam+Thmor+Pro&family=Konkhmer+Sleokchher&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap';
+      document.head.appendChild(link);
+    }
+
+    if (!document.getElementById(STYLE_ID)) {
+      const style = document.createElement('style');
+      style.id = STYLE_ID;
+      style.textContent = FONT_STYLE;
+      document.head.appendChild(style);
+    }
+  }, []);
+};
+
+/* ------------------------------------------------------------------ */
+/*  Copy                                                               */
+/* ------------------------------------------------------------------ */
 
 const COPY = {
   KH: {
     badge: 'Arena Hub',
     heading: 'ជ្រើសរើសផ្លូវហ្វឹកហាត់របស់អ្នក',
+    headingSub: 'ចាប់ផ្តើមពីមូលដ្ឋាន ឬលោតចូលសង្វៀនប្រកួតល្បឿនភ្លាមៗ',
     viewLeaderboard: 'មើលតារាងពិន្ទុ →',
     shortcuts: [
       {
@@ -31,6 +91,7 @@ const COPY = {
   EN: {
     badge: 'Arena Hub',
     heading: 'Choose Your Training Path',
+    headingSub: 'Start from the fundamentals or jump straight into speed racing',
     viewLeaderboard: 'View Leaderboard →',
     shortcuts: [
       {
@@ -54,8 +115,52 @@ const COPY = {
   },
 };
 
+/* ------------------------------------------------------------------ */
+/*  Icons                                                              */
+/* ------------------------------------------------------------------ */
+
+const KeyboardIcon = () => (
+  <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <rect x="2" y="5" width="20" height="14" rx="3" strokeWidth={1.8} />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.8}
+      d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6M8 16h8"
+    />
+  </svg>
+);
+
+const BoltIcon = () => (
+  <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.8}
+      d="M13 10V3L4 14h7v7l9-11h-7z"
+    />
+  </svg>
+);
+
+const TrophyIcon = () => (
+  <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.8}
+      d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3"
+    />
+  </svg>
+);
+
+/* ------------------------------------------------------------------ */
+/*  Main Component                                                     */
+/* ------------------------------------------------------------------ */
+
 function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
+  useKhmerFonts();
   const t = COPY[lang] || COPY.KH;
+  const isEnglish = lang === 'EN';
 
   const topThree = useMemo(() => {
     const list = Array.isArray(leaderboardList) ? leaderboardList : [];
@@ -69,105 +174,220 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
 
   return (
     <section
-      className={`arena-page-background py-24 text-primary-50 sm:py-32 ${
-        lang === 'EN' ? 'font-sans' : 'font-khmer'
+      className={`relative overflow-hidden bg-[#0d0201] py-20 text-amber-50 antialiased sm:py-28 ${
+        isEnglish ? 'font-sans' : 'font-khmer'
       }`}
     >
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6 border-b border-primary-500/20 pb-8">
-          <div>
+      {/* ---------------- Ambient Heritage Background ---------------- */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#240a04] via-[#140402] to-[#080101]" />
+        <div className="animate-pulse-slow absolute -top-32 left-1/4 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.12)_0%,transparent_68%)] blur-3xl" />
+        <div className="absolute -bottom-32 right-10 h-[30rem] w-[30rem] rounded-full bg-rose-900/20 blur-3xl" />
+        <div
+          className="absolute inset-0 opacity-[0.05]"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(251,191,36,0.9) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#090101]/85 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#070101] to-transparent" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        {/* ---------------- Header ---------------- */}
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6 border-b border-amber-400/15 pb-8">
+          <div className="max-w-2xl">
             <span
-              className={`inline-block rounded-full border border-primary-400/30 bg-primary-500/15 px-4 py-1.5 text-sm font-extrabold tracking-[0.22em] text-primary-300 ${
-                lang === 'EN' ? 'uppercase' : 'font-moul leading-relaxed'
+              className={`inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-500/10 px-4 py-1.5 text-xs font-bold text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.12)] backdrop-blur-md sm:text-sm ${
+                isEnglish
+                  ? 'font-sans uppercase tracking-[0.2em]'
+                  : 'font-khmer'
               }`}
             >
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
               {t.badge}
             </span>
+
             <h2
-              className={`mt-4 text-4xl text-primary-50 sm:text-5xl lg:text-6xl ${
-                lang === 'EN' ? 'font-black leading-tight' : 'font-ancient leading-[1.4]'
+              className={`mt-4 text-3xl text-amber-50 drop-shadow-[0_3px_14px_rgba(0,0,0,0.8)] sm:text-4xl lg:text-[44px] ${
+                isEnglish
+                  ? 'font-black leading-tight tracking-tight'
+                  : 'font-khmer-display text-[27px] sm:text-[36px] lg:text-[42px]'
               }`}
             >
               {t.heading}
             </h2>
+
+            <p
+              className={`mt-2 text-sm text-amber-100/70 sm:text-base ${
+                isEnglish ? 'font-sans' : 'font-khmer leading-[1.95]'
+              }`}
+            >
+              {t.headingSub}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => onNavigate('Leaderboard')}
-            className="cursor-pointer rounded-2xl border border-primary-400/30 bg-crimson-900/80 px-6 py-3.5 text-base font-extrabold text-primary-200 transition duration-200 hover:-translate-y-0.5 hover:border-primary-300 hover:bg-crimson-800 hover:text-primary-50 active:scale-95"
+            className={`group inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-amber-400/25 bg-black/45 px-6 py-3.5 text-base font-bold text-amber-200 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/50 hover:bg-black/65 hover:text-amber-50 active:scale-95 ${
+              isEnglish ? 'font-sans' : 'font-khmer'
+            }`}
           >
             {t.viewLeaderboard}
           </button>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-3">
-          {t.shortcuts.map((shortcut) => (
-            <article
-              key={shortcut.tab}
-              className="flex flex-col justify-between rounded-[2rem] border border-primary-500/25 bg-crimson-900/75 p-8 shadow-2xl transition duration-300 hover:-translate-y-1.5 hover:border-primary-400/50 hover:bg-crimson-900/95 sm:p-10"
-            >
-              <div>
-                <div className="mb-7 flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-500/15 text-4xl text-primary-300 shadow-inner">
-                  {shortcut.tab === 'Practice' ? '⌨' : '⚡'}
-                </div>
-                <h3 className="text-2xl font-black text-primary-50 sm:text-3xl">
-                  {shortcut.title}
-                </h3>
-                <p className="mt-4 min-h-16 text-base leading-7 text-primary-100/75 sm:text-lg">
-                  {shortcut.description}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate(shortcut.tab)}
-                className="mt-8 w-full cursor-pointer rounded-2xl bg-primary-500 px-6 py-4 text-base font-black text-crimson-950 shadow-lg transition duration-200 hover:scale-[1.01] hover:bg-primary-400 active:scale-[0.98] sm:w-auto sm:text-lg"
+        {/* ---------------- Grid Cards ---------------- */}
+        <div className="grid gap-6 lg:grid-cols-3 lg:gap-7">
+          {t.shortcuts.map((shortcut) => {
+            const isPractice = shortcut.tab === 'Practice';
+            return (
+              <article
+                key={shortcut.tab}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-400/15 bg-[#150403]/78 p-7 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/40 hover:shadow-[0_24px_60px_rgba(251,191,36,0.12)] sm:p-9"
               >
-                {shortcut.action}
-              </button>
-            </article>
-          ))}
+                {/* Top hairline */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/45 to-transparent" />
+                {/* Hover radial glow */}
+                <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-amber-400/10 blur-3xl transition-opacity duration-500 group-hover:bg-amber-400/20" />
 
-          <article className="flex flex-col justify-between rounded-[2rem] border border-primary-500/25 bg-crimson-900/75 p-8 shadow-2xl transition duration-300 hover:-translate-y-1.5 hover:border-primary-400/50 hover:bg-crimson-900/95 sm:p-10">
+                <div>
+                  <div
+                    className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-105 ${
+                      isPractice
+                        ? 'border-amber-400/25 bg-amber-500/15 text-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.15)]'
+                        : 'border-orange-400/25 bg-orange-500/15 text-orange-300 shadow-[0_0_24px_rgba(249,115,22,0.15)]'
+                    }`}
+                  >
+                    {isPractice ? <KeyboardIcon /> : <BoltIcon />}
+                  </div>
+
+                  <h3
+                    className={`text-2xl text-amber-50 sm:text-[26px] ${
+                      isEnglish
+                        ? 'font-black leading-snug'
+                        : 'font-khmer-display text-[22px] sm:text-[26px]'
+                    }`}
+                  >
+                    {shortcut.title}
+                  </h3>
+
+                  <p
+                    className={`mt-3 min-h-[4.5rem] text-[15px] text-amber-100/70 sm:text-base ${
+                      isEnglish
+                        ? 'font-sans leading-relaxed'
+                        : 'font-khmer leading-[1.95]'
+                    }`}
+                  >
+                    {shortcut.description}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate(shortcut.tab)}
+                  className={`mt-8 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-6 py-3.5 text-base font-bold text-[#1b0503] shadow-[0_6px_24px_rgba(251,191,36,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(251,191,36,0.42)] active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-8 ${
+                    isEnglish ? 'font-sans' : 'font-khmer'
+                  }`}
+                >
+                  <span>{shortcut.action}</span>
+                  <svg
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.5}
+                      d="M5 12h14M13 6l6 6-6 6"
+                    />
+                  </svg>
+                </button>
+              </article>
+            );
+          })}
+
+          {/* ---------------- Leaderboard Card ---------------- */}
+          <article className="group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-400/15 bg-[#150403]/78 p-7 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/40 hover:shadow-[0_24px_60px_rgba(251,191,36,0.12)] sm:p-9">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/45 to-transparent" />
+            <div className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full bg-amber-400/10 blur-3xl" />
+
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="text-sm font-extrabold uppercase tracking-wider text-primary-300">
+                  <span
+                    className={`text-xs font-bold text-amber-400/85 ${
+                      isEnglish
+                        ? 'font-sans uppercase tracking-wider'
+                        : 'font-khmer'
+                    }`}
+                  >
                     {t.topBadge}
                   </span>
-                  <h3 className="mt-1.5 text-2xl font-black text-primary-50 sm:text-3xl">
+                  <h3
+                    className={`mt-1 text-2xl text-amber-50 sm:text-[26px] ${
+                      isEnglish
+                        ? 'font-black leading-snug'
+                        : 'font-khmer-display text-[22px] sm:text-[26px]'
+                    }`}
+                  >
                     {t.leaderboardTitle}
                   </h3>
                 </div>
+
                 <span
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-500/15 text-4xl"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-500/15 text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.15)]"
                   aria-hidden="true"
                 >
-                  🏆
+                  <TrophyIcon />
                 </span>
               </div>
 
               {topThree.length > 0 ? (
-                <ol className="mt-6 space-y-4">
+                <ol className="mt-6 space-y-3">
                   {topThree.map((player, idx) => (
                     <li
                       key={`${player.rank}-${player.name}-${idx}`}
-                      className="flex items-center justify-between gap-4 rounded-2xl border border-primary-500/15 bg-crimson-950/50 px-4 py-3.5 text-base"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-black/40 px-3.5 py-3 text-sm transition-colors hover:border-amber-400/25 hover:bg-black/55 sm:text-base"
                     >
-                      <span className="flex min-w-0 items-center gap-3 text-primary-100/90">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-500/20 font-sans text-sm font-black text-primary-300">
+                      <span className="flex min-w-0 items-center gap-3 text-amber-100/90">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-sans text-sm font-black ${
+                            idx === 0
+                              ? 'bg-amber-400/25 text-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.25)]'
+                              : idx === 1
+                              ? 'bg-slate-300/20 text-slate-200'
+                              : 'bg-orange-700/30 text-orange-300'
+                          }`}
+                        >
                           {MEDALS[idx] || player.rank}
                         </span>
-                        <span className="truncate font-semibold">{player.name}</span>
+                        <span
+                          className={`truncate font-semibold ${
+                            isEnglish ? 'font-sans' : 'font-khmer'
+                          }`}
+                        >
+                          {player.name}
+                        </span>
                       </span>
-                      <span className="shrink-0 rounded-xl bg-primary-500/15 px-3 py-1 font-sans text-base font-black text-primary-300">
+
+                      <span className="shrink-0 rounded-xl border border-amber-400/20 bg-amber-500/15 px-2.5 py-1 font-sans text-xs font-black text-amber-300 sm:text-sm">
                         {player.wpm} WPM
                       </span>
                     </li>
                   ))}
                 </ol>
               ) : (
-                <p className="mt-6 rounded-2xl border border-primary-500/15 bg-crimson-950/40 p-4 text-sm text-primary-100/65">
+                <p
+                  className={`mt-6 rounded-2xl border border-amber-400/10 bg-black/35 p-4 text-sm text-amber-100/60 ${
+                    isEnglish ? 'font-sans' : 'font-khmer'
+                  }`}
+                >
                   {t.noPlayers}
                 </p>
               )}
@@ -176,7 +396,9 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
             <button
               type="button"
               onClick={() => onNavigate('Leaderboard')}
-              className="mt-8 inline-flex cursor-pointer items-center gap-2 text-base font-extrabold text-primary-300 transition hover:translate-x-1 hover:text-primary-100 sm:text-lg"
+              className={`mt-8 inline-flex cursor-pointer items-center gap-2 text-base font-bold text-amber-300 transition hover:translate-x-1 hover:text-amber-100 ${
+                isEnglish ? 'font-sans' : 'font-khmer'
+              }`}
             >
               {t.viewAllRanks}
             </button>

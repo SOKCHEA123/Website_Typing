@@ -227,18 +227,13 @@ const Header = ({
           className="group flex shrink-0 items-center gap-3 text-left cursor-pointer"
         >
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${s.logoIconBg}`}
+            className={`flex h-10 w-10 overflow-hidden items-center justify-center rounded-xl border transition ${s.logoIconBg}`}
           >
-            <svg viewBox="0 0 64 64" className={`h-6 w-6 ${s.logoIcon}`} fill="currentColor">
-              <path d="M32 7 L28.5 18 H35.5 Z" />
-              <rect x="27.5" y="18" width="9" height="12" rx="1.5" />
-              <path d="M19.5 14 L16.5 23 H22.5 Z" />
-              <rect x="16.5" y="23" width="6" height="9" rx="1" />
-              <path d="M44.5 14 L41.5 23 H47.5 Z" />
-              <rect x="41.5" y="23" width="6" height="9" rx="1" />
-              <path d="M9 32 H55 V43 H36.5 V37 C36.5 34.5 27.5 34.5 27.5 37 V43 H9 Z" />
-              <rect x="5" y="45" width="54" height="3.5" rx="1.75" />
-            </svg>
+            <img
+              src={`${process.env.PUBLIC_URL}/angkor-bg.jpg`}
+              alt="Angkor Wat"
+              className="h-full w-full object-cover"
+            />
           </div>
           <div className="flex flex-col leading-tight">
             <span className={`font-khmer text-lg font-bold ${s.logoTitle}`}>អក្សរខ្មែរ</span>

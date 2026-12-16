@@ -1,55 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getLeaderboard } from '../services/typingService';
-
-const MEDALS = ['🥇', '🥈', '🥉'];
-const KHMER_FALLBACK_GLYPHS = ['ក', 'ខ', 'គ', 'ឃ', 'ង', 'ច', 'ឆ', 'ជ', 'ញ', 'ដ', 'ត', 'ស', 'អ'];
-
-const COPY = {
-  KH: {
-    badge: 'សមិទ្ធផលអ្នកលេង · Season 1',
-    title: 'តារាងពិន្ទុ',
-    subtitle: 'ចំណាត់ថ្នាក់តាមល្បឿនវាយអក្សរ (WPM) · ធ្វើបច្ចុប្បន្នភាពរាល់ពេលចុច',
-    refresh: 'ធ្វើបច្ចុប្បន្នភាព',
-    searchPlaceholder: 'ស្វែងរកឈ្មោះអ្នកលេង ឬវាយអក្សរ...',
-    sortWpm: 'តម្រៀបតាម WPM',
-    sortAcc: 'តម្រៀបតាម Accuracy',
-    rankPrefix: 'ចំណាត់ថ្នាក់',
-    wpmLabel: 'WPM',
-    colRank: 'ចំណាត់ថ្នាក់',
-    colPlayer: 'អ្នកលេង',
-    colWpm: 'WPM',
-    colAccuracy: 'ភាពត្រឹមត្រូវ',
-    colTitle: 'ប្រភេទ',
-    emptyTitle: 'មិនទាន់មានលទ្ធផលទេ',
-    emptyDesc: 'សូមចូលហ្វឹកហាត់ជាមុនសិន ដើម្បីបង្ហាញឈ្មោះរបស់អ្នកនៅទីនេះ។',
-    noMatch: 'រកមិនឃើញអ្នកលេងដែលត្រូវនឹងពាក្យស្វែងរកទេ។',
-    loadError: 'មិនអាចទាញយកតារាងពិន្ទុបានទេ។',
-    defaultPlayer: 'អ្នកលេង',
-    defaultTitle: 'អ្នកហ្វឹកហាត់',
-  },
-  EN: {
-    badge: 'Player Standings · Season 1',
-    title: 'Leaderboard',
-    subtitle: 'Ranked by typing speed (WPM) · Updated on every refresh',
-    refresh: 'Refresh',
-    searchPlaceholder: 'Search player name or type glyphs...',
-    sortWpm: 'Sort: WPM',
-    sortAcc: 'Sort: Accuracy',
-    rankPrefix: 'Rank',
-    wpmLabel: 'WPM',
-    colRank: 'Rank',
-    colPlayer: 'Player',
-    colWpm: 'WPM',
-    colAccuracy: 'Accuracy',
-    colTitle: 'Title',
-    emptyTitle: 'No results yet',
-    emptyDesc: 'Complete a practice or challenge session first to appear on the leaderboard.',
-    noMatch: 'No players matched your search.',
-    loadError: 'Unable to load leaderboard.',
-    defaultPlayer: 'Player',
-    defaultTitle: 'Learner',
-  },
-};
+import { getLeaderboard } from '../../../services/typingService';
+import { MEDALS, KHMER_FALLBACK_GLYPHS, COPY } from '../utils/constants';
 
 function LeaderboardPage({ lang = 'KH' }) {
   const t = COPY[lang] || COPY.KH;
@@ -68,21 +19,16 @@ function LeaderboardPage({ lang = 'KH' }) {
       KHMER_FALLBACK_GLYPHS[trailCounterRef.current % KHMER_FALLBACK_GLYPHS.length];
 
     const id = `${Date.now()}-${trailCounterRef.current++}`;
-    const leftPercent = 12 + ((trailCounterRef.current * 19) % 76);
-    const driftX = ((trailCounterRef.current % 5) - 2) * 28;
-    const rotateDeg = ((trailCounterRef.current % 7) - 3) * 14;
-
     const item = {
       id,
       glyph,
-      left: `${leftPercent}%`,
-      driftX,
-      rotateDeg,
+      left: `${12 + ((trailCounterRef.current * 19) % 76)}%`,
+      driftX: ((trailCounterRef.current % 5) - 2) * 28,
+      rotateDeg: ((trailCounterRef.current % 7) - 3) * 14,
       matched: matchedPlayer,
     };
 
     setTypedTrails((prev) => [...prev.slice(-14), item]);
-
     window.setTimeout(() => {
       setTypedTrails((prev) => prev.filter((entry) => entry.id !== id));
     }, 1500);
@@ -171,16 +117,11 @@ function LeaderboardPage({ lang = 'KH' }) {
         lang === 'EN' ? 'font-sans' : 'font-khmer'
       }`}
     >
-      {/* Warm amber & crimson glow decorations */}
       <div className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full bg-primary-500/15 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-crimson-800/70 blur-3xl" />
       <div className="pointer-events-none absolute left-0 top-1/3 h-64 w-64 rounded-full bg-primary-600/10 blur-3xl" />
 
-      {/* Animated Glyphs / Motion Trail spawned by typing */}
-      <div
-        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
-        aria-hidden="true"
-      >
+      <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden" aria-hidden="true">
         {typedTrails.map((item) => (
           <span
             key={item.id}
@@ -203,7 +144,6 @@ function LeaderboardPage({ lang = 'KH' }) {
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
-        {/* Header */}
         <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span
@@ -228,14 +168,7 @@ function LeaderboardPage({ lang = 'KH' }) {
             onClick={loadLeaderboard}
             className="group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-primary-400/35 bg-crimson-800/70 px-4 py-2.5 text-sm font-bold text-primary-200 shadow-md shadow-crimson-950/50 transition hover:border-primary-300 hover:bg-primary-500/15 hover:text-primary-50 active:scale-95"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4 text-primary-300 transition duration-300 group-hover:rotate-180"
-            >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 text-primary-300 transition duration-300 group-hover:rotate-180">
               <path d="M21 12a9 9 0 1 1-3-6.7" strokeLinecap="round" />
               <path d="M21 3v6h-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -243,18 +176,13 @@ function LeaderboardPage({ lang = 'KH' }) {
           </button>
         </header>
 
-        {/* Error */}
         {error && (
-          <div
-            role="alert"
-            className="mb-8 flex items-center gap-3 rounded-2xl border border-primary-600/40 bg-crimson-800/80 p-4 text-primary-100"
-          >
+          <div role="alert" className="mb-8 flex items-center gap-3 rounded-2xl border border-primary-600/40 bg-crimson-800/80 p-4 text-primary-100">
             <span className="text-xl">⚠️</span>
             <p className="text-sm">{error}</p>
           </div>
         )}
 
-        {/* Podium Top 3 */}
         {!error && podium.length > 0 && (
           <div className="mb-8 grid gap-4 sm:grid-cols-3">
             {podium.map((player, idx) => {
@@ -273,21 +201,14 @@ function LeaderboardPage({ lang = 'KH' }) {
                   <p className="text-xs font-bold uppercase tracking-wider text-primary-300/80">
                     {t.rankPrefix} <span className="font-sans">#{player.rank}</span>
                   </p>
-                  <p className="mt-2 truncate text-lg font-extrabold text-primary-50">
-                    {player.name}
-                  </p>
+                  <p className="mt-2 truncate text-lg font-extrabold text-primary-50">{player.name}</p>
                   <div className="mt-4 flex items-end justify-between border-t border-primary-500/15 pt-3">
                     <div>
-                      <p className="font-sans text-[10px] font-semibold uppercase tracking-wider text-primary-200/50">
-                        {t.wpmLabel}
-                      </p>
-                      <p className="font-sans text-3xl font-black text-primary-300">
-                        {player.wpm}
-                      </p>
+                      <p className="font-sans text-[10px] font-semibold uppercase tracking-wider text-primary-200/50">{t.wpmLabel}</p>
+                      <p className="font-sans text-3xl font-black text-primary-300">{player.wpm}</p>
                     </div>
                     <p className="text-xs font-medium text-primary-100/70">
-                      <span className="font-sans text-primary-200">{player.accuracy}%</span> ·{' '}
-                      {player.title}
+                      <span className="font-sans text-primary-200">{player.accuracy}%</span> · {player.title}
                     </p>
                   </div>
                 </div>
@@ -296,18 +217,12 @@ function LeaderboardPage({ lang = 'KH' }) {
           </div>
         )}
 
-        {/* Filter & Sort Bar */}
         {!error && players.length > 0 && (
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-xs">
               <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-primary-300/60">
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"
-                  />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
                 </svg>
               </span>
               <input
@@ -322,28 +237,18 @@ function LeaderboardPage({ lang = 'KH' }) {
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-primary-500/25 bg-black/35 p-1">
               <button
                 type="button"
-                onClick={() => {
-                  setSortBy('wpm');
-                  spawnGlyphTrail('⚡', true);
-                }}
+                onClick={() => { setSortBy('wpm'); spawnGlyphTrail('⚡', true); }}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  sortBy === 'wpm'
-                    ? 'bg-primary-400 text-crimson-950'
-                    : 'text-primary-200/75 hover:bg-white/5 hover:text-primary-100'
+                  sortBy === 'wpm' ? 'bg-primary-400 text-crimson-950' : 'text-primary-200/75 hover:bg-white/5 hover:text-primary-100'
                 }`}
               >
                 {t.sortWpm}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setSortBy('accuracy');
-                  spawnGlyphTrail('🎯', true);
-                }}
+                onClick={() => { setSortBy('accuracy'); spawnGlyphTrail('🎯', true); }}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  sortBy === 'accuracy'
-                    ? 'bg-primary-400 text-crimson-950'
-                    : 'text-primary-200/75 hover:bg-white/5 hover:text-primary-100'
+                  sortBy === 'accuracy' ? 'bg-primary-400 text-crimson-950' : 'text-primary-200/75 hover:bg-white/5 hover:text-primary-100'
                 }`}
               >
                 {t.sortAcc}
@@ -352,7 +257,6 @@ function LeaderboardPage({ lang = 'KH' }) {
           </div>
         )}
 
-        {/* Main Table */}
         {!error && rankedPlayers.length > 0 && (
           <div className="overflow-hidden rounded-3xl border border-primary-500/25 bg-crimson-900/75 shadow-2xl shadow-crimson-950/70 backdrop-blur-sm">
             <div className="overflow-x-auto">
@@ -370,10 +274,7 @@ function LeaderboardPage({ lang = 'KH' }) {
                   {rankedPlayers.map((player) => {
                     const isTop3 = player.rank <= 3;
                     return (
-                      <tr
-                        key={player.id}
-                        className="group transition hover:bg-primary-500/[0.08]"
-                      >
+                      <tr key={player.id} className="group transition hover:bg-primary-500/[0.08]">
                         <td className="px-5 py-4">
                           <span
                             className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 font-sans text-sm font-bold ${
@@ -386,28 +287,20 @@ function LeaderboardPage({ lang = 'KH' }) {
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          <span className="font-bold text-primary-100 transition group-hover:text-primary-50">
-                            {player.name}
-                          </span>
+                          <span className="font-bold text-primary-100 transition group-hover:text-primary-50">{player.name}</span>
                         </td>
                         <td className="px-5 py-4">
-                          <span className="font-sans text-base font-extrabold text-primary-300">
-                            {player.wpm}
-                          </span>
+                          <span className="font-sans text-base font-extrabold text-primary-300">{player.wpm}</span>
                         </td>
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-2.5">
                             <div className="h-1.5 w-16 overflow-hidden rounded-full bg-crimson-950/90 ring-1 ring-primary-500/20">
                               <div
                                 className="h-full rounded-full bg-gradient-to-r from-primary-500 via-primary-400 to-primary-300"
-                                style={{
-                                  width: `${Math.min(Math.max(player.accuracy, 0), 100)}%`,
-                                }}
+                                style={{ width: `${Math.min(Math.max(player.accuracy, 0), 100)}%` }}
                               />
                             </div>
-                            <span className="font-sans text-sm text-primary-100/80">
-                              {player.accuracy}%
-                            </span>
+                            <span className="font-sans text-sm text-primary-100/80">{player.accuracy}%</span>
                           </div>
                         </td>
                         <td className="px-5 py-4">
@@ -424,19 +317,15 @@ function LeaderboardPage({ lang = 'KH' }) {
           </div>
         )}
 
-        {/* No search match */}
         {!error && players.length > 0 && rankedPlayers.length === 0 && (
           <div className="rounded-3xl border border-dashed border-primary-400/30 bg-crimson-800/35 p-10 text-center">
             <p className="text-base font-bold text-primary-100">{t.noMatch}</p>
           </div>
         )}
 
-        {/* Empty state */}
         {!error && players.length === 0 && (
           <div className="rounded-3xl border border-dashed border-primary-400/30 bg-crimson-800/35 p-12 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-primary-400/25 bg-primary-500/10 text-3xl">
-              ⌨️
-            </div>
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-primary-400/25 bg-primary-500/10 text-3xl">⌨️</div>
             <p className="text-lg font-bold text-primary-50">{t.emptyTitle}</p>
             <p className="mt-1 text-sm text-primary-100/65">{t.emptyDesc}</p>
           </div>
@@ -445,25 +334,12 @@ function LeaderboardPage({ lang = 'KH' }) {
 
       <style>{`
         @keyframes typedGlyphFloat {
-          0% {
-            opacity: 0;
-            transform: translate3d(0, 12px, 0) scale(0.75) rotate(0deg);
-          }
-          20% {
-            opacity: 1;
-            transform: translate3d(calc(var(--drift-x) * 0.25), -18px, 0) scale(1.12) rotate(calc(var(--rotate-deg) * 0.4));
-          }
-          100% {
-            opacity: 0;
-            transform: translate3d(var(--drift-x), -140px, 0) scale(0.95) rotate(var(--rotate-deg));
-          }
+          0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.75) rotate(0deg); }
+          20% { opacity: 1; transform: translate3d(calc(var(--drift-x) * 0.25), -18px, 0) scale(1.12) rotate(calc(var(--rotate-deg) * 0.4)); }
+          100% { opacity: 0; transform: translate3d(var(--drift-x), -140px, 0) scale(0.95) rotate(var(--rotate-deg)); }
         }
-
         @media (prefers-reduced-motion: reduce) {
-          [style*="typedGlyphFloat"] {
-            animation: none !important;
-            opacity: 0 !important;
-          }
+          [style*="typedGlyphFloat"] { animation: none !important; opacity: 0 !important; }
         }
       `}</style>
     </section>

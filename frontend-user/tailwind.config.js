@@ -24,10 +24,57 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['"Times New Roman"', 'Times', 'serif'],
-        khmer: ['Battambang', '"Khmer OS Battambang"', 'sans-serif'],
-        moul: ['Moul', '"Khmer OS Muol Light"', '"Khmer OS Muol"', 'serif'],
-        ancient: ['"Konkhmer Sleokchher"', 'Taprom', '"Khmer OS Muol Light"', 'serif'],
+        sans: [
+          'Inter',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'sans-serif',
+          '"Kantumruy Pro"',
+          '"Noto Sans Khmer"',
+        ],
+        // អត្ថបទខ្មែរទូទៅ
+        khmer: [
+          '"Kantumruy Pro"',
+          '"Noto Sans Khmer"',
+          'Battambang',
+          'sans-serif',
+        ],
+        // ចំណងជើង H1 បែប Arena / Heritage ទាក់ទាញ
+        ancient: [
+          '"Kdam Thmor Pro"',
+          '"Konkhmer Sleokchher"',
+          '"Kantumruy Pro"',
+          'sans-serif',
+        ],
+        display: [
+          '"Kdam Thmor Pro"',
+          '"Konkhmer Sleokchher"',
+          '"Kantumruy Pro"',
+          'sans-serif',
+        ],
+        // បើចង់បានបែបអក្សរបុរាណរាជវង្ស
+        moul: [
+          'Moul',
+          'Moulpali',
+          '"Khmer OS Muol Light"',
+          '"Kantumruy Pro"',
+          'serif',
+        ],
+        body: [
+          '"Kantumruy Pro"',
+          '"Noto Sans Khmer"',
+          'Battambang',
+          'sans-serif',
+        ],
+      },
+      lineHeight: {
+        khmer: '1.95',
+        khmerRelaxed: '2.1',
+        khmerDisplay: '1.95',
+      },
+      letterSpacing: {
+        khmer: '0em',
       },
     },
   },

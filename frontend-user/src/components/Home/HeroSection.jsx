@@ -1,8 +1,109 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /* ------------------------------------------------------------------ */
+/*  Fonts & Global Animations                                         */
+/* ------------------------------------------------------------------ */
+
+const FONT_AND_ANIM_STYLE = `
+  @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700;800;900&display=swap');
+
+  .font-khmer {
+    font-family: 'Noto Sans Khmer', 'Kantumruy Pro', 'Khmer OS Battambang', system-ui, sans-serif;
+    font-feature-settings: 'kern' 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-khmer-display {
+    font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif;
+    font-weight: 800;
+    line-height: 1.75;
+    letter-spacing: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-khmer-body {
+    font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+    line-height: 1.95;
+    letter-spacing: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @keyframes kenburns {
+    0% { transform: scale(1.03) translate3d(0, 0, 0); }
+    50% { transform: scale(1.12) translate3d(-1%, -1%, 0); }
+    100% { transform: scale(1.03) translate3d(0, 0, 0); }
+  }
+  .animate-kenburns {
+    animation: kenburns 18s ease-in-out infinite;
+  }
+
+  @keyframes floatGlyph {
+    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.14; }
+    50% { transform: translateY(-22px) rotate(5deg); opacity: 0.32; }
+  }
+
+  @keyframes shimmerGold {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .animate-shimmer-gold {
+    background-size: 200% 200%;
+    animation: shimmerGold 5s ease infinite;
+  }
+
+  @keyframes caretBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  .animate-caret {
+    animation: caretBlink 1s step-end infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.65; }
+  }
+  .animate-glow-pulse {
+    animation: glowPulse 5s ease-in-out infinite;
+  }
+`;
+
+const useKhmerFonts = () => {
+  useEffect(() => {
+    const LINK_ID = 'khmer-fonts-link';
+    const STYLE_ID = 'khmer-fonts-style';
+
+    if (!document.getElementById(LINK_ID)) {
+      const link = document.createElement('link');
+      link.id = LINK_ID;
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700;800;900&display=swap';
+      document.head.appendChild(link);
+    }
+
+    if (!document.getElementById(STYLE_ID)) {
+      const style = document.createElement('style');
+      style.id = STYLE_ID;
+      style.textContent = FONT_AND_ANIM_STYLE;
+      document.head.appendChild(style);
+    }
+  }, []);
+};
+
+/* ------------------------------------------------------------------ */
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
+
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1920&q=80';
 
 const BACKGROUND_IMAGES = [
   {
@@ -48,6 +149,14 @@ const SAMPLE_PHRASES = [
 ];
 
 const KEYCAP_CHARS = ['ក', 'ខ', 'គ', 'ឃ', 'ង', 'ច', 'ឆ', 'ជ', 'ឈ', 'ញ'];
+
+const FLOATING_GLYPHS = [
+  { char: 'ក', top: '14%', left: '7%', size: 'text-5xl', delay: '0s' },
+  { char: 'ខ', top: '72%', left: '12%', size: 'text-4xl', delay: '1.8s' },
+  { char: 'គ', top: '22%', left: '90%', size: 'text-5xl', delay: '0.9s' },
+  { char: 'ឃ', top: '82%', left: '86%', size: 'text-4xl', delay: '2.6s' },
+  { char: 'ង', top: '48%', left: '47%', size: 'text-6xl', delay: '1.2s' },
+];
 
 const COPY = {
   KH: {
@@ -99,8 +208,21 @@ const STATS = [
 ];
 
 /* ------------------------------------------------------------------ */
-/*  Helpers                                                            */
+/*  Helpers — Khmer Grapheme Safe Splitting                            */
 /* ------------------------------------------------------------------ */
+
+const segmenter =
+  typeof Intl !== 'undefined' && Intl.Segmenter
+    ? new Intl.Segmenter('km', { granularity: 'grapheme' })
+    : null;
+
+const splitGraphemes = (str) => {
+  if (!str) return [];
+  if (segmenter) {
+    return Array.from(segmenter.segment(str), (s) => s.segment);
+  }
+  return Array.from(str);
+};
 
 const calcAccuracy = (typedChars, targetChars) => {
   if (!typedChars.length) return 100;
@@ -113,51 +235,160 @@ const calcAccuracy = (typedChars, targetChars) => {
 
 const calcWpm = (charCount, startTime, now) => {
   const minutes = Math.max((now - startTime) / 60000, 0.02);
-  return Math.min(180, Math.max(15, Math.round(charCount / 5 / minutes)));
+  return Math.min(180, Math.max(0, Math.round(charCount / 5 / minutes)));
+};
+
+/* ------------------------------------------------------------------ */
+/*  Background Scene — Visible Images + Angkor Silhouette              */
+/* ------------------------------------------------------------------ */
+
+const AngkorSilhouette = () => (
+  <svg
+    viewBox="0 0 1440 220"
+    preserveAspectRatio="none"
+    className="pointer-events-none absolute bottom-0 left-0 h-28 w-full opacity-45 sm:h-36"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="angkorFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#2a0c04" stopOpacity="0.85" />
+        <stop offset="100%" stopColor="#080101" stopOpacity="1" />
+      </linearGradient>
+      <linearGradient id="angkorRim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#f59e0b" stopOpacity="0" />
+        <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+
+    <path
+      d="M0 220 L0 175 L120 175 L150 150 L175 160 L210 120 L235 135 L275 85 L300 100 L325 55 L360 20 L395 55 L420 100 L445 85 L485 135 L510 120 L545 160 L570 150 L600 175 L840 175 L870 150 L895 160 L930 120 L955 135 L995 85 L1020 100 L1045 55 L1080 20 L1115 55 L1140 100 L1165 85 L1205 135 L1230 120 L1265 160 L1290 150 L1320 175 L1440 175 L1440 220 Z"
+      fill="url(#angkorRim)"
+      opacity="0.3"
+    />
+    <path
+      d="M0 220 L0 182 L110 182 L140 162 L165 170 L195 138 L220 150 L255 108 L280 120 L305 82 L335 58 L358 34 L380 58 L410 82 L435 120 L460 108 L495 150 L520 138 L550 170 L575 162 L605 182 L835 182 L865 162 L890 170 L920 138 L945 150 L980 108 L1005 120 L1030 82 L1060 58 L1083 34 L1105 58 L1135 82 L1160 120 L1185 108 L1220 150 L1245 138 L1275 170 L1300 162 L1330 182 L1440 182 L1440 220 Z"
+      fill="url(#angkorFill)"
+    />
+  </svg>
+);
+
+const BackgroundScene = ({ bgIndex, onSelect, lang }) => {
+  const handleImgError = (e) => {
+    if (e.currentTarget.src !== FALLBACK_IMAGE) {
+      e.currentTarget.src = FALLBACK_IMAGE;
+    }
+  };
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Base dark heritage color so never plain black */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#240a04] via-[#140402] to-[#090101]" />
+
+      {/* 1. Heritage image slideshow — VISIBLE now (opacity 85, brightness 0.9) */}
+      {BACKGROUND_IMAGES.map((item, idx) => (
+        <img
+          key={item.src}
+          src={item.src}
+          alt={item.alt}
+          loading="eager"
+          onError={handleImgError}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-[1400ms] ease-in-out ${
+            idx === bgIndex
+              ? 'animate-kenburns opacity-85 saturate-[1.05]'
+              : 'scale-105 opacity-0'
+          }`}
+          style={{
+            filter: 'contrast(1.05) brightness(0.88)',
+          }}
+        />
+      ))}
+
+      {/* 2. Light warm tint — NOT 90% black anymore */}
+      <div className="absolute inset-0 bg-[#120302]/35" />
+
+      {/* 3. Readability gradient ONLY on left text side + bottom */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0a0201]/80 via-[#0a0201]/25 to-[#0a0201]/45" />
+      <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#080101]/95 via-[#080101]/45 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0a0201]/75 to-transparent" />
+
+      {/* 4. Soft golden spotlight behind arena card */}
+      <div className="animate-glow-pulse absolute -right-24 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.12)_0%,transparent_65%)] blur-2xl" />
+
+      {/* 5. Subtle gold dot texture (replaces giant checkerboard) */}
+      <div
+        className="absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(251,191,36,0.9) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* 6. Floating Khmer glyphs — very subtle */}
+      {FLOATING_GLYPHS.map((g) => (
+        <span
+          key={`${g.char}-${g.top}-${g.left}`}
+          className={`absolute select-none font-khmer font-bold text-amber-200/20 ${g.size}`}
+          style={{
+            top: g.top,
+            left: g.left,
+            animation: 'floatGlyph 10s ease-in-out infinite',
+            animationDelay: g.delay,
+            textShadow: '0 0 22px rgba(251,191,36,0.25)',
+          }}
+          aria-hidden="true"
+        >
+          {g.char}
+        </span>
+      ))}
+
+      {/* 7. Angkor silhouette framing bottom */}
+      <AngkorSilhouette />
+
+      {/* 8. Vignette edges */}
+      <div className="absolute inset-0 shadow-[inset_0_0_160px_40px_rgba(0,0,0,0.65)]" />
+
+      {/* 9. Slide indicators + active name */}
+      <div className="pointer-events-auto absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full border border-amber-400/15 bg-black/55 px-4 py-2 backdrop-blur-md lg:left-auto lg:right-8 lg:translate-x-0">
+        <span className="font-khmer text-[11px] font-medium text-amber-200/80">
+          {BACKGROUND_IMAGES[bgIndex]?.alt || ''}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {BACKGROUND_IMAGES.map((item, idx) => (
+            <button
+              key={item.src}
+              type="button"
+              onClick={() => onSelect(idx)}
+              aria-label={`${
+                lang === 'EN' ? 'Slide' : 'រូបភាព'
+              } ${idx + 1}: ${item.alt}`}
+              className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                idx === bgIndex
+                  ? 'w-7 bg-gradient-to-r from-amber-300 to-amber-500 shadow-[0_0_10px_rgba(251,191,36,0.55)]'
+                  : 'w-1.5 bg-white/25 hover:bg-white/50'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 /* ------------------------------------------------------------------ */
 /*  Sub-components                                                     */
 /* ------------------------------------------------------------------ */
 
-const BackgroundSlideshow = ({ bgIndex, onSelect }) => (
-  <div className="pointer-events-none absolute inset-0 overflow-hidden">
-    {BACKGROUND_IMAGES.map((item, idx) => (
-      <img
-        key={item.src}
-        src={item.src}
-        alt={item.alt}
-        loading="eager"
-        className={`absolute inset-0 h-full w-full object-cover object-center mix-blend-luminosity transition-all duration-1000 ease-in-out ${
-          idx === bgIndex ? 'scale-105 opacity-15' : 'scale-100 opacity-0'
-        }`}
-      />
-    ))}
-    <div className="absolute inset-0 bg-gradient-to-b from-[#120302]/95 via-[#1a0402]/90 to-[#0a0201]/98" />
-    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.08),transparent_65%)]" />
-
-    <div className="pointer-events-auto absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2 lg:left-auto lg:right-8 lg:translate-x-0">
-      {BACKGROUND_IMAGES.map((item, idx) => (
-        <button
-          key={item.src}
-          type="button"
-          onClick={() => onSelect(idx)}
-          aria-label={`Slide ${idx + 1}: ${item.alt}`}
-          className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-            idx === bgIndex
-              ? 'w-6 bg-amber-400/60 shadow-[0_0_8px_rgba(251,191,36,0.3)]'
-              : 'w-1.5 bg-white/10 hover:bg-white/30'
-          }`}
-        />
-      ))}
-    </div>
-  </div>
-);
-
 const StatCard = ({ value, label }) => (
-  <div className="rounded-2xl bg-white/[0.03] p-4 text-center transition-colors hover:bg-white/[0.05] lg:text-left">
-    <div className="font-sans text-2xl font-black text-amber-400/90 sm:text-3xl">{value}</div>
-    <div className="mt-1 text-xs text-amber-100/60 sm:text-sm">{label}</div>
+  <div className="group relative overflow-hidden rounded-2xl border border-amber-400/15 bg-black/40 p-3.5 text-center backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/35 hover:bg-black/55 sm:p-4 lg:text-left">
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
+    <div className="whitespace-nowrap font-sans text-xl font-black tracking-tight text-amber-400 sm:text-2xl lg:text-[26px]">
+      {value}
+    </div>
+    <div className="mt-1 font-khmer-body text-[11px] text-amber-100/70 sm:text-xs">
+      {label}
+    </div>
   </div>
 );
 
@@ -170,11 +401,11 @@ const PhraseSwitcher = ({ phrases, activeIndex, lang, onSelect }) => (
           key={phrase.id}
           type="button"
           onClick={() => onSelect(idx)}
-          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-200 ${
+          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
             active
-              ? 'bg-amber-400/20 text-amber-300' 
-              : 'bg-transparent text-amber-100/60 hover:bg-white/5 hover:text-amber-200'
-          }`}
+              ? 'bg-gradient-to-r from-amber-400/25 to-amber-500/15 text-amber-300 shadow-[inset_0_0_0_1px_rgba(251,191,36,0.35)]'
+              : 'bg-white/[0.03] text-amber-100/55 hover:bg-white/[0.08] hover:text-amber-200'
+          } ${lang === 'EN' ? 'font-sans' : 'font-khmer'}`}
         >
           {lang === 'EN' ? phrase.labelEn : phrase.labelKh}
         </button>
@@ -183,61 +414,101 @@ const PhraseSwitcher = ({ phrases, activeIndex, lang, onSelect }) => (
   </div>
 );
 
-const NextCharHint = ({ char, completedLabel, nextCharLabel }) => {
-  const display = char ? (char === ' ' ? 'SPACE' : char) : completedLabel;
+const NextCharHint = ({ char, completedLabel, nextCharLabel, isCompleted }) => {
+  const display = isCompleted
+    ? completedLabel
+    : char === ' '
+    ? 'SPACE'
+    : char || completedLabel;
+
   return (
-    <div className="flex items-center gap-1.5 rounded-lg bg-black/30 px-3 py-1.5 text-xs text-amber-100/80">
-      <span>{nextCharLabel}</span>
-      <span className="font-bold text-amber-300">{display}</span>
+    <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-black/45 px-3 py-1.5 text-xs text-amber-100/75 backdrop-blur-sm">
+      <span className="font-khmer">{isCompleted ? '' : nextCharLabel}</span>
+      <span
+        className={`inline-flex min-w-[1.5rem] items-center justify-center rounded px-1.5 py-0.5 font-bold ${
+          isCompleted
+            ? 'bg-emerald-500/20 text-emerald-300'
+            : 'bg-amber-400/15 text-amber-300'
+        } ${char && char !== ' ' ? 'font-khmer' : 'font-sans'}`}
+      >
+        {display}
+      </span>
     </div>
   );
 };
 
 const RaceTrack = ({ youLabel, botLabel, progressPercent, botProgress, lang }) => (
-  <div className="my-5 space-y-5 rounded-2xl bg-black/20 p-5">
+  <div className="my-5 space-y-4 rounded-2xl border border-white/[0.07] bg-black/40 p-4 backdrop-blur-md sm:p-5">
+    {/* You */}
     <div className="space-y-2">
-      <div className="flex justify-between text-xs font-bold">
-        <span className="text-amber-300">{youLabel}</span>
-        <span className="font-sans text-amber-400/90">{progressPercent}%</span>
+      <div className="flex items-center justify-between text-xs font-bold">
+        <div className="flex items-center gap-2">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[10px] font-black text-[#1b0503] shadow-[0_0_10px_rgba(251,191,36,0.5)]">
+            Y
+          </span>
+          <span
+            className={`text-amber-200 ${
+              lang === 'EN' ? 'font-sans' : 'font-khmer'
+            }`}
+          >
+            {youLabel}
+          </span>
+        </div>
+        <span className="font-sans text-amber-400">{progressPercent}%</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+      <div className="relative h-2.5 w-full overflow-visible rounded-full bg-white/[0.08]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-300"
+          className="relative h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 shadow-[0_0_14px_rgba(251,191,36,0.55)] transition-all duration-300 ease-out"
           style={{ width: `${progressPercent}%` }}
-        />
+        >
+          <span className="absolute -right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-[#1a0503] bg-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
+        </div>
       </div>
     </div>
 
+    {/* Bot */}
     <div className="space-y-2">
-      <div className="flex justify-between text-xs font-semibold text-amber-100/70">
-        <span className={lang === 'EN' ? 'font-sans' : 'font-moul'}>{botLabel}</span>
+      <div className="flex items-center justify-between text-xs font-semibold text-amber-100/65">
+        <div className="flex items-center gap-2">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[10px] font-black text-amber-100/80">
+            B
+          </span>
+          <span className={lang === 'EN' ? 'font-sans' : 'font-khmer'}>
+            {botLabel}
+          </span>
+        </div>
         <span className="font-sans">{botProgress}%</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+      <div className="relative h-2.5 w-full overflow-visible rounded-full bg-white/[0.08]">
         <div
-          className="h-full rounded-full bg-amber-100/30 transition-all duration-500"
+          className="relative h-full rounded-full bg-gradient-to-r from-amber-100/25 to-amber-100/45 transition-all duration-500 ease-out"
           style={{ width: `${botProgress}%` }}
-        />
+        >
+          <span className="absolute -right-1 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-[#1a0503] bg-amber-100/80" />
+        </div>
       </div>
     </div>
   </div>
 );
 
-const TargetPrompt = ({ sampleChars, typedChars, promptHint }) => (
-  <div className="mb-4 rounded-2xl bg-[#0a0201]/60 p-5 shadow-[inset_0_2px_15px_rgba(0,0,0,0.6)]">
-    <p className="mb-2 text-xs font-semibold tracking-wide text-amber-400/80">
+const TargetPrompt = ({ sampleChars, typedChars, promptHint, isCompleted }) => (
+  <div className="relative mb-4 overflow-hidden rounded-2xl border border-amber-400/15 bg-black/55 p-4 shadow-[inset_0_2px_20px_rgba(0,0,0,0.75)] sm:p-5">
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/35 to-transparent" />
+    <p className="mb-2.5 flex items-center gap-2 font-khmer text-[11px] font-medium text-amber-400/85">
+      <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
       {promptHint}
     </p>
-    <p className="font-khmer text-xl font-bold leading-relaxed tracking-wide sm:text-2xl">
+    <p className="whitespace-pre-wrap break-words font-khmer text-xl font-semibold leading-[2.05] sm:text-2xl">
       {sampleChars.map((char, index) => {
-        let stateClass = 'text-amber-100/50';
+        let stateClass = 'text-amber-100/45';
         if (index < typedChars.length) {
           stateClass =
             typedChars[index] === char
               ? 'text-amber-300'
-              : 'rounded bg-rose-500/20 text-rose-300';
-        } else if (index === typedChars.length) {
-          stateClass = 'text-amber-50 border-b-2 border-amber-400';
+              : 'rounded bg-rose-500/25 text-rose-300';
+        } else if (index === typedChars.length && !isCompleted) {
+          stateClass =
+            'animate-caret rounded-sm bg-amber-400/15 text-amber-50 shadow-[inset_0_-2px_0_0_rgba(251,191,36,1)]';
         }
         return (
           <span key={`${char}-${index}`} className={stateClass}>
@@ -256,10 +527,10 @@ const KeycapRow = ({ typedText }) => (
       return (
         <span
           key={keyChar}
-          className={`flex h-9 w-9 select-none items-center justify-center rounded-xl font-khmer text-sm font-bold transition-all duration-200 ${
+          className={`flex h-10 w-10 select-none items-center justify-center rounded-xl border-b-[3px] font-khmer text-base font-bold transition-all duration-200 ${
             isActive
-              ? 'bg-amber-400/20 text-amber-300'
-              : 'bg-[#240a06] text-amber-200/60'
+              ? '-translate-y-0.5 border-amber-500/50 bg-gradient-to-b from-amber-400/35 to-amber-500/10 text-amber-100 shadow-[0_0_14px_rgba(251,191,36,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]'
+              : 'border-black/50 bg-gradient-to-b from-[#2a0d08] to-[#170402] text-amber-200/45'
           }`}
         >
           {keyChar}
@@ -274,19 +545,23 @@ const KeycapRow = ({ typedText }) => (
 /* ------------------------------------------------------------------ */
 
 const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
+  useKhmerFonts();
   const t = COPY[lang] || COPY.KH;
 
   const [phraseIndex, setPhraseIndex] = useState(0);
   const currentPhrase = SAMPLE_PHRASES[phraseIndex] || SAMPLE_PHRASES[0];
-  const sampleChars = useMemo(() => Array.from(currentPhrase.text), [currentPhrase.text]);
+  const sampleChars = useMemo(
+    () => splitGraphemes(currentPhrase.text),
+    [currentPhrase.text]
+  );
 
   const [typedText, setTypedText] = useState(currentPhrase.defaultTyped);
-  const [wpm, setWpm] = useState(68);
+  const [wpm, setWpm] = useState(0);
   const [startTime, setStartTime] = useState(null);
-  const [botProgress, setBotProgress] = useState(62);
+  const [botProgress, setBotProgress] = useState(45);
   const [bgIndex, setBgIndex] = useState(0);
 
-  const typedChars = useMemo(() => Array.from(typedText), [typedText]);
+  const typedChars = useMemo(() => splitGraphemes(typedText), [typedText]);
 
   const accuracy = useMemo(
     () => calcAccuracy(typedChars, sampleChars),
@@ -298,57 +573,71 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
     Math.round((typedChars.length / Math.max(sampleChars.length, 1)) * 100)
   );
 
-  const nextExpectedChar = sampleChars[typedChars.length] || null;
+  const isCompleted =
+    typedChars.length === sampleChars.length && typedText === currentPhrase.text;
+
+  const hasError = useMemo(
+    () =>
+      typedChars.some(
+        (ch, i) => i < sampleChars.length && ch !== sampleChars[i]
+      ),
+    [typedChars, sampleChars]
+  );
+
+  const nextExpectedChar =
+    !isCompleted ? sampleChars[typedChars.length] || null : null;
 
   useEffect(() => {
     const interval = setInterval(() => {
       setBgIndex((prev) => (prev + 1) % BACKGROUND_IMAGES.length);
-    }, 5000);
+    }, 5500);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    if (!startTime || progressPercent >= 100) return undefined;
+    if (!startTime || progressPercent >= 100 || isCompleted) return undefined;
     const timer = setInterval(() => {
-      setBotProgress((prev) => Math.min(100, prev + 2));
-    }, 900);
+      setBotProgress((prev) => Math.min(100, prev + 3));
+    }, 700);
     return () => clearInterval(timer);
-  }, [startTime, progressPercent]);
+  }, [startTime, progressPercent, isCompleted]);
 
   const handleSelectPhrase = useCallback((idx) => {
     const selected = SAMPLE_PHRASES[idx];
     setPhraseIndex(idx);
     setTypedText(selected.defaultTyped);
     setStartTime(null);
-    setWpm(selected.defaultTyped ? 68 : 0);
-    setBotProgress(45);
+    setWpm(0);
+    setBotProgress(35);
   }, []);
 
   const handleTyping = useCallback(
     (e) => {
       const val = e.target.value;
-      const valChars = Array.from(val);
+      const valChars = splitGraphemes(val);
+      const clampedVal = valChars.slice(0, sampleChars.length).join('');
+      const clampedChars = splitGraphemes(clampedVal);
       const now = Date.now();
 
       let effectiveStart = startTime;
-      if (!effectiveStart && valChars.length > 0) {
+      if (!effectiveStart && clampedChars.length > 0) {
         effectiveStart = now;
         setStartTime(now);
       }
 
-      setTypedText(val);
+      setTypedText(clampedVal);
 
-      if (valChars.length === 0) {
+      if (clampedChars.length === 0) {
         setStartTime(null);
         setWpm(0);
         return;
       }
 
-      if (effectiveStart && valChars.length > 1) {
-        setWpm(calcWpm(valChars.length, effectiveStart, now));
+      if (effectiveStart) {
+        setWpm(calcWpm(clampedChars.length, effectiveStart, now));
       }
     },
-    [startTime]
+    [startTime, sampleChars.length]
   );
 
   const resetDemo = useCallback(() => {
@@ -363,80 +652,107 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
   const isEnglish = lang === 'EN';
 
   return (
-    <section className="relative overflow-hidden bg-[#0d0201] pt-16 pb-24 font-khmer text-amber-50 lg:pt-24 lg:pb-32">
-      <BackgroundSlideshow bgIndex={bgIndex} onSelect={handleImageSelect} />
-
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-amber-500/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 right-0 h-[32rem] w-[32rem] rounded-full bg-rose-900/10 blur-3xl" />
-      
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.015]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(251,191,36,1) 1px, transparent 1px), linear-gradient(to bottom, rgba(251,191,36,1) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
+    <section className="relative overflow-hidden bg-[#0d0201] pt-16 pb-24 font-khmer text-amber-50 antialiased lg:pt-24 lg:pb-32">
+      <BackgroundScene
+        bgIndex={bgIndex}
+        onSelect={handleImageSelect}
+        lang={lang}
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
-          
-          {/* Left Column */}
+          {/* ---------------- Left Column ---------------- */}
           <div className="space-y-8 text-center lg:col-span-6 lg:text-left">
-            <div className="inline-flex items-center gap-2.5 rounded-full bg-amber-500/10 px-4 py-2 text-xs font-bold tracking-wide text-amber-300 sm:text-sm">
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-400/25 bg-black/45 px-4 py-2 text-xs font-semibold text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.12)] backdrop-blur-md sm:text-sm">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-50" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-400" />
               </span>
-              <span className={isEnglish ? 'font-sans' : 'font-moul leading-relaxed'}>
+              <span className={isEnglish ? 'font-sans' : 'font-khmer'}>
                 {t.badge}
               </span>
             </div>
 
+            {/* Title */}
             <h1
-              className={`text-3xl leading-[1.45] tracking-tight sm:text-5xl lg:text-[50px] ${
-                isEnglish ? 'font-sans font-black' : 'font-ancient'
-              }`}
+              className={
+                isEnglish
+                  ? 'font-sans text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-[50px]'
+                  : 'font-khmer-display text-[28px] sm:text-4xl lg:text-[44px]'
+              }
             >
-              <span className="block text-amber-50">{t.titleLine1}</span>
-              <span className="mt-2 block bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+              <span className="block text-amber-50 drop-shadow-[0_3px_16px_rgba(0,0,0,0.85)]">
+                {t.titleLine1}
+              </span>
+              <span className="animate-shimmer-gold mt-1 inline-block bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text pb-2.5 text-transparent drop-shadow-[0_2px_20px_rgba(251,191,36,0.25)]">
                 {t.titleLine2}
               </span>
             </h1>
 
+            {/* Subtitle */}
             <p
-              className={`mx-auto max-w-xl text-base leading-relaxed text-amber-100/70 sm:text-lg lg:mx-0 ${
-                isEnglish ? 'font-sans' : 'font-khmer'
+              className={`mx-auto max-w-xl text-[15px] text-amber-100/80 sm:text-base lg:mx-0 ${
+                isEnglish
+                  ? 'font-sans leading-relaxed'
+                  : 'font-khmer-body font-normal'
               }`}
             >
               {t.subtitle}
             </p>
 
-            <div className="flex flex-col items-center justify-center gap-4 pt-2 sm:flex-row lg:justify-start">
+            {/* Buttons */}
+            <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row lg:justify-start">
               <button
                 type="button"
                 onClick={onStartChallenge}
-                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-400/90 to-amber-500/90 px-8 py-4 text-base font-black text-[#1b0503] shadow-[0_5px_20px_rgba(251,191,36,0.15)] transition-all duration-300 hover:-translate-y-0.5 hover:from-amber-300 hover:to-amber-400 hover:shadow-[0_8px_25px_rgba(251,191,36,0.25)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
+                className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-8 py-4 text-base font-bold text-[#1b0503] shadow-[0_6px_28px_rgba(251,191,36,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_36px_rgba(251,191,36,0.5)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
               >
-                <svg className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <svg
+                  className="h-5 w-5 transition-transform duration-300 group-hover:scale-110"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
                 </svg>
-                <span className={isEnglish ? 'font-sans' : 'font-khmer'}>{t.startChallenge}</span>
+                <span className={isEnglish ? 'font-sans' : 'font-khmer'}>
+                  {t.startChallenge}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={onStartPractice}
-                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-white/[0.04] px-7 py-4 text-base font-bold text-amber-200/80 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.08] sm:w-auto"
+                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-amber-400/25 bg-black/45 px-7 py-4 text-base font-semibold text-amber-200/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/45 hover:bg-black/60 sm:w-auto"
               >
-                <svg className="h-5 w-5 text-amber-400/80 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="h-5 w-5 text-amber-400 transition-transform duration-300 group-hover:scale-105"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <rect x="2" y="6" width="20" height="12" rx="2.5" strokeWidth={2} />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"
+                  />
                 </svg>
-                <span className={isEnglish ? 'font-sans' : 'font-khmer'}>{t.startPractice}</span>
+                <span className={isEnglish ? 'font-sans' : 'font-khmer'}>
+                  {t.startPractice}
+                </span>
               </button>
             </div>
 
+            {/* Stats */}
             <div className="mx-auto grid max-w-lg grid-cols-3 gap-3 pt-6 lg:mx-0">
               {STATS.map((stat) => (
                 <StatCard key={stat.key} value={stat.value} label={t[stat.key]} />
@@ -444,80 +760,127 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
             </div>
           </div>
 
-          {/* Right Column */}
+          {/* ---------------- Right Column ---------------- */}
           <div className="lg:col-span-6">
-            <div className="relative rounded-[2rem] bg-[#1a0503]/80 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-8 border border-white/[0.04]">
-              
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-6">
-                <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-full bg-rose-500/60" />
-                  <span className="h-3 w-3 rounded-full bg-amber-400/60" />
-                  <span className="h-3 w-3 rounded-full bg-emerald-400/60" />
-                  <span className="ml-2 font-sans text-xs font-bold uppercase tracking-widest text-amber-300/70">
-                    {t.livePreview}
-                  </span>
+            <div className="relative">
+              {/* Subtle gold border glow — not muddy blob */}
+              <div className="pointer-events-none absolute -inset-0.5 rounded-[2.1rem] bg-gradient-to-r from-amber-400/25 via-amber-500/5 to-amber-300/20 opacity-70 blur-md" />
+
+              <div
+                className={`relative rounded-[2rem] border p-5 shadow-[0_24px_60px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-all duration-500 sm:p-8 ${
+                  isCompleted
+                    ? 'border-emerald-400/40 bg-[#07150d]/82 shadow-[0_24px_60px_rgba(16,185,129,0.2)]'
+                    : 'border-amber-400/20 bg-[#0f0302]/72'
+                }`}
+              >
+                {/* Top bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-6">
+                  <div className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-full bg-rose-500/70" />
+                    <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+                    <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
+                    <span className="ml-2 font-sans text-[11px] font-bold uppercase tracking-widest text-amber-300/80">
+                      {t.livePreview}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 font-sans">
+                    <div className="rounded-full border border-amber-400/25 bg-amber-500/15 px-3.5 py-1 text-xs font-black text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.15)]">
+                      ⚡ {wpm} WPM
+                    </div>
+                    <div
+                      className={`rounded-full border px-3.5 py-1 text-xs font-black ${
+                        accuracy >= 90
+                          ? 'border-emerald-400/25 bg-emerald-500/15 text-emerald-300'
+                          : accuracy >= 70
+                          ? 'border-amber-400/25 bg-amber-500/15 text-amber-300'
+                          : 'border-rose-400/25 bg-rose-500/15 text-rose-300'
+                      }`}
+                    >
+                      🎯 {accuracy}%
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 font-sans">
-                  <div className="rounded-full bg-amber-500/10 px-3.5 py-1 text-xs font-black text-amber-300">
-                    ⚡ {wpm} WPM
-                  </div>
-                  <div className="rounded-full bg-emerald-500/10 px-3.5 py-1 text-xs font-black text-emerald-300">
-                    🎯 {accuracy}%
-                  </div>
+                {/* Phrase switcher + next char */}
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <PhraseSwitcher
+                    phrases={SAMPLE_PHRASES}
+                    activeIndex={phraseIndex}
+                    lang={lang}
+                    onSelect={handleSelectPhrase}
+                  />
+                  <NextCharHint
+                    char={nextExpectedChar}
+                    completedLabel={t.completed}
+                    nextCharLabel={t.nextChar}
+                    isCompleted={isCompleted}
+                  />
                 </div>
-              </div>
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <PhraseSwitcher
-                  phrases={SAMPLE_PHRASES}
-                  activeIndex={phraseIndex}
+                {/* Race track */}
+                <RaceTrack
+                  youLabel={t.you}
+                  botLabel={t.bot}
+                  progressPercent={progressPercent}
+                  botProgress={botProgress}
                   lang={lang}
-                  onSelect={handleSelectPhrase}
                 />
-                <NextCharHint
-                  char={nextExpectedChar}
-                  completedLabel={t.completed}
-                  nextCharLabel={t.nextChar}
+
+                {/* Target prompt */}
+                <TargetPrompt
+                  sampleChars={sampleChars}
+                  typedChars={typedChars}
+                  promptHint={t.promptHint}
+                  isCompleted={isCompleted}
                 />
+
+                {/* Input + reset */}
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="text"
+                    value={typedText}
+                    onChange={handleTyping}
+                    placeholder={t.placeholder}
+                    spellCheck={false}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    inputMode="text"
+                    className={`w-full rounded-xl border border-white/10 bg-black/55 px-4 py-3.5 font-khmer text-base font-medium text-amber-50 placeholder-amber-100/35 transition-all focus:bg-black/70 focus:outline-none focus:ring-2 sm:text-lg ${
+                      isCompleted
+                        ? 'ring-2 ring-emerald-400/50'
+                        : hasError
+                        ? 'ring-1 ring-rose-500/50 focus:ring-rose-400/70'
+                        : 'focus:ring-amber-400/50'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={resetDemo}
+                    title={t.resetTitle}
+                    aria-label={t.resetTitle}
+                    className="shrink-0 cursor-pointer rounded-xl border border-amber-400/25 bg-amber-500/15 p-3.5 text-amber-300 transition hover:bg-amber-500/25 active:scale-95"
+                  >
+                    <svg
+                      className="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.2}
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Keycaps */}
+                <KeycapRow typedText={typedText} />
               </div>
-
-              <RaceTrack
-                youLabel={t.you}
-                botLabel={t.bot}
-                progressPercent={progressPercent}
-                botProgress={botProgress}
-                lang={lang}
-              />
-
-              <TargetPrompt
-                sampleChars={sampleChars}
-                typedChars={typedChars}
-                promptHint={t.promptHint}
-              />
-
-              <div className="flex items-center gap-2.5">
-                <input
-                  type="text"
-                  value={typedText}
-                  onChange={handleTyping}
-                  placeholder={t.placeholder}
-                  className="w-full rounded-xl bg-black/30 px-4 py-3.5 font-khmer text-base font-medium text-amber-50 placeholder-amber-100/40 transition-all focus:bg-black/40 focus:outline-none focus:ring-1 focus:ring-amber-400/40 sm:text-lg"
-                />
-                <button
-                  type="button"
-                  onClick={resetDemo}
-                  title={t.resetTitle}
-                  aria-label={t.resetTitle}
-                  className="shrink-0 cursor-pointer rounded-xl bg-amber-500/10 p-3.5 text-amber-300 transition hover:bg-amber-500/20 active:scale-95"
-                >
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                </button>
-              </div>
-
-              <KeycapRow typedText={typedText} />
             </div>
           </div>
         </div>

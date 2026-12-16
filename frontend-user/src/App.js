@@ -3,10 +3,14 @@ import Header from './components/Layout/Header';
 import HeroSection from './components/Home/HeroSection';
 import ArenaShowcase from './components/Home/ArenaShowcase';
 import Footer from './components/Layout/Footer';
-import Telegram from './components/Telegram/Telegram'; // ✅ បន្ថែម Import នៅទីនេះ
-import PracticePage from './pages/PracticePage';
-import ChallengePage from './pages/ChallengePage';
-import LeaderboardPage from './pages/LeaderboardPage';
+import Telegram from './components/Telegram/Telegram';
+
+// ✅ ហៅ PracticePage ពី Practic/index.js
+import PracticePage from './pages/Practic';
+
+import ChallengePage from './pages/Challenge';
+import LeaderboardPage from './pages/Leaderboard';
+
 import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
 import { authService } from './services/authService';
@@ -27,9 +31,7 @@ function App() {
     }
   }, []);
 
-  const navigate = (tab) => {
-    setActiveTab(tab);
-  };
+  const navigate = (tab) => setActiveTab(tab);
 
   const handleLogin = async ({ email, password }) => {
     const data = await authService.login(email, password);
@@ -73,9 +75,11 @@ function App() {
           </>
         )}
 
-        {activeTab === 'Practice' && <PracticePage />}
-        {activeTab === 'Challenge' && <ChallengePage />}
-        {activeTab === 'Leaderboard' && <LeaderboardPage />}
+        {activeTab === 'Practice' && (
+          <PracticePage lang={lang} onHome={() => navigate('Home')} />
+        )}
+        {activeTab === 'Challenge' && <ChallengePage lang={lang} />}
+        {activeTab === 'Leaderboard' && <LeaderboardPage lang={lang} />}
 
         {activeTab === 'Login' && (
           <Login
@@ -93,8 +97,6 @@ function App() {
       </main>
 
       <Footer onNavigate={navigate} />
-
-      {/* ✅ ដាក់ Telegram នៅជ្រុងខាងក្រោមស្តាំ */}
       <Telegram />
     </div>
   );
