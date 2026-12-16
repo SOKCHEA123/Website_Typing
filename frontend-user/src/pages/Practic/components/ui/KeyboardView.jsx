@@ -1,18 +1,6 @@
 import { KHMER_ROWS, getActiveFingerId } from '../../utils/khmerKeys';
 
 const MOD_KEYS = new Set(['Backspace', 'Tab', 'Caps Lock', 'Enter', 'Shift', 'Ctrl', 'Alt']);
-const FINGERS = [
-  { id: 'L5', label: 'កូន' },
-  { id: 'L4', label: 'នាង' },
-  { id: 'L3', label: 'កណ្តាល' },
-  { id: 'L2', label: 'ចង្អុល' },
-  { id: 'L1', label: 'មេដៃ' },
-  { id: 'R1', label: 'មេដៃ' },
-  { id: 'R2', label: 'ចង្អុល' },
-  { id: 'R3', label: 'កណ្តាល' },
-  { id: 'R4', label: 'នាង' },
-  { id: 'R5', label: 'កូន' },
-];
 
 export default function KeyboardView({ target }) {
   const activeFinger = getActiveFingerId(target);

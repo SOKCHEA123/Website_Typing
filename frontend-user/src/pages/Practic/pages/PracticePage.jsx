@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import StatCard from '../components/ui/StatCard';
 import TextDisplay from '../components/ui/TextDisplay';
 import KeyboardView from '../components/ui/KeyboardView';
