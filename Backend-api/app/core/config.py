@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     APP_NAME: str = "Khmer Typing Arena API"
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/khmer_typing_db"
+    GOOGLE_CLIENT_ID: str | None = None
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
         "http://localhost:3000",

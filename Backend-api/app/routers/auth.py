@@ -1,15 +1,24 @@
 from datetime import datetime, timedelta, timezone
+import json
+import secrets
+from uuid import uuid4
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
 import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
-from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import DateTime, Integer, String, text
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Mapped, Session, mapped_column
+from pydantic import AliasChoices, BaseModel, EmailStr, Field
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.db.session import Base, engine, get_db
+from app.db.session import get_db
+from app.models.user import User
+from app.models.revoked_token import RevokedToken
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -19,30 +28,6 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 
 
-# ── User Model ──
-class User(Base):
-    __tablename__ = "users"
-    __table_args__ = {"extend_existing": True}
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    username: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
-    email: Mapped[str] = mapped_column(String(150), unique=True, nullable=False, index=True)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    role: Mapped[str] = mapped_column(String(30), nullable=False, default="user")
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
-
-
-try:
-    Base.metadata.create_all(bind=engine)
-except SQLAlchemyError as exc:
-    print(f"[DB Warning] Could not run create_all at import time: {exc}")
-
-
-# ── Schemas ──
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=2, max_length=80)
     email: EmailStr
@@ -50,8 +35,13 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    username_or_email: str = Field(..., min_length=2, max_length=150)
+    email: str = Field(validation_alias=AliasChoices("email", "username_or_email"))
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class GoogleLoginRequest(BaseModel):
+    accessToken: str | None = Field(default=None, min_length=1)
+    credential: str | None = Field(default=None, min_length=1)
 
 
 class UserResponse(BaseModel):
@@ -59,18 +49,20 @@ class UserResponse(BaseModel):
     username: str
     email: str
     role: str
+    avatar: str | None = None
+    lang: str = "KH"
     created_at: datetime
 
     model_config = {"from_attributes": True}
 
 
 class TokenResponse(BaseModel):
+    token: str
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
 
 
-# ── Auth Helpers ──
 def hash_password(password: str) -> str:
     pw_bytes = password.encode("utf-8")[:72]
     return bcrypt.hashpw(pw_bytes, bcrypt.gensalt()).decode("utf-8")
@@ -80,28 +72,20 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
         pw_bytes = plain_password.encode("utf-8")[:72]
         return bcrypt.checkpw(pw_bytes, hashed_password.encode("utf-8"))
-    except Exception:
+    except (ValueError, TypeError):
         return False
 
 
 def create_access_token(user_id: int, role: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(hours=ACCESS_TOKEN_EXPIRE_HOURS)
-    payload = {"sub": str(user_id), "role": role, "exp": expire}
+    payload = {"sub": str(user_id), "role": role, "exp": expire, "jti": uuid4().hex}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
 def build_token_response(user: User) -> TokenResponse:
     role = user.role or "user"
-    created_at = user.created_at or datetime.now(timezone.utc)
-    user_data = UserResponse(
-        id=user.id,
-        username=user.username,
-        email=user.email,
-        role=role,
-        created_at=created_at,
-    )
     token = create_access_token(user.id, role)
-    return TokenResponse(access_token=token, user=user_data)
+    return TokenResponse(token=token, access_token=token, user=user)
 
 
 def get_current_user(
@@ -115,11 +99,18 @@ def get_current_user(
         )
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id = int(payload.get("sub", 0))
-    except Exception:
+        user_id = int(payload["sub"])
+        token_id = payload.get("jti")
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token មិនត្រឹមត្រូវ ឬផុតកំណត់។",
+        )
+
+    if token_id and db.query(RevokedToken.id).filter(RevokedToken.jti == token_id).first():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token នេះត្រូវបានចាកចេញរួចហើយ។",
         )
 
     user = db.query(User).filter(User.id == user_id).first()
@@ -131,85 +122,154 @@ def get_current_user(
     return user
 
 
-# ── Endpoints ──
+def _google_request(url: str, access_token: str | None = None) -> dict:
+    headers = {"Accept": "application/json"}
+    if access_token:
+        headers["Authorization"] = f"Bearer {access_token}"
+
+    try:
+        with urlopen(Request(url, headers=headers), timeout=8) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except HTTPError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google credential មិនត្រឹមត្រូវ ឬផុតកំណត់។",
+        )
+    except (URLError, TimeoutError, json.JSONDecodeError):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="មិនអាចផ្ទៀងផ្ទាត់គណនីជាមួយ Google បានទេ។",
+        )
+
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=502, detail="Google បានផ្ញើទិន្នន័យមិនត្រឹមត្រូវ។")
+    return data
+
+
+def get_google_profile(payload: GoogleLoginRequest) -> dict:
+    if payload.accessToken:
+        profile = _google_request(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            access_token=payload.accessToken,
+        )
+        if profile.get("email_verified") is not True:
+            raise HTTPException(status_code=401, detail="អ៊ីមែល Google មិនទាន់បានផ្ទៀងផ្ទាត់ទេ។")
+        return profile
+
+    if payload.credential:
+        client_id = getattr(settings, "GOOGLE_CLIENT_ID", None)
+        if not client_id:
+            raise HTTPException(
+                status_code=503,
+                detail="សូមកំណត់ GOOGLE_CLIENT_ID នៅក្នុង backend មុនប្រើ Google login។",
+            )
+        token_info = _google_request(
+            f"https://oauth2.googleapis.com/tokeninfo?{urlencode({'id_token': payload.credential})}"
+        )
+        if (
+            token_info.get("aud") != client_id
+            or token_info.get("iss") not in ("accounts.google.com", "https://accounts.google.com")
+            or token_info.get("email_verified") not in (True, "true")
+        ):
+            raise HTTPException(status_code=401, detail="Google ID token មិនត្រឹមត្រូវទេ។")
+        return token_info
+
+    raise HTTPException(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        detail="ត្រូវផ្ញើ accessToken ឬ credential ពី Google។",
+    )
+
+
+def _unique_google_username(db: Session, requested_name: str, email: str) -> str:
+    base = (requested_name.strip() or email.partition("@")[0]).strip()[:80] or "google-user"
+    candidate = base
+    suffix = 1
+    while db.query(User.id).filter(User.username == candidate).first():
+        suffix_text = f"-{suffix}"
+        candidate = f"{base[:80 - len(suffix_text)]}{suffix_text}"
+        suffix += 1
+    return candidate
+
+
 @router.get("/health-db")
 def health_db(db: Session = Depends(get_db)):
-    try:
-        db.execute(text("SELECT 1"))
-        return {"status": "connected"}
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database error: {exc}",
-        )
+    db.execute(text("SELECT 1"))
+    return {"status": "connected"}
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     clean_username = payload.username.strip()
     clean_email = payload.email.strip().lower()
-
     if not clean_username:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="ឈ្មោះអ្នកប្រើប្រាស់មិនអាចទទេបានទេ។",
-        )
+        raise HTTPException(status_code=400, detail="ឈ្មោះអ្នកប្រើប្រាស់មិនអាចទទេបានទេ។")
 
+    if db.query(User.id).filter(
+        (User.username == clean_username) | (User.email == clean_email)
+    ).first():
+        raise HTTPException(status_code=409, detail="ឈ្មោះអ្នកប្រើប្រាស់ ឬអ៊ីមែលនេះមានរួចហើយ។")
+
+    user = User(
+        username=clean_username,
+        email=clean_email,
+        password_hash=hash_password(payload.password),
+        role="user",
+        created_at=datetime.now(timezone.utc),
+    )
     try:
-        existing = (
-            db.query(User)
-            .filter((User.username == clean_username) | (User.email == clean_email))
-            .first()
-        )
-        if existing:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="ឈ្មោះអ្នកប្រើប្រាស់ ឬអ៊ីមែលនេះមានរួចហើយ។",
-            )
-
-        user = User(
-            username=clean_username,
-            email=clean_email,
-            password_hash=hash_password(payload.password),
-            role="user",
-            created_at=datetime.now(timezone.utc),
-        )
         db.add(user)
         db.commit()
         db.refresh(user)
-    except HTTPException:
-        raise
     except IntegrityError:
         db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="ឈ្មោះអ្នកប្រើប្រាស់ ឬអ៊ីមែលនេះមានរួចហើយ។",
-        )
-    except Exception as exc:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Register failed: {exc}",
-        )
-
+        raise HTTPException(status_code=409, detail="ឈ្មោះអ្នកប្រើប្រាស់ ឬអ៊ីមែលនេះមានរួចហើយ។")
     return build_token_response(user)
 
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    identifier = payload.username_or_email.strip().lower()
-    raw_username = payload.username_or_email.strip()
-
-    user = (
-        db.query(User)
-        .filter((User.email == identifier) | (User.username == raw_username))
-        .first()
-    )
+    identifier = payload.email.strip()
+    user = db.query(User).filter(
+        (User.email == identifier.lower()) | (User.username == identifier)
+    ).first()
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="ឈ្មោះអ្នកប្រើប្រាស់/អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។",
+            detail="អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។",
         )
+    return build_token_response(user)
+
+
+@router.post("/google", response_model=TokenResponse)
+def login_with_google(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
+    profile = get_google_profile(payload)
+    email = str(profile.get("email", "")).strip().lower()
+    if not email:
+        raise HTTPException(status_code=401, detail="គណនី Google មិនមានអ៊ីមែលទេ។")
+
+    user = db.query(User).filter(User.email == email).first()
+    if user is None:
+        user = User(
+            username=_unique_google_username(db, str(profile.get("name", "")), email),
+            email=email,
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            role="user",
+            avatar=profile.get("picture"),
+            created_at=datetime.now(timezone.utc),
+        )
+        try:
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        except IntegrityError:
+            db.rollback()
+            user = db.query(User).filter(User.email == email).first()
+            if user is None:
+                raise
+    elif profile.get("picture") and not user.avatar:
+        user.avatar = str(profile["picture"])[:500]
+        db.commit()
+        db.refresh(user)
 
     return build_token_response(user)
 
@@ -217,3 +277,25 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.post("/logout")
+def logout(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+    token_id = payload.get("jti")
+    if token_id:
+        db.query(RevokedToken).filter(
+            RevokedToken.expires_at <= datetime.now(timezone.utc)
+        ).delete(synchronize_session=False)
+        db.add(
+            RevokedToken(
+                jti=token_id,
+                expires_at=datetime.fromtimestamp(payload["exp"], tz=timezone.utc),
+            )
+        )
+        db.commit()
+    return {"message": "បានចាកចេញពីគណនីដោយជោគជ័យ។"}

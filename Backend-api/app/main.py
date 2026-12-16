@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
 from app.db.session import Base, engine
 import app.models  # noqa: F401 - ensures User, Lesson & TypingResult are registered on Base.metadata
-from app.routers import auth, leaderboard, lessons, results
+from app.routers import auth, challenges, leaderboard, lessons, practice, results, users
 
 try:
     Base.metadata.create_all(bind=engine)
@@ -42,3 +42,6 @@ app.include_router(auth.router)
 app.include_router(lessons.router)
 app.include_router(results.router)
 app.include_router(leaderboard.router)
+app.include_router(practice.router)
+app.include_router(challenges.router)
+app.include_router(users.router)

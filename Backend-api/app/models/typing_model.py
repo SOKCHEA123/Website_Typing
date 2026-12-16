@@ -12,6 +12,7 @@ class Lesson(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     level: Mapped[str] = mapped_column(String(80), nullable=False, default="Beginner")
+    category: Mapped[str] = mapped_column(String(30), nullable=False, default="paragraph")
     target_wpm: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
     duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
     content_text: Mapped[str] = mapped_column(Text, nullable=False)
@@ -33,6 +34,9 @@ class TypingResult(Base):
     player_name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     player_title: Mapped[str] = mapped_column(String(100), nullable=False, default="អ្នកហ្វឹកហាត់")
     mode: Mapped[str] = mapped_column(String(30), nullable=False, default="practice")
+    user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     lesson_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("lessons.id", ondelete="SET NULL"), nullable=True
     )
@@ -40,6 +44,7 @@ class TypingResult(Base):
     wpm: Mapped[float] = mapped_column(Float, nullable=False, index=True)
     accuracy: Mapped[float] = mapped_column(Float, nullable=False)
     duration_seconds: Mapped[float] = mapped_column(Float, nullable=False, default=60.0)
+    errors: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

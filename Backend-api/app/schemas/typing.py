@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 class LessonBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=160)
     level: str = Field(default="Beginner", max_length=80)
+    category: Literal["words", "paragraph", "poem"] = "paragraph"
     target_wpm: int = Field(default=30, ge=1, le=300)
     duration_seconds: int = Field(default=60, ge=5, le=3600)
     content_text: str = Field(..., min_length=1)

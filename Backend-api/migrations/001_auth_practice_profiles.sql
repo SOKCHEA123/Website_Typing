@@ -1,0 +1,20 @@
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS avatar VARCHAR(500),
+    ADD COLUMN IF NOT EXISTS lang VARCHAR(10) NOT NULL DEFAULT 'KH';
+
+ALTER TABLE lessons
+    ADD COLUMN IF NOT EXISTS category VARCHAR(30) NOT NULL DEFAULT 'paragraph';
+
+ALTER TABLE typing_results
+    ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS errors INTEGER NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS ix_typing_results_user_id ON typing_results(user_id);
+
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+    id SERIAL PRIMARY KEY,
+    jti VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_revoked_tokens_jti ON revoked_tokens(jti);

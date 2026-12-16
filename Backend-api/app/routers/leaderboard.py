@@ -1,4 +1,5 @@
 import unicodedata
+from datetime import datetime, time, timedelta, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import desc
@@ -14,6 +15,7 @@ router = APIRouter(prefix="/api/leaderboard", tags=["Leaderboard"])
 @router.get("", response_model=list[LeaderboardEntry])
 def get_leaderboard(
     mode: Literal["all", "practice", "challenge"] = Query(default="all"),
+    period: Literal["daily", "weekly", "all-time"] = Query(default="all-time"),
     sort_by: Literal["wpm", "accuracy"] = Query(default="wpm"),
     search: str = Query(default="", max_length=100),
     limit: int = Query(default=50, ge=1, le=200),
@@ -23,6 +25,15 @@ def get_leaderboard(
 
     if mode != "all":
         query = query.filter(TypingResult.mode == mode)
+
+    now = datetime.now(timezone.utc)
+    if period == "daily":
+        since = datetime.combine(now.date(), time.min, tzinfo=timezone.utc)
+        query = query.filter(TypingResult.created_at >= since)
+    elif period == "weekly":
+        week_start = now.date() - timedelta(days=now.weekday())
+        since = datetime.combine(week_start, time.min, tzinfo=timezone.utc)
+        query = query.filter(TypingResult.created_at >= since)
 
     if sort_by == "accuracy":
         query = query.order_by(

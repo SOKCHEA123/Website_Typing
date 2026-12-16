@@ -1,4 +1,5 @@
 import unicodedata
+from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -13,6 +14,7 @@ router = APIRouter(prefix="/api/lessons", tags=["Lessons"])
 class LessonUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     level: str | None = Field(default=None, min_length=1, max_length=80)
+    category: Literal["words", "paragraph", "poem"] | None = None
     target_wpm: int | None = Field(default=None, ge=1, le=300)
     duration_seconds: int | None = Field(default=None, ge=5, le=3600)
     content_text: str | None = Field(default=None, min_length=1)
@@ -23,6 +25,7 @@ class LessonUpdate(BaseModel):
 def list_lessons(
     is_challenge: bool | None = Query(default=None),
     level: str | None = Query(default=None),
+    category: Literal["words", "paragraph", "poem"] | None = Query(default=None),
     search: str = Query(default="", max_length=120),
     db: Session = Depends(get_db),
 ):
@@ -33,6 +36,8 @@ def list_lessons(
 
     if level and level.strip():
         query = query.filter(Lesson.level.ilike(level.strip()))
+    if category:
+        query = query.filter(Lesson.category == category)
 
     rows = query.order_by(Lesson.id.asc()).all()
 
@@ -62,6 +67,7 @@ def create_lesson(payload: LessonCreate, db: Session = Depends(get_db)):
     lesson = Lesson(
         title=unicodedata.normalize("NFC", payload.title.strip()),
         level=payload.level.strip(),
+        category=payload.category,
         target_wpm=payload.target_wpm,
         duration_seconds=payload.duration_seconds,
         content_text=unicodedata.normalize("NFC", payload.content_text),
@@ -83,6 +89,8 @@ def update_lesson(lesson_id: int, payload: LessonUpdate, db: Session = Depends(g
         lesson.title = unicodedata.normalize("NFC", payload.title.strip())
     if payload.level is not None:
         lesson.level = payload.level.strip()
+    if payload.category is not None:
+        lesson.category = payload.category
     if payload.target_wpm is not None:
         lesson.target_wpm = payload.target_wpm
     if payload.duration_seconds is not None:
