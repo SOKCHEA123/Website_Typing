@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 import bcrypt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 from pydantic import AliasChoices, BaseModel, EmailStr, Field
@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.email import send_admin_registration_notification
 from app.db.session import get_db
 from app.models.user import User
 from app.models.revoked_token import RevokedToken
@@ -37,6 +38,11 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(validation_alias=AliasChoices("email", "username_or_email"))
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class GoogleLoginRequest(BaseModel):
@@ -122,6 +128,24 @@ def get_current_user(
     return user
 
 
+def get_admin_user(current_user: User = Depends(get_current_user)) -> User:
+    if (current_user.role or "").strip().lower() != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="គណនីនេះមិនមានសិទ្ធិគ្រប់គ្រងប្រព័ន្ធទេ។",
+        )
+    return current_user
+
+
+def get_admin_or_moderator(current_user: User = Depends(get_current_user)) -> User:
+    if (current_user.role or "").strip().lower() not in {"admin", "moderator"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="តួនាទីនេះមិនមានសិទ្ធិគ្រប់គ្រងមេរៀន ឬមើលរបាយការណ៍ទេ។",
+        )
+    return current_user
+
+
 def _google_request(url: str, access_token: str | None = None) -> dict:
     headers = {"Accept": "application/json"}
     if access_token:
@@ -198,7 +222,11 @@ def health_db(db: Session = Depends(get_db)):
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+def register(
+    payload: RegisterRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     clean_username = payload.username.strip()
     clean_email = payload.email.strip().lower()
     if not clean_username:
@@ -223,6 +251,11 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="ឈ្មោះអ្នកប្រើប្រាស់ ឬអ៊ីមែលនេះមានរួចហើយ។")
+    background_tasks.add_task(
+        send_admin_registration_notification,
+        user.username,
+        user.email,
+    )
     return build_token_response(user)
 
 
@@ -241,13 +274,18 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/google", response_model=TokenResponse)
-def login_with_google(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
+def login_with_google(
+    payload: GoogleLoginRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     profile = get_google_profile(payload)
     email = str(profile.get("email", "")).strip().lower()
     if not email:
         raise HTTPException(status_code=401, detail="គណនី Google មិនមានអ៊ីមែលទេ។")
 
     user = db.query(User).filter(User.email == email).first()
+    created_user = False
     if user is None:
         user = User(
             username=_unique_google_username(db, str(profile.get("name", "")), email),
@@ -261,6 +299,7 @@ def login_with_google(payload: GoogleLoginRequest, db: Session = Depends(get_db)
             db.add(user)
             db.commit()
             db.refresh(user)
+            created_user = True
         except IntegrityError:
             db.rollback()
             user = db.query(User).filter(User.email == email).first()
@@ -271,12 +310,36 @@ def login_with_google(payload: GoogleLoginRequest, db: Session = Depends(get_db)
         db.commit()
         db.refresh(user)
 
+    if created_user:
+        background_tasks.add_task(
+            send_admin_registration_notification,
+            user.username,
+            user.email,
+        )
+
     return build_token_response(user)
 
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.post("/change-password")
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវទេ។",
+        )
+
+    current_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"message": "បានប្ដូរពាក្យសម្ងាត់រួចរាល់។"}
 
 
 @router.post("/logout")

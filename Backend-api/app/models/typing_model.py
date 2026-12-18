@@ -13,6 +13,9 @@ class Lesson(Base):
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     level: Mapped[str] = mapped_column(String(80), nullable=False, default="Beginner")
     category: Mapped[str] = mapped_column(String(30), nullable=False, default="paragraph")
+    category_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("lesson_categories.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     target_wpm: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
     duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
     content_text: Mapped[str] = mapped_column(Text, nullable=False)
@@ -24,6 +27,13 @@ class Lesson(Base):
     results: Mapped[list["TypingResult"]] = relationship(
         back_populates="lesson", cascade="all, delete-orphan"
     )
+    topic_category: Mapped["LessonCategory | None"] = relationship(
+        back_populates="lessons"
+    )
+
+    @property
+    def topic_category_name(self) -> str | None:
+        return self.topic_category.name if self.topic_category else None
 
 
 class TypingResult(Base):

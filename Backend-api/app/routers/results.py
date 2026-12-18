@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models.typing_model import Lesson, TypingResult
+from app.models.user import User
+from app.routers.auth import get_admin_user
 from app.schemas.typing import ResultCreate, ResultResponse
 from app.services.typing_calc import compute_typing_metrics
 
@@ -84,7 +86,11 @@ def create_result(payload: ResultCreate, db: Session = Depends(get_db)):
 
 
 @router.delete("/{result_id}", status_code=204)
-def delete_result(result_id: int, db: Session = Depends(get_db)):
+def delete_result(
+    result_id: int,
+    _admin: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
     record = db.query(TypingResult).filter(TypingResult.id == result_id).first()
     if not record:
         raise HTTPException(status_code=404, detail="រកមិនឃើញលទ្ធផលទេ។")
