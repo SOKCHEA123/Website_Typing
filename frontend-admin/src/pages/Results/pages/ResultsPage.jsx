@@ -1,5 +1,5 @@
 // Results/pages/ResultsPage.jsx
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { deleteResult, fetchResults } from "../../../service/resultsApi";
 import { useLanguage } from "../../../translate";
 
@@ -15,26 +15,31 @@ export default function ResultsPage({ theme = "light" }) {
   const [results, setResults] = useState([]);
   const [mode, setMode] = useState("all");
   const [playerName, setPlayerName] = useState("");
+  const [submittedPlayerName, setSubmittedPlayerName] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  async function loadResults() {
+  const loadResults = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const data = await fetchResults({ mode, playerName, limit: 100 });
+      const data = await fetchResults({
+        mode,
+        playerName: submittedPlayerName,
+        limit: 100,
+      });
       setResults(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message || t("មិនអាចទាញលទ្ធផលបានទេ។"));
     } finally {
       setLoading(false);
     }
-  }
+  }, [mode, submittedPlayerName, t]);
 
   useEffect(() => {
     loadResults();
-  }, [mode]);
+  }, [loadResults]);
 
   async function handleConfirmDelete() {
     if (!deleteTarget) return;
@@ -60,7 +65,7 @@ export default function ResultsPage({ theme = "light" }) {
         onModeChange={setMode}
         playerName={playerName}
         onPlayerNameChange={setPlayerName}
-        onSearch={loadResults}
+        onSearch={setSubmittedPlayerName}
         t={t}
         isLight={isLight}
       />

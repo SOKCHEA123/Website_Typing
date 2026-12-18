@@ -1,5 +1,5 @@
 // Lessons/pages/LessonsPage.jsx
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   createLesson,
   deleteLesson,
@@ -21,6 +21,7 @@ export default function LessonsPage() {
   const [lessons, setLessons] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all"); // all | practice | challenge
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -30,30 +31,30 @@ export default function LessonsPage() {
   const [editingLesson, setEditingLesson] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
-  async function loadLessons() {
+  const loadLessons = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const isChallenge =
         typeFilter === "challenge" ? true : typeFilter === "practice" ? false : null;
-      const data = await fetchLessons({ isChallenge, search });
+      const data = await fetchLessons({ isChallenge, search: submittedSearch });
       setLessons(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message || t("មិនអាចទាញបញ្ជីមេរៀនបានទេ។"));
     } finally {
       setLoading(false);
     }
-  }
+  }, [submittedSearch, t, typeFilter]);
 
   useEffect(() => {
     loadLessons();
-  }, [typeFilter]);
+  }, [loadLessons]);
 
   useEffect(() => {
     fetchCategories()
       .then((data) => setCategories(Array.isArray(data) ? data : []))
       .catch((err) => setError(err.message || t("categories.load_error")));
-  }, []);
+  }, [t]);
 
   function openCreateModal() {
     setEditingLesson(null);
@@ -138,7 +139,7 @@ export default function LessonsPage() {
         onTypeFilterChange={setTypeFilter}
         search={search}
         onSearchChange={setSearch}
-        onSearchSubmit={loadLessons}
+        onSearchSubmit={setSubmittedSearch}
         t={t}
       />
 

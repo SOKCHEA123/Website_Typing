@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowUpDown,
   FolderOpen,
@@ -44,7 +44,7 @@ export default function CategoryPage({ theme = "dark" }) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadCategories() {
+  const loadCategories = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -55,11 +55,11 @@ export default function CategoryPage({ theme = "dark" }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [t]);
 
   useEffect(() => {
     loadCategories();
-  }, []);
+  }, [loadCategories]);
 
   const totalLessons = useMemo(
     () => categories.reduce((sum, item) => sum + getLessonCount(item), 0),

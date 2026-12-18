@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus, RotateCcw, Search, Swords, X } from "lucide-react";
 import { useLanguage } from "../../../translate";
 import ErrorAlert from "../../Lessons/shared/ErrorAlert";
@@ -28,7 +28,7 @@ export default function ChallengesPage({
   const [deletingItem, setDeletingItem] = useState(null);
   const [error, setError] = useState("");
 
-  async function loadChallenges() {
+  const loadChallenges = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -39,11 +39,11 @@ export default function ChallengesPage({
     } finally {
       setLoading(false);
     }
-  }
+  }, [fetchChallengesApi, t]);
 
   useEffect(() => {
     loadChallenges();
-  }, []);
+  }, [loadChallenges]);
 
   const filtered = useMemo(
     () => filterChallenges(challenges, searchQuery, levelFilter),
