@@ -1,5 +1,9 @@
 # Getting Started with Create React App
 
+## Backend API
+
+Set `REACT_APP_API_BASE_URL` to the backend origin (for example, `http://127.0.0.1:8000`), then restart the dev server. Admin accounts can access all console sections. Moderator accounts can access lesson management and reports; user management, results management, leaderboard, dashboard, and system settings remain Admin-only.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts

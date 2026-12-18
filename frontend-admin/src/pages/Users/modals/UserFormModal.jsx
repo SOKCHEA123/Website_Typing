@@ -2,23 +2,34 @@
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
 
-export default function UserFormModal({ isOpen, onClose, onSubmit, initialData }) {
-  const [form, setForm] = useState({ name: "", email: "", role: "Staff" });
+export default function UserFormModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  initialData,
+  error = "",
+  saving = false,
+}) {
+  const [form, setForm] = useState({ name: "", email: "", role: "staff", password: "" });
 
   useEffect(() => {
     if (initialData) {
-      setForm(initialData);
+      setForm({
+        ...initialData,
+        role: String(initialData.role || "user").toLowerCase(),
+        password: "",
+      });
     } else {
-      setForm({ name: "", email: "", role: "Staff" });
+      setForm({ name: "", email: "", role: "staff", password: "" });
     }
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit(form);
-    onClose();
+    const saved = await onSubmit(form);
+    if (saved) onClose();
   };
 
   return (
@@ -34,10 +45,17 @@ export default function UserFormModal({ isOpen, onClose, onSubmit, initialData }
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {error && (
+            <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+              {error}
+            </p>
+          )}
           <div>
             <label className="block text-xs text-stone-400">ឈ្មោះ</label>
             <input
               required
+              minLength={2}
+              maxLength={80}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-800 px-3 py-2 text-sm text-stone-100"
@@ -53,6 +71,35 @@ export default function UserFormModal({ isOpen, onClose, onSubmit, initialData }
               className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-800 px-3 py-2 text-sm text-stone-100"
             />
           </div>
+          <div>
+            <label className="block text-xs text-stone-400">តួនាទី</label>
+            <select
+              value={form.role || "user"}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-800 px-3 py-2 text-sm text-stone-100"
+            >
+              <option value="admin">Admin</option>
+              <option value="staff">Staff</option>
+              <option value="moderator">Moderator</option>
+              <option value="viewer">Viewer</option>
+              <option value="user">User</option>
+            </select>
+          </div>
+          {!initialData && (
+            <div>
+              <label className="block text-xs text-stone-400">ពាក្យសម្ងាត់ដំបូង</label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-800 px-3 py-2 text-sm text-stone-100"
+              />
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
@@ -63,9 +110,10 @@ export default function UserFormModal({ isOpen, onClose, onSubmit, initialData }
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
+              disabled={saving}
+              className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400 disabled:opacity-60"
             >
-              រក្សាទុក
+              {saving ? "កំពុងរក្សាទុក..." : "រក្សាទុក"}
             </button>
           </div>
         </form>

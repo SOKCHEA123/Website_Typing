@@ -11,6 +11,7 @@ import PracticePage from './pages/Practic';
 
 import ChallengePage from './pages/Challenge';
 import LeaderboardPage from './pages/Leaderboard';
+import UserDashboard from './pages/dashboard/UserDashboard';
 
 import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
@@ -22,12 +23,17 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState('Home');
   const [lang, setLang] = useState('KH');
   const [user, setUser] = useState(null);
+  const [dashboardSection, setDashboardSection] = useState('profile');
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       try {
-        setUser(JSON.parse(savedUser));
+        const parsedUser = JSON.parse(savedUser);
+        setUser(parsedUser);
+        if (parsedUser.lang === 'KH' || parsedUser.lang === 'EN') {
+          setLang(parsedUser.lang);
+        }
       } catch {
         localStorage.removeItem('user');
       }
@@ -40,6 +46,9 @@ function AppContent() {
         .then((freshUser) => {
           if (freshUser) {
             setUser(freshUser);
+            if (freshUser.lang === 'KH' || freshUser.lang === 'EN') {
+              setLang(freshUser.lang);
+            }
           }
         })
         .catch(() => {
@@ -56,6 +65,9 @@ function AppContent() {
     const loggedInUser = (data && data.user) || { email };
     localStorage.setItem('user', JSON.stringify(loggedInUser));
     setUser(loggedInUser);
+    if (loggedInUser.lang === 'KH' || loggedInUser.lang === 'EN') {
+      setLang(loggedInUser.lang);
+    }
     navigate('Home');
   };
 
@@ -77,6 +89,9 @@ function AppContent() {
     const loggedInUser = (data && data.user) || fallbackUser;
     localStorage.setItem('user', JSON.stringify(loggedInUser));
     setUser(loggedInUser);
+    if (loggedInUser.lang === 'KH' || loggedInUser.lang === 'EN') {
+      setLang(loggedInUser.lang);
+    }
     navigate('Home');
   };
 
@@ -91,6 +106,23 @@ function AppContent() {
     navigate('Home');
   };
 
+  const openDashboard = (section) => {
+    if (!user) {
+      navigate('Login');
+      return;
+    }
+    setDashboardSection(section);
+    navigate('Dashboard');
+  };
+
+  const handleUserUpdated = (updatedUser) => {
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    if (updatedUser.lang === 'KH' || updatedUser.lang === 'EN') {
+      setLang(updatedUser.lang);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-crimson-950 text-primary-50 font-khmer selection:bg-primary-400 selection:text-crimson-950">
       <Header
@@ -101,6 +133,8 @@ function AppContent() {
         user={user}
         onLoginClick={() => navigate('Login')}
         onLogout={handleLogout}
+        onProfileClick={() => openDashboard('profile')}
+        onSettingsClick={() => openDashboard('settings')}
       />
 
       <main className="flex-1">
@@ -110,7 +144,7 @@ function AppContent() {
               onStartChallenge={() => navigate('Challenge')}
               onStartPractice={() => navigate('Practice')}
             />
-            <ArenaShowcase onNavigate={navigate} />
+            <ArenaShowcase onNavigate={navigate} lang={lang} />
           </>
         )}
 
@@ -119,6 +153,16 @@ function AppContent() {
         )}
         {activeTab === 'Challenge' && <ChallengePage lang={lang} />}
         {activeTab === 'Leaderboard' && <LeaderboardPage lang={lang} />}
+        {activeTab === 'Dashboard' && user && (
+          <UserDashboard
+            user={user}
+            onLogout={handleLogout}
+            onUserUpdated={handleUserUpdated}
+            initialSection={dashboardSection}
+            lang={lang}
+            setLang={setLang}
+          />
+        )}
 
         {activeTab === 'Login' && (
           <Login
@@ -136,7 +180,7 @@ function AppContent() {
         )}
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer onNavigate={navigate} lang={lang} />
       <Telegram />
     </div>
   );

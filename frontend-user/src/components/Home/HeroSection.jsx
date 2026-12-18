@@ -5,31 +5,96 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 /* ------------------------------------------------------------------ */
 
 const FONT_AND_ANIM_STYLE = `
-  @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700;800;900&display=swap');
+  /* Fallback @font-face ផ្ទាល់ពី jsDelivr កុំឱ្យពឹងតែ Google */
+  @font-face {
+    font-family: 'Kantumruy Pro';
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/kantumruypro/KantumruyPro%5Bwght%5D.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Koulen';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/koulen/Koulen-Regular.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Dangrek';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/dangrek/Dangrek-Regular.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Battambang';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/battambang/Battambang-Regular.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Battambang';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/battambang/Battambang-Bold.ttf') format('truetype');
+  }
 
   .font-khmer {
-    font-family: 'Noto Sans Khmer', 'Kantumruy Pro', 'Khmer OS Battambang', system-ui, sans-serif;
-    font-feature-settings: 'kern' 1;
-    text-rendering: optimizeLegibility;
+    font-family: 'Kantumruy Pro', 'Battambang', 'Noto Sans Khmer', 'Khmer OS Siemreap', system-ui, sans-serif;
+    font-feature-settings: normal;
+    font-kerning: normal;
+    font-synthesis: none;
+    text-rendering: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  .font-khmer-display {
-    font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif;
-    font-weight: 800;
+  /* ចំណងជើង Hero បែប Gaming/Poster ទាក់ទាញ */
+  .font-khmer-hero {
+    font-family: 'Koulen', 'Battambang', 'Kantumruy Pro', system-ui, sans-serif;
+    font-weight: 400;
     line-height: 1.75;
-    letter-spacing: 0;
-    text-rendering: optimizeLegibility;
+    letter-spacing: 0.015em;
+    font-synthesis: none;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Badge / Accent បែបខ្មែរទំនើប */
+  .font-khmer-accent {
+    font-family: 'Dangrek', 'Kantumruy Pro', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: 0.02em;
+    font-synthesis: none;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* អក្សរវាយ / Prompt ច្បាស់ ទាក់ទាញ */
+  .font-khmer-typing {
+    font-family: 'Battambang', 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 2.15;
+    letter-spacing: 0.01em;
+    font-synthesis: none;
+    text-rendering: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   .font-khmer-body {
     font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
-    line-height: 1.95;
+    font-weight: 400;
+    line-height: 2.05;
     letter-spacing: 0;
-    text-rendering: optimizeLegibility;
+    font-synthesis: none;
+    text-rendering: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -79,13 +144,42 @@ const useKhmerFonts = () => {
   useEffect(() => {
     const LINK_ID = 'khmer-fonts-link';
     const STYLE_ID = 'khmer-fonts-style';
+    const PRECONNECT_GOOGLE_ID = 'khmer-fonts-preconnect-google';
+    const PRECONNECT_GSTATIC_ID = 'khmer-fonts-preconnect-gstatic';
+    const BUNNY_LINK_ID = 'khmer-fonts-bunny-link';
+
+    if (!document.getElementById(PRECONNECT_GOOGLE_ID)) {
+      const preconnect = document.createElement('link');
+      preconnect.id = PRECONNECT_GOOGLE_ID;
+      preconnect.rel = 'preconnect';
+      preconnect.href = 'https://fonts.googleapis.com';
+      document.head.appendChild(preconnect);
+    }
+
+    if (!document.getElementById(PRECONNECT_GSTATIC_ID)) {
+      const preconnect = document.createElement('link');
+      preconnect.id = PRECONNECT_GSTATIC_ID;
+      preconnect.rel = 'preconnect';
+      preconnect.href = 'https://fonts.gstatic.com';
+      preconnect.crossOrigin = 'anonymous';
+      document.head.appendChild(preconnect);
+    }
+
+    if (!document.getElementById(BUNNY_LINK_ID)) {
+      const bunny = document.createElement('link');
+      bunny.id = BUNNY_LINK_ID;
+      bunny.rel = 'stylesheet';
+      bunny.href =
+        'https://fonts.bunny.net/css?family=battambang:400,700|dangrek:400|kantumruy-pro:300,400,500,600,700|koulen:400&display=swap';
+      document.head.appendChild(bunny);
+    }
 
     if (!document.getElementById(LINK_ID)) {
       const link = document.createElement('link');
       link.id = LINK_ID;
       link.rel = 'stylesheet';
       link.href =
-        'https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700;800;900&display=swap';
+        'https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Dangrek&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koulen&display=swap';
       document.head.appendChild(link);
     }
 
@@ -282,10 +376,8 @@ const BackgroundScene = ({ bgIndex, onSelect, lang }) => {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Base dark heritage color so never plain black */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#240a04] via-[#140402] to-[#090101]" />
 
-      {/* 1. Heritage image slideshow — VISIBLE now (opacity 85, brightness 0.9) */}
       {BACKGROUND_IMAGES.map((item, idx) => (
         <img
           key={item.src}
@@ -304,18 +396,14 @@ const BackgroundScene = ({ bgIndex, onSelect, lang }) => {
         />
       ))}
 
-      {/* 2. Light warm tint — NOT 90% black anymore */}
       <div className="absolute inset-0 bg-[#120302]/35" />
 
-      {/* 3. Readability gradient ONLY on left text side + bottom */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#0a0201]/80 via-[#0a0201]/25 to-[#0a0201]/45" />
       <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#080101]/95 via-[#080101]/45 to-transparent" />
       <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0a0201]/75 to-transparent" />
 
-      {/* 4. Soft golden spotlight behind arena card */}
       <div className="animate-glow-pulse absolute -right-24 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.12)_0%,transparent_65%)] blur-2xl" />
 
-      {/* 5. Subtle gold dot texture (replaces giant checkerboard) */}
       <div
         className="absolute inset-0 opacity-[0.06]"
         style={{
@@ -325,11 +413,10 @@ const BackgroundScene = ({ bgIndex, onSelect, lang }) => {
         }}
       />
 
-      {/* 6. Floating Khmer glyphs — very subtle */}
       {FLOATING_GLYPHS.map((g) => (
         <span
           key={`${g.char}-${g.top}-${g.left}`}
-          className={`absolute select-none font-khmer font-bold text-amber-200/20 ${g.size}`}
+          className={`absolute select-none font-khmer-hero text-amber-200/20 ${g.size}`}
           style={{
             top: g.top,
             left: g.left,
@@ -343,13 +430,10 @@ const BackgroundScene = ({ bgIndex, onSelect, lang }) => {
         </span>
       ))}
 
-      {/* 7. Angkor silhouette framing bottom */}
       <AngkorSilhouette />
 
-      {/* 8. Vignette edges */}
       <div className="absolute inset-0 shadow-[inset_0_0_160px_40px_rgba(0,0,0,0.65)]" />
 
-      {/* 9. Slide indicators + active name */}
       <div className="pointer-events-auto absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full border border-amber-400/15 bg-black/55 px-4 py-2 backdrop-blur-md lg:left-auto lg:right-8 lg:translate-x-0">
         <span className="font-khmer text-[11px] font-medium text-amber-200/80">
           {BACKGROUND_IMAGES[bgIndex]?.alt || ''}
@@ -401,7 +485,7 @@ const PhraseSwitcher = ({ phrases, activeIndex, lang, onSelect }) => (
           key={phrase.id}
           type="button"
           onClick={() => onSelect(idx)}
-          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
             active
               ? 'bg-gradient-to-r from-amber-400/25 to-amber-500/15 text-amber-300 shadow-[inset_0_0_0_1px_rgba(251,191,36,0.35)]'
               : 'bg-white/[0.03] text-amber-100/55 hover:bg-white/[0.08] hover:text-amber-200'
@@ -425,11 +509,11 @@ const NextCharHint = ({ char, completedLabel, nextCharLabel, isCompleted }) => {
     <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-black/45 px-3 py-1.5 text-xs text-amber-100/75 backdrop-blur-sm">
       <span className="font-khmer">{isCompleted ? '' : nextCharLabel}</span>
       <span
-        className={`inline-flex min-w-[1.5rem] items-center justify-center rounded px-1.5 py-0.5 font-bold ${
+        className={`inline-flex min-w-[1.5rem] items-center justify-center rounded px-1.5 py-0.5 font-semibold ${
           isCompleted
             ? 'bg-emerald-500/20 text-emerald-300'
             : 'bg-amber-400/15 text-amber-300'
-        } ${char && char !== ' ' ? 'font-khmer' : 'font-sans'}`}
+        } ${char && char !== ' ' ? 'font-khmer-typing' : 'font-sans'}`}
       >
         {display}
       </span>
@@ -439,9 +523,8 @@ const NextCharHint = ({ char, completedLabel, nextCharLabel, isCompleted }) => {
 
 const RaceTrack = ({ youLabel, botLabel, progressPercent, botProgress, lang }) => (
   <div className="my-5 space-y-4 rounded-2xl border border-white/[0.07] bg-black/40 p-4 backdrop-blur-md sm:p-5">
-    {/* You */}
     <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs font-bold">
+      <div className="flex items-center justify-between text-xs font-semibold">
         <div className="flex items-center gap-2">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[10px] font-black text-[#1b0503] shadow-[0_0_10px_rgba(251,191,36,0.5)]">
             Y
@@ -466,9 +549,8 @@ const RaceTrack = ({ youLabel, botLabel, progressPercent, botProgress, lang }) =
       </div>
     </div>
 
-    {/* Bot */}
     <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs font-semibold text-amber-100/65">
+      <div className="flex items-center justify-between text-xs font-medium text-amber-100/65">
         <div className="flex items-center gap-2">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[10px] font-black text-amber-100/80">
             B
@@ -498,7 +580,7 @@ const TargetPrompt = ({ sampleChars, typedChars, promptHint, isCompleted }) => (
       <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
       {promptHint}
     </p>
-    <p className="whitespace-pre-wrap break-words font-khmer text-xl font-semibold leading-[2.05] sm:text-2xl">
+    <p className="whitespace-pre-wrap break-words font-khmer-typing text-xl sm:text-2xl">
       {sampleChars.map((char, index) => {
         let stateClass = 'text-amber-100/45';
         if (index < typedChars.length) {
@@ -527,7 +609,7 @@ const KeycapRow = ({ typedText }) => (
       return (
         <span
           key={keyChar}
-          className={`flex h-10 w-10 select-none items-center justify-center rounded-xl border-b-[3px] font-khmer text-base font-bold transition-all duration-200 ${
+          className={`flex h-10 w-10 select-none items-center justify-center rounded-xl border-b-[3px] font-khmer-hero text-lg transition-all duration-200 ${
             isActive
               ? '-translate-y-0.5 border-amber-500/50 bg-gradient-to-b from-amber-400/35 to-amber-500/10 text-amber-100 shadow-[0_0_14px_rgba(251,191,36,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]'
               : 'border-black/50 bg-gradient-to-b from-[#2a0d08] to-[#170402] text-amber-200/45'
@@ -664,38 +746,40 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
           {/* ---------------- Left Column ---------------- */}
           <div className="space-y-8 text-center lg:col-span-6 lg:text-left">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-400/25 bg-black/45 px-4 py-2 text-xs font-semibold text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.12)] backdrop-blur-md sm:text-sm">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-400/25 bg-black/45 px-4 py-2 text-xs font-medium text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.12)] backdrop-blur-md sm:text-sm">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-400" />
               </span>
-              <span className={isEnglish ? 'font-sans' : 'font-khmer'}>
+              <span className={isEnglish ? 'font-sans' : 'font-khmer-accent'}>
                 {t.badge}
               </span>
             </div>
 
-            {/* Title */}
+            {/* Title — Koulen Display */}
             <h1
               className={
                 isEnglish
                   ? 'font-sans text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-[50px]'
-                  : 'font-khmer-display text-[28px] sm:text-4xl lg:text-[44px]'
+                  : 'font-khmer-hero text-[34px] sm:text-[44px] lg:text-[54px]'
               }
             >
-              <span className="block text-amber-50 drop-shadow-[0_3px_16px_rgba(0,0,0,0.85)]">
+              <span className="block py-1 text-amber-50 drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
                 {t.titleLine1}
               </span>
-              <span className="animate-shimmer-gold mt-1 inline-block bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text pb-2.5 text-transparent drop-shadow-[0_2px_20px_rgba(251,191,36,0.25)]">
-                {t.titleLine2}
+              <span className="mt-1 inline-block py-2 drop-shadow-[0_5px_24px_rgba(251,191,36,0.32)]">
+                <span className="animate-shimmer-gold inline-block bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-500 bg-clip-text pb-2 pt-1 text-transparent">
+                  {t.titleLine2}
+                </span>
               </span>
             </h1>
 
             {/* Subtitle */}
             <p
-              className={`mx-auto max-w-xl text-[15px] text-amber-100/80 sm:text-base lg:mx-0 ${
+              className={`mx-auto max-w-xl break-words text-[15px] text-amber-100/80 sm:text-base lg:mx-0 ${
                 isEnglish
                   ? 'font-sans leading-relaxed'
-                  : 'font-khmer-body font-normal'
+                  : 'font-khmer-body font-normal leading-[2.05]'
               }`}
             >
               {t.subtitle}
@@ -706,7 +790,7 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
               <button
                 type="button"
                 onClick={onStartChallenge}
-                className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-8 py-4 text-base font-bold text-[#1b0503] shadow-[0_6px_28px_rgba(251,191,36,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_36px_rgba(251,191,36,0.5)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
+                className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-8 py-4 text-base font-semibold text-[#1b0503] shadow-[0_6px_28px_rgba(251,191,36,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_36px_rgba(251,191,36,0.5)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
               >
                 <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                 <svg
@@ -730,7 +814,7 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
               <button
                 type="button"
                 onClick={onStartPractice}
-                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-amber-400/25 bg-black/45 px-7 py-4 text-base font-semibold text-amber-200/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/45 hover:bg-black/60 sm:w-auto"
+                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-amber-400/25 bg-black/45 px-7 py-4 text-base font-medium text-amber-200/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/45 hover:bg-black/60 sm:w-auto"
               >
                 <svg
                   className="h-5 w-5 text-amber-400 transition-transform duration-300 group-hover:scale-105"
@@ -763,7 +847,6 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
           {/* ---------------- Right Column ---------------- */}
           <div className="lg:col-span-6">
             <div className="relative">
-              {/* Subtle gold border glow — not muddy blob */}
               <div className="pointer-events-none absolute -inset-0.5 rounded-[2.1rem] bg-gradient-to-r from-amber-400/25 via-amber-500/5 to-amber-300/20 opacity-70 blur-md" />
 
               <div
@@ -847,7 +930,7 @@ const HeroSection = ({ onStartChallenge, onStartPractice, lang = 'KH' }) => {
                     autoCorrect="off"
                     autoCapitalize="off"
                     inputMode="text"
-                    className={`w-full rounded-xl border border-white/10 bg-black/55 px-4 py-3.5 font-khmer text-base font-medium text-amber-50 placeholder-amber-100/35 transition-all focus:bg-black/70 focus:outline-none focus:ring-2 sm:text-lg ${
+                    className={`w-full rounded-xl border border-white/10 bg-black/55 px-4 py-3.5 font-khmer-typing text-base text-amber-50 placeholder-amber-100/35 transition-all focus:bg-black/70 focus:outline-none focus:ring-2 sm:text-lg ${
                       isCompleted
                         ? 'ring-2 ring-emerald-400/50'
                         : hasError

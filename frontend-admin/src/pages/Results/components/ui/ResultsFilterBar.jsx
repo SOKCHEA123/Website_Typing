@@ -24,13 +24,19 @@ export default function ResultsFilterBar({
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${
+      className={`flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border p-3.5 shadow-sm sm:p-4 ${
         isLight
           ? "border-stone-200 bg-white"
-          : "border-stone-800 bg-stone-900"
+          : "border-stone-700 bg-stone-900"
       }`}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className={`flex flex-wrap items-center gap-1 rounded-xl border p-1 ${
+          isLight
+            ? "border-stone-200 bg-stone-100"
+            : "border-stone-700 bg-stone-800"
+        }`}
+      >
         {RESULT_MODES.map((m) => {
           const isActive = mode === m.id;
           const ModeIcon = MODE_ICONS[m.id] || Layers;
@@ -41,14 +47,14 @@ export default function ResultsFilterBar({
               type="button"
               onClick={() => onModeChange(m.id)}
               aria-pressed={isActive}
-              className={`inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-medium leading-none transition-colors ${
+              className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-[13px] font-semibold leading-none transition-all duration-150 active:scale-[0.98] ${
                 isActive
                   ? isLight
-                    ? "border border-amber-300 bg-amber-50 text-amber-800"
-                    : "border border-amber-500/40 bg-amber-500/20 text-amber-300"
+                    ? "border-amber-200 bg-amber-50 text-amber-800 shadow-xs"
+                    : "border-amber-500/40 bg-amber-500/20 text-amber-300 shadow-xs"
                   : isLight
-                    ? "border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
-                    : "border border-stone-800 bg-stone-800 text-stone-300 hover:bg-stone-700"
+                    ? "border-transparent bg-transparent text-stone-600 hover:bg-white hover:text-stone-900"
+                    : "border-transparent bg-transparent text-stone-300 hover:bg-stone-700 hover:text-white"
               }`}
             >
               <ModeIcon className="h-3.5 w-3.5 shrink-0" />
@@ -101,14 +107,13 @@ export default function ResultsFilterBar({
 
         <button
           type="submit"
-          className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-medium leading-none transition-colors ${
+          className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border shadow-xs transition-all duration-150 active:scale-95 ${
             isLight
-              ? "border-stone-200 bg-stone-100 text-stone-700 hover:bg-stone-200/80"
-              : "border-stone-700 bg-stone-800 text-stone-200 hover:bg-stone-700"
+              ? "border-amber-700 bg-amber-600 text-white hover:bg-amber-500"
+              : "border-amber-600 bg-amber-600 text-white hover:bg-amber-500"
           }`}
         >
           <Search className="h-3.5 w-3.5 shrink-0" />
-          <span>{t("common.search")}</span>
         </button>
       </form>
     </div>

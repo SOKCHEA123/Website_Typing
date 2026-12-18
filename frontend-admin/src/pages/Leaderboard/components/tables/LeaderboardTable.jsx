@@ -12,17 +12,18 @@ import {
 } from "lucide-react";
 import { formatDateKh } from "../../../../utils/khmerText";
 
-function RankBadge({ rank, isLight }) {
+function RankBadge({ rank }) {
   if (rank === 1) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${
-          isLight
-            ? "border-amber-300 bg-amber-100/90 text-amber-800 shadow-xs"
-            : "border-amber-400/40 bg-amber-400/15 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.14)]"
-        }`}
+        style={{
+          backgroundColor: "#fef3c7",
+          color: "#92400e",
+          borderColor: "#f59e0b",
+        }}
+        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums"
       >
-        <Trophy className="h-4 w-4 shrink-0" />
+        <Trophy className="h-3.5 w-3.5 shrink-0" />
         <span>#{rank}</span>
       </span>
     );
@@ -31,13 +32,14 @@ function RankBadge({ rank, isLight }) {
   if (rank === 2) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${
-          isLight
-            ? "border-slate-300 bg-slate-100 text-slate-700"
-            : "border-stone-400/30 bg-stone-300/15 text-stone-200"
-        }`}
+        style={{
+          backgroundColor: "#f1f5f9",
+          color: "#334155",
+          borderColor: "#cbd5e1",
+        }}
+        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums"
       >
-        <Medal className="h-4 w-4 shrink-0" />
+        <Medal className="h-3.5 w-3.5 shrink-0" />
         <span>#{rank}</span>
       </span>
     );
@@ -46,13 +48,14 @@ function RankBadge({ rank, isLight }) {
   if (rank === 3) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${
-          isLight
-            ? "border-orange-300 bg-orange-100/90 text-orange-800"
-            : "border-orange-500/30 bg-orange-500/15 text-orange-300"
-        }`}
+        style={{
+          backgroundColor: "#ffedd5",
+          color: "#9a3412",
+          borderColor: "#fdba74",
+        }}
+        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums"
       >
-        <Medal className="h-4 w-4 shrink-0" />
+        <Medal className="h-3.5 w-3.5 shrink-0" />
         <span>#{rank}</span>
       </span>
     );
@@ -60,23 +63,47 @@ function RankBadge({ rank, isLight }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tabular-nums ${
-        isLight
-          ? "border-stone-200 bg-stone-100 text-stone-600"
-          : "border-stone-700/70 bg-stone-800/90 text-stone-400"
-      }`}
+      style={{
+        backgroundColor: "#f5f5f4",
+        color: "#57534e",
+        borderColor: "#e7e5e4",
+      }}
+      className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tabular-nums"
     >
       #{rank}
     </span>
   );
 }
 
+function getAccuracyStyle(acc) {
+  const value = Number(acc) || 0;
+  if (value >= 90) {
+    return {
+      backgroundColor: "#dcfce7",
+      color: "#15803d",
+      borderColor: "#86efac",
+    };
+  }
+  if (value >= 60) {
+    return {
+      backgroundColor: "#fef3c7",
+      color: "#b45309",
+      borderColor: "#fcd34d",
+    };
+  }
+  return {
+    backgroundColor: "#ffe4e6",
+    color: "#be123c",
+    borderColor: "#fda4af",
+  };
+}
+
 export default function LeaderboardTable({
   rows = [],
   loading = false,
   language,
-  t,
   isLight = false,
+  t = (text) => text,
 }) {
   const columns = [
     { key: "rank", label: t("លំដាប់"), icon: Hash },
@@ -89,28 +116,32 @@ export default function LeaderboardTable({
 
   return (
     <div
-      className={`overflow-hidden rounded-2xl border shadow-sm ${
-        isLight
-          ? "border-stone-200/80 bg-white text-stone-900"
-          : "border-stone-800 bg-stone-900 text-stone-100"
-      }`}
+      style={{
+        backgroundColor: isLight ? "#ffffff" : "#1c1917",
+        borderColor: isLight ? "#fde68a" : "#44403c",
+      }}
+      className="overflow-hidden rounded-2xl border border-primary-200 bg-white shadow-sm"
     >
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full min-w-[740px] border-collapse text-left text-[15px] leading-relaxed">
           <thead>
             <tr
-              className={`border-b text-[13px] font-bold tracking-normal ${
-                isLight
-                  ? "border-stone-200/80 bg-stone-50/90 text-stone-600"
-                  : "border-stone-800 bg-stone-950/80 text-stone-300"
-              }`}
+              style={{
+                backgroundColor: "#fef3c7",
+                borderColor: "#fcd34d",
+                color: "#78350f",
+              }}
+              className="border-b border-primary-300 bg-primary-100 text-[13px] font-bold tracking-wide text-primary-950"
             >
               {columns.map((col) => {
                 const Icon = col.icon;
                 return (
-                  <th key={col.key} className="px-4 py-3.5 whitespace-nowrap">
+                  <th key={col.key} className="whitespace-nowrap px-5 py-3.5">
                     <span className="inline-flex items-center gap-2">
-                      <Icon className="h-4 w-4 shrink-0 opacity-80" />
+                      <Icon
+                        style={{ color: "#b45309" }}
+                        className="h-4 w-4 shrink-0 text-primary-700"
+                      />
                       <span>{col.label}</span>
                     </span>
                   </th>
@@ -119,21 +150,17 @@ export default function LeaderboardTable({
             </tr>
           </thead>
 
-          <tbody
-            className={`divide-y ${
-              isLight ? "divide-stone-100" : "divide-stone-800/80"
-            }`}
-          >
+          <tbody style={{ borderColor: "#f5f5f4" }} className="divide-y divide-stone-100">
             {loading &&
               rows.length === 0 &&
               Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={`skeleton-${idx}`} className="animate-pulse">
                   {Array.from({ length: 6 }).map((__, cIdx) => (
-                    <td key={cIdx} className="px-4 py-4">
+                    <td key={cIdx} className="px-5 py-4">
                       <div
-                        className={`h-4 rounded-lg ${
-                          isLight ? "bg-stone-100" : "bg-stone-800"
-                        } ${cIdx === 1 ? "w-32" : "w-16"}`}
+                        className={`h-4 rounded-lg bg-stone-100 ${
+                          cIdx === 1 ? "w-32" : "w-16"
+                        }`}
                       />
                     </td>
                   ))}
@@ -141,74 +168,72 @@ export default function LeaderboardTable({
               ))}
 
             {!loading &&
-              rows.map((row) => {
-                const isTopOne = row.rank === 1;
+              rows.map((row, idx) => {
+                const rankValue = row.rank ?? idx + 1;
+                const isTopOne = rankValue === 1;
+                const accStyle = getAccuracyStyle(row.accuracy);
 
                 return (
                   <tr
-                    key={row.id}
-                    className={`transition-colors ${
-                      isTopOne
+                    key={row.id ?? row.user_id ?? idx}
+                    style={{
+                      backgroundColor: isTopOne
                         ? isLight
-                          ? "bg-amber-50/50 hover:bg-amber-50/90"
-                          : "bg-amber-500/[0.04] hover:bg-amber-500/[0.08]"
+                          ? "rgba(254, 243, 199, 0.25)"
+                          : "rgba(245, 158, 11, 0.10)"
                         : isLight
-                          ? "hover:bg-stone-50"
-                          : "hover:bg-stone-800/45"
-                    }`}
+                          ? "#ffffff"
+                          : "#1c1917",
+                    }}
+                    className={isLight ? "transition-colors hover:bg-stone-50" : "transition-colors hover:bg-stone-800"}
                   >
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <RankBadge rank={row.rank} isLight={isLight} />
+                    <td className="whitespace-nowrap px-5 py-3.5">
+                      <RankBadge rank={rankValue} />
                     </td>
 
                     <td
-                      className={`px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap ${
-                        isLight ? "text-stone-900" : "text-white"
-                      }`}
+                      style={{ color: isLight ? "#1c1917" : "#fafaf9" }}
+                      className="whitespace-nowrap px-5 py-3.5 text-[15px] font-bold"
                     >
                       {row.name}
                     </td>
 
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-5 py-3.5">
                       {row.title ? (
                         <span
-                          className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                            isLight
-                              ? "border-stone-200/80 bg-stone-100/80 text-stone-700"
-                              : "border-stone-700/60 bg-stone-800/60 text-stone-300"
-                          }`}
+                          style={{
+                            backgroundColor: isLight ? "#f5f5f4" : "#292524",
+                            color: isLight ? "#44403c" : "#e7e5e4",
+                            borderColor: isLight ? "#e7e5e4" : "#57534e",
+                          }}
+                          className="inline-flex items-center rounded-lg border px-2.5 py-1 text-[13px] font-medium"
                         >
                           {row.title}
                         </span>
                       ) : (
-                        <span className="text-xs text-stone-500">—</span>
+                        <span className="text-[13px] text-stone-400">—</span>
                       )}
                     </td>
 
                     <td
-                      className={`px-4 py-3.5 text-[15px] font-bold whitespace-nowrap tabular-nums ${
-                        isLight ? "text-amber-700" : "text-amber-300"
-                      }`}
+                      style={{ color: "#b45309" }}
+                      className="whitespace-nowrap px-5 py-3.5 text-[15px] font-extrabold tabular-nums"
                     >
                       {row.wpm}
                     </td>
 
-                    <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                    <td className="whitespace-nowrap px-5 py-3.5 tabular-nums">
                       <span
-                        className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
-                          isLight
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-emerald-500/10 text-emerald-300"
-                        }`}
+                        style={accStyle}
+                        className="inline-flex items-center rounded-lg border px-2.5 py-1 text-[13px] font-bold"
                       >
                         {row.accuracy}%
                       </span>
                     </td>
 
                     <td
-                      className={`px-4 py-3.5 text-xs whitespace-nowrap ${
-                        isLight ? "text-stone-600" : "text-stone-400"
-                      }`}
+                      style={{ color: isLight ? "#57534e" : "#d6d3d1" }}
+                      className="whitespace-nowrap px-5 py-3.5 text-[13px] font-medium"
                     >
                       {formatDateKh(row.created_at, language)}
                     </td>
@@ -221,18 +246,18 @@ export default function LeaderboardTable({
                 <td colSpan={6} className="px-4 py-12 text-center">
                   <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-2xl border ${
-                        isLight
-                          ? "border-stone-200 bg-stone-50 text-stone-400"
-                          : "border-stone-800 bg-stone-950 text-stone-500"
-                      }`}
+                      style={{
+                        backgroundColor: "#fffbeb",
+                        color: "#d97706",
+                        borderColor: "#fde68a",
+                      }}
+                      className="flex h-10 w-10 items-center justify-center rounded-2xl border"
                     >
                       <Trophy className="h-5 w-5" />
                     </div>
                     <p
-                      className={`text-sm font-medium ${
-                        isLight ? "text-stone-500" : "text-stone-400"
-                      }`}
+                      style={{ color: "#78716c" }}
+                      className="text-[15px] font-medium"
                     >
                       {t("មិនទាន់មានទិន្នន័យលើ Leaderboard ទេ។")}
                     </p>
@@ -245,4 +270,4 @@ export default function LeaderboardTable({
       </div>
     </div>
   );
-}
+} 

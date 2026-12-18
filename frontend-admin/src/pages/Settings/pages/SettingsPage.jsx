@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Bell, Globe, Keyboard, RotateCcw, Save, Settings, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../../../translate";
 import PageHeader from "../components/ui/PageHeader";
@@ -8,12 +8,11 @@ import NotificationsDataCard from "../components/ui/NotificationsDataCard";
 import RolesTable from "../components/tables/RolesTable";
 import SettingEditModal from "../modals/SettingEditModal";
 import {
+  DEFAULT_SETTINGS,
   INITIAL_ROLES,
   exportSettingsFile,
-  loadSettings,
-  resetSettings,
-  saveSettings,
 } from "../utils/settingsUtils";
+import { fetchAdminSettings, saveAdminSettings } from "../../../service/adminSettingsApi";
 
 const TABS = [
   { id: "general", label: "ទូទៅ & រូបរាង", icon: Globe },
@@ -22,17 +21,66 @@ const TABS = [
   { id: "data", label: "ជូនដំណឹង & ទិន្នន័យ", icon: Bell },
 ];
 
-export default function SettingsPage() {
+export default function SettingsPage({ themeMode, setThemeMode }) {
   const { setLanguage, t } = useLanguage();
   const [activeTab, setActiveTab] = useState("general");
-  const [settings, setSettings] = useState(loadSettings);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [roles, setRoles] = useState(INITIAL_ROLES);
   const [editingRole, setEditingRole] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState(null);
 
+  useEffect(() => {
+    let active = true;
+    fetchAdminSettings()
+      .then((data) => {
+        if (!active) return;
+        const savedSettings = { ...DEFAULT_SETTINGS, ...(data?.settings || {}) };
+        const effectiveSettings = {
+          ...savedSettings,
+          theme: themeMode,
+        };
+        setSettings(effectiveSettings);
+        if (Array.isArray(data?.roles) && data.roles.length) setRoles(data.roles);
+        if (savedSettings.language === "km" || savedSettings.language === "en") {
+          setLanguage?.(savedSettings.language);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setStatusMsg({
+            type: "err",
+            text: error.message || "មិនអាចទាញការកំណត់ពី Backend បានទេ។",
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [setLanguage, setThemeMode, themeMode]);
+
+  useEffect(() => {
+    if (
+      themeMode === "auto" ||
+      themeMode === "dark" ||
+      themeMode === "light"
+    ) {
+      setSettings((previous) => ({ ...previous, theme: themeMode }));
+    }
+  }, [themeMode]);
+
   const handleChange = (key, value) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
+    if (
+      key === "theme" &&
+      (value === "auto" || value === "dark" || value === "light")
+    ) {
+      setThemeMode?.(value);
+    }
     setStatusMsg(null);
   };
 
@@ -40,27 +88,45 @@ export default function SettingsPage() {
     setSaving(true);
     setStatusMsg(null);
     try {
-      await new Promise((r) => setTimeout(r, 350));
-      saveSettings(settings);
+      await saveAdminSettings({ settings, roles });
       setStatusMsg({ type: "ok", text: "បានរក្សាទុកការកំណត់ដោយជោគជ័យ!" });
-    } catch {
-      setStatusMsg({ type: "err", text: "មិនអាចរក្សាទុកការកំណត់បានទេ!" });
+    } catch (error) {
+      setStatusMsg({
+        type: "err",
+        text: error.message || "មិនអាចរក្សាទុកការកំណត់បានទេ!",
+      });
     } finally {
       setSaving(false);
     }
   };
 
-  const handleReset = () => {
-    const defaults = resetSettings();
-    setSettings(defaults);
-    setLanguage?.(defaults.language);
-    setStatusMsg({ type: "ok", text: "បានត្រឡប់ការកំណត់ទៅលំនាំដើមវិញហើយ។" });
+  const handleReset = async () => {
+    setSaving(true);
+    setStatusMsg(null);
+    try {
+      await saveAdminSettings({ settings: DEFAULT_SETTINGS, roles: INITIAL_ROLES });
+      setSettings(DEFAULT_SETTINGS);
+      setRoles(INITIAL_ROLES);
+      setLanguage?.(DEFAULT_SETTINGS.language);
+      setThemeMode?.(DEFAULT_SETTINGS.theme);
+      setStatusMsg({ type: "ok", text: "បានត្រឡប់ការកំណត់ទៅលំនាំដើមវិញហើយ។" });
+    } catch (error) {
+      setStatusMsg({
+        type: "err",
+        text: error.message || "មិនអាចត្រឡប់ការកំណត់ទៅលំនាំដើមបានទេ។",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSaveRole = (updated) => {
     setRoles((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
     setEditingRole(null);
-    setStatusMsg({ type: "ok", text: `បានកែប្រែសិទ្ធិតួនាទី "${updated.name}" រួចរាល់។` });
+    setStatusMsg({
+      type: "pending",
+      text: `បានកែប្រែតួនាទី "${updated.name}"។ ចុច Save Settings ដើម្បីរក្សាទុកទៅ Backend។`,
+    });
   };
 
   return (
@@ -74,7 +140,9 @@ export default function SettingsPage() {
             className={`rounded-xl border px-4 py-3 text-sm font-medium ${
               statusMsg.type === "ok"
                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                : "border-rose-500/40 bg-rose-500/10 text-rose-300"
+                : statusMsg.type === "pending"
+                  ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
+                  : "border-rose-500/40 bg-rose-500/10 text-rose-300"
             }`}
           >
             {statusMsg.text}
@@ -92,7 +160,7 @@ export default function SettingsPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition cursor-pointer ${
                   active
-                    ? "bg-amber-400 text-stone-950 shadow-sm"
+                    ? "bg-amber-400 text-amber-950 shadow-sm"
                     : "border border-stone-800 bg-stone-950 text-stone-300 hover:border-stone-700 hover:text-white"
                 }`}
               >
@@ -102,6 +170,10 @@ export default function SettingsPage() {
             );
           })}
         </div>
+
+        {loading && (
+          <p role="status" className="text-sm text-stone-400">កំពុងទាញការកំណត់ពី Backend...</p>
+        )}
 
         {activeTab === "general" && (
           <GeneralSettingsCard
@@ -138,8 +210,9 @@ export default function SettingsPage() {
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-stone-800 pt-4">
           <button
             type="button"
+            disabled={saving || loading}
             onClick={handleReset}
-            className="inline-flex items-center gap-2 rounded-xl border border-stone-700 bg-stone-950 px-4 py-2.5 text-sm font-semibold text-stone-300 hover:border-stone-500 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-stone-700 bg-stone-950 px-4 py-2.5 text-sm font-semibold text-stone-300 hover:border-stone-500 hover:text-white cursor-pointer disabled:opacity-60"
           >
             <RotateCcw className="h-4 w-4" />
             ត្រឡប់ទៅលំនាំដើម (Reset)
@@ -147,9 +220,9 @@ export default function SettingsPage() {
 
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || loading}
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-stone-950 shadow-md hover:bg-amber-300 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-amber-950 shadow-md hover:bg-amber-300 disabled:opacity-60 cursor-pointer"
           >
             <Save className="h-4 w-4" />
             {saving ? "កំពុងរក្សាទុក..." : "រក្សាទុកការកំណត់ (Save Settings)"}

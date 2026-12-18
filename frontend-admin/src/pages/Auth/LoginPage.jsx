@@ -1,19 +1,14 @@
-import React, { useState } from "react";
-import { ShieldCheck, LogIn, UserPlus } from "lucide-react";
+import React from "react";
+import { ShieldCheck } from "lucide-react";
 import { useLanguage } from "../../translate";
 import LoginForm from "./Login";
-import RegisterForm from "./Register";
 
 export default function LoginPage({
-  initialMode = "login",
   onSuccess,
   theme = "dark",
 }) {
   const { t } = useLanguage();
   const isLight = theme === "light";
-  const [activeTab, setActiveTab] = useState(
-    initialMode === "register" ? "register" : "login"
-  );
 
   return (
     <div
@@ -45,9 +40,7 @@ export default function LoginPage({
                 isLight ? "text-stone-900" : "text-white"
               }`}
             >
-              {activeTab === "login"
-                ? t("auth.admin_login")
-                : t("បង្កើតគណនីថ្មី")}
+              {t("auth.admin_login")}
             </h1>
             <p
               className={`text-xs ${
@@ -59,70 +52,7 @@ export default function LoginPage({
           </div>
         </div>
 
-        {/* Mode Switcher Tabs */}
-        <div
-          role="tablist"
-          className={`grid h-10 grid-cols-2 rounded-2xl border p-1 ${
-            isLight
-              ? "border-stone-200/80 bg-stone-100/90"
-              : "border-stone-800 bg-stone-950/80"
-          }`}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "login"}
-            onClick={() => setActiveTab("login")}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-bold leading-none transition ${
-              activeTab === "login"
-                ? isLight
-                  ? "bg-white text-amber-800 shadow-xs"
-                  : "bg-amber-500 text-stone-950 shadow-xs"
-                : isLight
-                  ? "text-stone-600 hover:text-stone-900"
-                  : "text-stone-400 hover:text-stone-200"
-            }`}
-          >
-            <LogIn className="h-3.5 w-3.5 shrink-0" />
-            <span>{t("auth.login")}</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "register"}
-            onClick={() => setActiveTab("register")}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-bold leading-none transition ${
-              activeTab === "register"
-                ? isLight
-                  ? "bg-white text-amber-800 shadow-xs"
-                  : "bg-amber-500 text-stone-950 shadow-xs"
-                : isLight
-                  ? "text-stone-600 hover:text-stone-900"
-                  : "text-stone-400 hover:text-stone-200"
-            }`}
-          >
-            <UserPlus className="h-3.5 w-3.5 shrink-0" />
-            <span>{t("ចុះឈ្មោះ")}</span>
-          </button>
-        </div>
-
-        {/* Active Form */}
-        {activeTab === "login" ? (
-          <LoginForm
-            compact
-            isLight={isLight}
-            onSuccess={onSuccess}
-            onSwitchToRegister={() => setActiveTab("register")}
-          />
-        ) : (
-          <RegisterForm
-            compact
-            isLight={isLight}
-            onSuccess={onSuccess}
-            onSwitchToLogin={() => setActiveTab("login")}
-          />
-        )}
+        <LoginForm compact isLight={isLight} onSuccess={onSuccess} />
       </div>
     </div>
   );

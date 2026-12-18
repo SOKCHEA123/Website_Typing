@@ -2,6 +2,7 @@
 import React from "react";
 import {
   BookOpen,
+  FolderOpen,
   Signal,
   Gauge,
   Tag,
@@ -17,6 +18,7 @@ import { useLanguage } from "../../../../translate";
 
 export default function LessonTable({
   lessons = [],
+  categories = [],
   loading = false,
   onEdit,
   onDelete,
@@ -61,6 +63,12 @@ export default function LessonTable({
                 <span className="inline-flex items-center gap-1.5">
                   <BookOpen className="h-3.5 w-3.5 text-amber-500" />
                   <span>{t("lessons.col_title")}</span>
+                </span>
+              </th>
+              <th className="px-4 py-3.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <FolderOpen className="h-3.5 w-3.5 text-amber-500" />
+                  <span>{t("lessons.topic_category")}</span>
                 </span>
               </th>
               <th className="px-4 py-3.5">
@@ -115,6 +123,18 @@ export default function LessonTable({
                       <BookOpen className="h-4 w-4 shrink-0 text-amber-500/80" />
                       <span>{lesson.title}</span>
                     </span>
+                  </td>
+
+                  <td
+                    className={`px-4 py-3.5 ${
+                      isLight ? "text-stone-600" : "text-stone-300"
+                    }`}
+                  >
+                    {lesson.topic_category_name ||
+                      categories.find(
+                        (category) => category.id === lesson.category_id
+                      )?.name ||
+                      t("lessons.uncategorized")}
                   </td>
 
                   <td
@@ -194,7 +214,7 @@ export default function LessonTable({
             {lessons.length === 0 && (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className={`px-4 py-10 text-center ${
                     isLight ? "text-stone-500" : "text-stone-400"
                   }`}

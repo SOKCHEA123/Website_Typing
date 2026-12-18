@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, logoutAdmin } from "../service/authApi";
-import { getAuthToken } from "../service/client";
+import {
+  canAccessAdminPanel,
+  getCurrentUser,
+  logoutAdmin,
+} from "../service/authApi";
+import { getAuthToken, setAuthToken } from "../service/client";
 
 export default function useAuth() {
   const [user, setUser] = useState(null);
@@ -22,11 +26,17 @@ export default function useAuth() {
     getCurrentUser()
       .then((currentUser) => {
         if (!active) return;
+        if (!canAccessAdminPanel(currentUser)) {
+          setAuthToken("");
+          setUser(null);
+          setLoginRequired(true);
+          return;
+        }
         setUser(currentUser);
         setLoginRequired(false);
       })
       .catch(() => {
-        logoutAdmin();
+        setAuthToken("");
         if (!active) return;
         setUser(null);
         setLoginRequired(true);
@@ -41,12 +51,20 @@ export default function useAuth() {
   }, []);
 
   function setAuthenticatedUser(authenticatedUser) {
+    if (!canAccessAdminPanel(authenticatedUser)) {
+      setAuthToken("");
+      setUser(null);
+      setLoginRequired(true);
+      return;
+    }
     setUser(authenticatedUser);
     setLoginRequired(false);
   }
 
   function logout() {
-    logoutAdmin();
+    logoutAdmin().catch((error) => {
+      console.error("Could not revoke the admin session:", error);
+    });
     setUser(null);
     setLoginRequired(true);
   }

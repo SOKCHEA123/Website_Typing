@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import TypingTest from '../../../components/Typing/TypingTest';
-import { khmerLessons } from '../../../data/typingData';
-import { saveTypingResult } from '../../../services/typingService';
+import { getToken } from '../../../services/apiClient';
+import { arenaService } from '../../../services/arenaService';
 import { DURATIONS, FALLBACK_GLYPHS, COPY } from '../utils/constants';
 import Doll3DMascot from '../shared/Doll3DMascot';
 
 function ChallengePage({ lang = 'KH' }) {
   const t = COPY[lang] || COPY.KH;
+  const [challenges, setChallenges] = useState([]);
+  const [loadingChallenges, setLoadingChallenges] = useState(true);
+  const [challengeLoadError, setChallengeLoadError] = useState('');
   const [challengeIndex, setChallengeIndex] = useState(0);
   const [durationSeconds, setDurationSeconds] = useState(60);
   const [attemptKey, setAttemptKey] = useState(0);
@@ -19,10 +22,38 @@ function ChallengePage({ lang = 'KH' }) {
   const [isDollHopping, setIsDollHopping] = useState(false);
   const seqRef = useRef(0);
   const hopTimerRef = useRef(null);
+  const resultSubmitted = useRef(false);
 
-  const totalLessons = khmerLessons.length;
-  const challenge = khmerLessons[challengeIndex % totalLessons];
-  const currentNumber = (challengeIndex % totalLessons) + 1;
+  const totalLessons = challenges.length;
+  const challenge = totalLessons ? challenges[challengeIndex % totalLessons] : null;
+  const currentNumber = totalLessons ? (challengeIndex % totalLessons) + 1 : 0;
+
+  useEffect(() => {
+    let active = true;
+    arenaService.getChallenges()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data?.items || data?.data;
+        if (!Array.isArray(list)) {
+          throw new Error('ទិន្នន័យប្រកួតពីម៉ាស៊ីនមេមិនត្រឹមត្រូវទេ។');
+        }
+        if (active) {
+          setChallenges(list.map((item) => ({ ...item, text: item.content_text ?? item.text ?? '' })));
+          setChallengeLoadError('');
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setChallengeLoadError(error instanceof Error ? error.message : 'មិនអាចទាញយកការប្រកួតបានទេ។');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingChallenges(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const spawnTypingMotion = useCallback((rawChar) => {
     const seq = ++seqRef.current;
@@ -72,14 +103,18 @@ function ChallengePage({ lang = 'KH' }) {
   }, []);
 
   const handleComplete = useCallback(
-    (result) => {
+    async (result) => {
+      if (resultSubmitted.current || !challenge) return;
+      resultSubmitted.current = true;
       try {
-        saveTypingResult({
-          ...result,
-          lessonId: challenge.id,
-          lessonTitle: challenge.title,
-          durationSeconds,
-          mode: 'challenge',
+        if (!getToken()) {
+          throw new Error('សូមចូលគណនីជាមុនសិន ដើម្បីរក្សាទុកលទ្ធផលប្រកួត។');
+        }
+        await arenaService.submitChallenge(challenge.id, {
+          wpm: result.wpm,
+          accuracy: result.accuracy,
+          completionTime: Math.max(result.elapsedSeconds, 1),
+          errors: Math.max(0, result.typedCharacters - result.correctCharacters),
         });
         setSaveError('');
         setSavedNotice(true);
@@ -88,10 +123,11 @@ function ChallengePage({ lang = 'KH' }) {
         setSaveError(error instanceof Error ? error.message : t.saveError);
       }
     },
-    [challenge, durationSeconds, t.saveError]
+    [challenge, t.saveError]
   );
 
   const handleSelectDuration = (sec) => {
+    resultSubmitted.current = false;
     setDurationSeconds(sec);
     setAttemptKey((k) => k + 1);
     setSaveError('');
@@ -100,6 +136,7 @@ function ChallengePage({ lang = 'KH' }) {
   };
 
   const retryChallenge = () => {
+    resultSubmitted.current = false;
     setAttemptKey((k) => k + 1);
     setSaveError('');
     setSavedNotice(false);
@@ -107,12 +144,28 @@ function ChallengePage({ lang = 'KH' }) {
   };
 
   const nextChallenge = () => {
+    if (!totalLessons) return;
+    resultSubmitted.current = false;
     setChallengeIndex((index) => (index + 1) % totalLessons);
     setAttemptKey((k) => k + 1);
     setSaveError('');
     setSavedNotice(false);
     resetMotionState();
   };
+
+  if (loadingChallenges) {
+    return <section className="arena-page-background p-10 text-center text-primary-100">កំពុងទាញយកការប្រកួត...</section>;
+  }
+
+  if (challengeLoadError || !challenge) {
+    return (
+      <section className="arena-page-background p-10 text-center text-primary-100">
+        <p role={challengeLoadError ? 'alert' : 'status'}>
+          {challengeLoadError || 'មិនទាន់មានការប្រកួតនៅលើម៉ាស៊ីនមេទេ។ សូមបន្ថែមការប្រកួតតាម Admin។'}
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section

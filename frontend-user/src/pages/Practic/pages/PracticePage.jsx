@@ -1,10 +1,10 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import StatCard from '../components/ui/StatCard';
 import TextDisplay from '../components/ui/TextDisplay';
 import KeyboardView from '../components/ui/KeyboardView';
 import AchievementPanel from '../components/ui/AchievementPanel';
 import { calcStats, getFingerHint, mapKeyToKhmer } from '../utils/khmerKeys';
-import { khmerLessons } from '../../../data/typingData';
+import { arenaService } from '../../../services/arenaService';
 import '../components/ui/practice.css';
 
 const DURATION = 60;
@@ -40,8 +40,19 @@ function playClick(ok = true) {
 }
 
 export default function PracticePage({ onHome }) {
+  const [lessons, setLessons] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingLessons, setLoadingLessons] = useState(false);
+  const [categoryLoadError, setCategoryLoadError] = useState('');
+  const [lessonLoadError, setLessonLoadError] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [lessonIdx, setLessonIdx] = useState(null);
-  const activeLesson = lessonIdx !== null ? khmerLessons[lessonIdx] : null;
+  const practiceCategories = categories;
+  const selectedCategory = categories.find(
+    (category) => String(category.id) === String(selectedCategoryId)
+  );
+  const activeLesson = lessonIdx !== null ? lessons[lessonIdx] : null;
   const text = activeLesson?.text || '';
   const chars = Array.from(text);
   const [index, setIndex] = useState(0);
@@ -52,8 +63,36 @@ export default function PracticePage({ onHome }) {
   const [started, setStarted] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [music, setMusic] = useState(true);
+  const [saveStatus, setSaveStatus] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const resultSubmitted = useRef(false);
 
   const finished = index >= chars.length || left <= 0;
+
+  useEffect(() => {
+    let active = true;
+    arenaService.getCategories({ isChallenge: false })
+      .then((categoryData) => {
+        if (!Array.isArray(categoryData)) {
+          throw new Error('ទិន្នន័យប្រភេទមេរៀនពីម៉ាស៊ីនមេមិនត្រឹមត្រូវទេ។');
+        }
+        if (active) {
+          setCategories(categoryData);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setCategoryLoadError(error instanceof Error ? error.message : 'មិនអាចទាញយកប្រភេទមេរៀនបានទេ។');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingCategories(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!music || lessonIdx === null || paused) return;
@@ -81,6 +120,29 @@ export default function PracticePage({ onHome }) {
     return () => clearInterval(t);
   }, [started, paused, finished]);
 
+  useEffect(() => {
+    if (!activeLesson || !started || !finished || resultSubmitted.current) return;
+
+    resultSubmitted.current = true;
+    setSaveStatus('saving');
+    setSaveError('');
+    const elapsed = Math.max(1, DURATION - left);
+    const { cpm, accuracy } = calcStats({ typed, errors, elapsed });
+
+    arenaService.savePracticeResult({
+      textId: activeLesson.id,
+      wpm: cpm / 5,
+      accuracy,
+      duration: elapsed,
+      errors,
+    })
+      .then(() => setSaveStatus('saved'))
+      .catch((error) => {
+        setSaveStatus('');
+        setSaveError(error instanceof Error ? error.message : 'មិនអាចរក្សាទុកលទ្ធផលបានទេ។');
+      });
+  }, [activeLesson, errors, finished, left, started, typed]);
+
   const onKey = useCallback((e) => {
     if (lessonIdx === null || paused || finished || e.key.length > 2 || e.ctrlKey || e.metaKey) return;
     if (!started) setStarted(true);
@@ -103,7 +165,46 @@ export default function PracticePage({ onHome }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onKey]);
 
-  const restart = () => { setIndex(0); setTyped(0); setErrors(0); setLeft(DURATION); setPaused(false); setStarted(false); setWrong(false); };
+  const restart = () => {
+    resultSubmitted.current = false;
+    setIndex(0);
+    setTyped(0);
+    setErrors(0);
+    setLeft(DURATION);
+    setPaused(false);
+    setStarted(false);
+    setWrong(false);
+    setSaveStatus('');
+    setSaveError('');
+  };
+  const selectCategory = async (categoryId) => {
+    setSelectedCategoryId(categoryId);
+    setLessonIdx(null);
+    setLessons([]);
+    setLessonLoadError('');
+    setLoadingLessons(true);
+    try {
+      const data = await arenaService.getLessonsByCategory(categoryId, {
+        isChallenge: false,
+      });
+      if (!Array.isArray(data)) {
+        throw new Error('ទិន្នន័យមេរៀនពីម៉ាស៊ីនមេមិនត្រឹមត្រូវទេ។');
+      }
+      setLessons(data.map((lesson) => ({ ...lesson, text: lesson.content_text })));
+    } catch (error) {
+      setLessonLoadError(
+        error instanceof Error ? error.message : 'មិនអាចទាញយកមេរៀនបានទេ។'
+      );
+    } finally {
+      setLoadingLessons(false);
+    }
+  };
+  const backToCategories = () => {
+    setSelectedCategoryId(null);
+    setLessons([]);
+    setLessonLoadError('');
+    setLessonIdx(null);
+  };
   const selectLesson = (idx) => {
     setLessonIdx(idx);
     restart();
@@ -117,22 +218,69 @@ export default function PracticePage({ onHome }) {
           style={{ backgroundImage: `linear-gradient(#e0743c15, #1b0a0acc), url(${process.env.PUBLIC_URL}/angkor-bg.jpg)` }}
         />
         <div className="kta-lessons-wrap">
-          <div className="kta-title" lang="km">ជ្រើសរើសមេរៀន - Select Khmer Lesson</div>
-          <div className="kta-lessons-grid">
-            {khmerLessons.map((lesson, idx) => (
-              <button
-                key={lesson.id || idx}
-                type="button"
-                className="kta-panel kta-lesson-card"
-                onClick={() => selectLesson(idx)}
-              >
-                <div className="kta-km" lang="km">មេរៀនទី {idx + 1}</div>
-                <strong>{lesson.title || `Lesson ${idx + 1}`}</strong>
-                <p lang="km">{lesson.text}</p>
-                <span className="kta-start-pill">▶ ចាប់ផ្តើមហាត់</span>
-              </button>
-            ))}
+          <div className="kta-title" lang="km">
+            {selectedCategory
+              ? `ជ្រើសរើសមេរៀន - ${selectedCategory.name}`
+              : 'ជ្រើសរើសប្រភេទមេរៀន - Select Lesson Category'}
           </div>
+          {selectedCategoryId === null ? (
+            loadingCategories ? (
+              <p className="kta-panel">កំពុងទាញយកប្រភេទមេរៀនពីម៉ាស៊ីនមេ...</p>
+            ) : categoryLoadError ? (
+              <p className="kta-panel" role="alert">{categoryLoadError}</p>
+            ) : practiceCategories.length === 0 ? (
+              <p className="kta-panel">មិនទាន់មានប្រភេទដែលមានមេរៀនទេ។ សូមបង្កើតប្រភេទ និងភ្ជាប់មេរៀនតាម Admin។</p>
+            ) : (
+              <div className="kta-lessons-grid">
+                {practiceCategories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    className="kta-panel kta-lesson-card"
+                    onClick={() => selectCategory(category.id)}
+                  >
+                    <div className="kta-km" lang="km">ប្រភេទមេរៀន</div>
+                    <strong>{category.name}</strong>
+                    {category.description && <p lang="km">{category.description}</p>}
+                    <span className="kta-start-pill">📚 {category.lesson_count} មេរៀន</span>
+                  </button>
+                ))}
+              </div>
+            )
+          ) : (
+            <>
+              <button
+                type="button"
+                className="kta-back-home"
+                onClick={backToCategories}
+              >
+                ← ត្រឡប់ទៅប្រភេទមេរៀន
+              </button>
+              {loadingLessons ? (
+                <p className="kta-panel">កំពុងទាញយកមេរៀនពីប្រភេទនេះ...</p>
+              ) : lessonLoadError ? (
+                <p className="kta-panel" role="alert">{lessonLoadError}</p>
+              ) : lessons.length === 0 ? (
+                <p className="kta-panel">ប្រភេទនេះមិនទាន់មានមេរៀនទេ។</p>
+              ) : (
+                <div className="kta-lessons-grid">
+                  {lessons.map((lesson, idx) => (
+                    <button
+                      key={lesson.id || idx}
+                      type="button"
+                      className="kta-panel kta-lesson-card"
+                      onClick={() => selectLesson(idx)}
+                    >
+                      <div className="kta-km" lang="km">មេរៀនទី {idx + 1}</div>
+                      <strong>{lesson.title || `Lesson ${idx + 1}`}</strong>
+                      <p lang="km">{lesson.text}</p>
+                      <span className="kta-start-pill">▶ ចាប់ផ្តើមហាត់</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
           {onHome && (
             <button type="button" className="kta-back-home" onClick={onHome}>
               ← ត្រឡប់ទៅទំព័រដើម (Home)
@@ -164,15 +312,18 @@ export default function PracticePage({ onHome }) {
               index={index}
               progress={(index / chars.length) * 100}
               lessonNum={lessonIdx + 1}
-              totalLessons={khmerLessons.length}
-              onPrev={() => selectLesson((lessonIdx - 1 + khmerLessons.length) % khmerLessons.length)}
-              onNext={() => selectLesson((lessonIdx + 1) % khmerLessons.length)}
+              totalLessons={lessons.length}
+              onPrev={() => selectLesson((lessonIdx - 1 + lessons.length) % lessons.length)}
+              onNext={() => selectLesson((lessonIdx + 1) % lessons.length)}
             />
           </div>
           {finished ? (
             <div className="kta-panel kta-done">
               <div className="kta-km" lang="km">{index >= chars.length ? '🎉 អបអរសាទរ! អ្នកបានវាយចប់ហើយ!' : '⏱ អស់ពេលហើយ!'}</div>
               <p>Speed: <strong>{cpm} CPM</strong> &nbsp;|&nbsp; Accuracy: <strong>{accuracy}%</strong></p>
+              {saveStatus === 'saving' && <p role="status">កំពុងរក្សាទុកលទ្ធផល...</p>}
+              {saveStatus === 'saved' && <p role="status">បានរក្សាទុកលទ្ធផលទៅគណនីរបស់អ្នក។</p>}
+              {saveError && <p role="alert">{saveError}</p>}
               <button onClick={restart}>⟳ លេងម្តងទៀត (Play Again)</button>
             </div>
           ) : (

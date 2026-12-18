@@ -2,6 +2,8 @@ import React from "react";
 import {
   LayoutDashboard,
   BookOpen,
+  Tags,
+  Swords,
   History,
   Trophy,
   Users,
@@ -13,13 +15,15 @@ import Logo from "../../assets/Logo.png";
 import { useLanguage } from "../../translate";
 
 export const NAV_ITEMS = [
-  { id: "dashboard",   labelKey: "nav.dashboard",   icon: LayoutDashboard },
-  { id: "lessons",     labelKey: "nav.lessons",     icon: BookOpen },
-  { id: "results",     labelKey: "nav.results",     icon: History },
-  { id: "leaderboard", labelKey: "nav.leaderboard", icon: Trophy },
-  { id: "reports",     labelKey: "nav.reports",     icon: BarChart3 },
-  { id: "users",       labelKey: "nav.users",       icon: Users },
-  { id: "settings",    labelKey: "nav.settings",    icon: Settings },
+  { id: "dashboard",   labelKey: "nav.dashboard",   icon: LayoutDashboard, roles: ["admin"] },
+  { id: "lessons",     labelKey: "nav.lessons",     icon: BookOpen, roles: ["admin", "moderator"] },
+  { id: "categories",  labelKey: "nav.categories",  icon: Tags, roles: ["admin", "moderator"] },
+  { id: "challenges",  labelKey: "nav.challenges",  icon: Swords, roles: ["admin", "moderator"] },
+  { id: "results",     labelKey: "nav.results",     icon: History, roles: ["admin"] },
+  { id: "leaderboard", labelKey: "nav.leaderboard", icon: Trophy, roles: ["admin"] },
+  { id: "reports",     labelKey: "nav.reports",     icon: BarChart3, roles: ["admin", "moderator"] },
+  { id: "users",       labelKey: "nav.users",       icon: Users, roles: ["admin"] },
+  { id: "settings",    labelKey: "nav.settings",    icon: Settings, roles: ["admin"] },
 ];
 
 const smooth = "transition-all duration-200 ease-out";
@@ -183,10 +187,12 @@ export default function Sidebar({
   onClose,
   activeTab,
   onNavigate,
+  user,
   theme = "dark",
 }) {
   const isLight = theme === "light";
   const { t } = useLanguage();
+  const role = String(user?.role || "").trim().toLowerCase();
 
   return (
     <aside
@@ -216,7 +222,7 @@ export default function Sidebar({
             />
           </div>
 
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => item.roles.includes(role)).map((item) => (
             <NavItem
               key={item.id}
               item={item}

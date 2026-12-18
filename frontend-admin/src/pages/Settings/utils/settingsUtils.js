@@ -2,7 +2,7 @@ const SETTINGS_STORAGE_KEY = "khmer_typing_admin_settings_v1";
 
 export const DEFAULT_SETTINGS = {
   language: "km",
-  theme: "dark",
+  theme: "auto",
   timeFormat: "24h",
   timezone: "Asia/Phnom_Penh",
   defaultTargetWpm: 35,

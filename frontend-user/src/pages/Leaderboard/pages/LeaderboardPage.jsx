@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getLeaderboard } from '../../../services/typingService';
+import { arenaService } from '../../../services/arenaService';
 import { MEDALS, KHMER_FALLBACK_GLYPHS, COPY } from '../utils/constants';
 
 function LeaderboardPage({ lang = 'KH' }) {
   const t = COPY[lang] || COPY.KH;
 
   const [players, setPlayers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('wpm');
@@ -34,14 +35,20 @@ function LeaderboardPage({ lang = 'KH' }) {
     }, 1500);
   }, []);
 
-  const loadLeaderboard = useCallback(() => {
+  const loadLeaderboard = useCallback(async () => {
+    setLoading(true);
     try {
-      const data = getLeaderboard();
-      setPlayers(Array.isArray(data) ? data : []);
+      const data = await arenaService.getLeaderboard();
+      if (!Array.isArray(data)) {
+        throw new Error('ទិន្នន័យតារាងពិន្ទុពីម៉ាស៊ីនមេមិនត្រឹមត្រូវទេ។');
+      }
+      setPlayers(data);
       setError('');
       spawnGlyphTrail('🏆', true);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : t.loadError);
+    } finally {
+      setLoading(false);
     }
   }, [t.loadError, spawnGlyphTrail]);
 
@@ -181,6 +188,12 @@ function LeaderboardPage({ lang = 'KH' }) {
             <span className="text-xl">⚠️</span>
             <p className="text-sm">{error}</p>
           </div>
+        )}
+
+        {loading && (
+          <p role="status" className="mb-8 rounded-2xl border border-primary-500/25 bg-crimson-800/50 p-4 text-sm text-primary-100/70">
+            កំពុងទាញយកតារាងពិន្ទុ...
+          </p>
         )}
 
         {!error && podium.length > 0 && (

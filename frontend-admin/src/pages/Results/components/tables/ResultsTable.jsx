@@ -18,13 +18,26 @@ export default function ResultsTable({
   loading = false,
   language,
   onDelete,
+  isLight = false,
   t = (text) => text,
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900">
+    <div
+      className={`overflow-hidden rounded-2xl border shadow-sm ${
+        isLight
+          ? "border-amber-200 bg-white"
+          : "border-stone-700 bg-stone-900"
+      }`}
+    >
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-stone-950/80 text-xs uppercase text-stone-400">
+        <table className="w-full min-w-[740px] border-collapse text-left text-[15px] leading-relaxed">
+          <thead
+            className={`border-b text-[13px] font-bold tracking-wide ${
+              isLight
+                ? "border-amber-300 bg-amber-100 text-amber-950"
+                : "border-stone-700 bg-stone-800 text-stone-200"
+            }`}
+          >
             <tr>
               <th className="px-4 py-3.5">
                 <span className="inline-flex items-center gap-1.5">
@@ -65,28 +78,53 @@ export default function ResultsTable({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-stone-800">
+          <tbody
+            className={isLight ? "divide-y divide-stone-100" : "divide-y divide-stone-800"}
+          >
             {results.map((r) => {
               const isChallenge = r.mode === "challenge";
               const ModeIcon = isChallenge ? Swords : Dumbbell;
 
               return (
-                <tr key={r.id} className="transition-colors hover:bg-stone-800/40">
+                <tr
+                  key={r.id}
+                  className={
+                    isLight
+                      ? "transition-colors hover:bg-stone-50"
+                      : "transition-colors hover:bg-stone-800/40"
+                  }
+                >
                   <td className="px-4 py-3.5">
-                    <div className="font-medium text-white">{r.player_name}</div>
+                    <div className={isLight ? "font-bold text-stone-900" : "font-bold text-white"}>
+                      {r.player_name}
+                    </div>
                     {r.player_title && (
-                      <div className="text-xs text-stone-400">{r.player_title}</div>
+                      <div className={isLight ? "text-xs text-stone-500" : "text-xs text-stone-400"}>
+                        {r.player_title}
+                      </div>
                     )}
                   </td>
 
-                  <td className="px-4 py-3.5 text-stone-300">
+                  <td className={isLight ? "px-4 py-3.5 text-stone-700" : "px-4 py-3.5 text-stone-300"}>
                     {r.lesson_title ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-400/80" />
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] font-medium ${
+                          isLight
+                            ? "border-stone-200 bg-stone-100 text-stone-700"
+                            : "border-stone-700/80 bg-stone-800/80 text-stone-200"
+                        }`}
+                      >
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                         <span>{r.lesson_title}</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-700/80 bg-stone-800/80 px-2 py-1 text-xs font-medium text-stone-200">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] font-medium ${
+                          isLight
+                            ? "border-stone-200 bg-stone-100 text-stone-700"
+                            : "border-stone-700/80 bg-stone-800/80 text-stone-200"
+                        }`}
+                      >
                         <ModeIcon className="h-3.5 w-3.5 text-amber-400" />
                         <span>
                           {t(
@@ -99,11 +137,31 @@ export default function ResultsTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-3.5 font-bold text-amber-300">{r.wpm}</td>
+                  <td className={isLight ? "px-4 py-3.5 font-extrabold text-amber-700" : "px-4 py-3.5 font-extrabold text-amber-300"}>
+                    {r.wpm}
+                  </td>
 
-                  <td className="px-4 py-3.5 text-emerald-300">{r.accuracy}%</td>
+                  <td className="px-4 py-3.5 tabular-nums">
+                    <span
+                      className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-[13px] font-bold ${
+                        Number(r.accuracy) >= 90
+                          ? isLight
+                            ? "border-emerald-300 bg-emerald-100 text-emerald-700"
+                            : "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                          : Number(r.accuracy) >= 60
+                            ? isLight
+                              ? "border-amber-300 bg-amber-100 text-amber-700"
+                              : "border-amber-500/30 bg-amber-500/15 text-amber-300"
+                            : isLight
+                              ? "border-rose-300 bg-rose-100 text-rose-700"
+                              : "border-rose-500/30 bg-rose-500/15 text-rose-300"
+                      }`}
+                    >
+                      {r.accuracy}%
+                    </span>
+                  </td>
 
-                  <td className="px-4 py-3.5 text-xs text-stone-400">
+                  <td className={isLight ? "px-4 py-3.5 text-[13px] font-medium text-stone-600" : "px-4 py-3.5 text-[13px] font-medium text-stone-400"}>
                     {formatDateKh(r.created_at, language)}
                   </td>
 

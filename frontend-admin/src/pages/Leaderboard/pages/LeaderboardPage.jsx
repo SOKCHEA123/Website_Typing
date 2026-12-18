@@ -105,7 +105,10 @@ export default function LeaderboardPage({ theme = "dark" }) {
                 </span>
                 <span className="text-2xl">{medals[idx]}</span>
               </div>
-              <div className="mt-2 truncate text-lg font-bold">
+              <div
+                className="mt-2 truncate text-lg font-bold"
+                style={{ color: isLight ? "#1c1917" : "#fafaf9" }}
+              >
                 {row.username || row.name || row.email || "Player"}
               </div>
               <div className="mt-3 flex items-baseline justify-between border-t border-stone-800/60 pt-3">

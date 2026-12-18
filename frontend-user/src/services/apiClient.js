@@ -1,4 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const configuredApiUrl = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_ROOT = configuredApiUrl.replace(/\/+$/, '').replace(/(?:\/api(?:\/v1)?)+$/i, '');
+const API_URL = `${API_ROOT}/api`;
 
 export function getToken() {
   return localStorage.getItem('token');
@@ -28,7 +30,8 @@ export async function apiRequest(endpoint, { method = 'GET', body, token } = {})
     headers.Authorization = `Bearer ${authToken}`;
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const response = await fetch(`${API_URL}${normalizedEndpoint}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,

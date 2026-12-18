@@ -1,5 +1,14 @@
 # Getting Started with Create React App
 
+## Backend API
+
+Set `REACT_APP_API_URL` in `.env` to the Backend-api origin, for example
+`http://localhost:8000`, or to its API root, `http://localhost:8000/api`.
+The app normalizes either value to the `/api` root. Restart the frontend after
+changing `.env`. The backend should be running and reachable at `/health`.
+
+`REACT_APP_GOOGLE_CLIENT_ID` is optional and is only needed for Google sign-in.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts

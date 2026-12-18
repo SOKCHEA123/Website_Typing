@@ -111,7 +111,7 @@ export default function Topbar({
 
   return (
     <header
-      className={`sticky top-0 z-20 flex min-h-[76px] flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 backdrop-blur-2xl sm:px-6 lg:px-8 ${
+      className={`relative z-20 flex min-h-[76px] shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 backdrop-blur-2xl sm:px-6 lg:px-8 ${
         isLight
           ? "border-stone-200/80 bg-stone-50/90 text-stone-900"
           : "border-white/[0.07] bg-[#100e0e]/80 text-stone-50"

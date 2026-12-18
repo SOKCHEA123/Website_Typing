@@ -24,6 +24,8 @@ export default function AdminLayout({
   onToggleTheme,
   onLogout,
   onOpenLogin,
+  onOpenProfile,
+  onOpenAccountSettings,
   children,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -65,7 +67,7 @@ export default function AdminLayout({
   return (
     <div
       data-theme={theme}
-      className={`admin-shell relative flex min-h-screen overflow-hidden transition-colors ${
+      className={`admin-shell relative flex h-screen overflow-hidden transition-colors ${
         isLight
           ? "bg-stone-100 text-stone-900"
           : "bg-stone-950 text-stone-100"
@@ -89,9 +91,11 @@ export default function AdminLayout({
         theme={theme}
         onLogout={handleLogoutClick}
         onOpenLogin={handleOpenLoginClick}
+        onOpenProfile={onOpenProfile}
+        onOpenAccountSettings={onOpenAccountSettings}
       />
 
-      <div className="relative z-10 flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex h-screen min-h-0 min-w-0 flex-1 flex-col">
         <Topbar
           title={title}
           onOpenMenu={openSidebar}
@@ -101,9 +105,11 @@ export default function AdminLayout({
           onToggleTheme={onToggleTheme}
           onLogout={handleLogoutClick}
           onOpenLogin={handleOpenLoginClick}
+          onOpenProfile={onOpenProfile}
+          onOpenAccountSettings={onOpenAccountSettings}
         />
 
-        <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto min-h-0 w-full max-w-[1600px] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
           {children}
         </main>
 

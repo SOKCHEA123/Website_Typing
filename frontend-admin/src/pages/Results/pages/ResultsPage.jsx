@@ -9,8 +9,9 @@ import ResultsTable from "../components/tables/ResultsTable";
 import ErrorAlert from "../shared/ErrorAlert";
 import DeleteResultModal from "../modals/DeleteResultModal";
 
-export default function ResultsPage() {
+export default function ResultsPage({ theme = "light" }) {
   const { language, t } = useLanguage();
+  const isLight = theme === "light";
   const [results, setResults] = useState([]);
   const [mode, setMode] = useState("all");
   const [playerName, setPlayerName] = useState("");
@@ -51,6 +52,7 @@ export default function ResultsPage() {
       <ResultsHeader
         title={t("ប្រវត្តិលទ្ធផលវាយអក្សរ")}
         subtitle={t("ពិនិត្យ និងគ្រប់គ្រងកំណត់ត្រាពិន្ទុរបស់អ្នកលេង")}
+        isLight={isLight}
       />
 
       <ResultsFilterBar
@@ -60,6 +62,7 @@ export default function ResultsPage() {
         onPlayerNameChange={setPlayerName}
         onSearch={loadResults}
         t={t}
+        isLight={isLight}
       />
 
       <ErrorAlert message={error} />
@@ -70,6 +73,7 @@ export default function ResultsPage() {
         language={language}
         onDelete={(item) => setDeleteTarget(item)}
         t={t}
+        isLight={isLight}
       />
 
       <DeleteResultModal

@@ -1,8 +1,25 @@
 import React from 'react';
 import logo from '../../assets/Logo.png';
+import English from '../../translate/English';
+import Khmer from '../../translate/Khmer';
 
-function Footer({ onNavigate }) {
+const TRANSLATIONS = {
+  EN: English,
+  KH: Khmer,
+};
+
+const getByPath = (obj, path) =>
+  path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined), obj);
+
+function Footer({ onNavigate, lang = 'KH' }) {
   const currentYear = new Date().getFullYear();
+  const fontClass = lang === 'EN' ? 'font-sans' : 'font-khmer';
+
+  const t = (key) => {
+    const activeDict = TRANSLATIONS[lang] || TRANSLATIONS.KH;
+    return getByPath(activeDict, key) ?? getByPath(TRANSLATIONS.KH, key) ?? key;
+  };
+
   const handleLinkClick = (event, href) => {
     const tabs = {
       '#home': 'Home',
@@ -20,7 +37,7 @@ function Footer({ onNavigate }) {
 
   const quickLinks = [
     {
-      label: 'ទំព័រដើម',
+      labelKey: 'footer.quickLinks.home',
       href: '#home',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -34,7 +51,7 @@ function Footer({ onNavigate }) {
       ),
     },
     {
-      label: 'ហ្វឹកហាត់',
+      labelKey: 'footer.quickLinks.practice',
       href: '#practice',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -49,7 +66,7 @@ function Footer({ onNavigate }) {
       ),
     },
     {
-      label: 'ប្រកួតប្រជែង',
+      labelKey: 'footer.quickLinks.challenge',
       href: '#challenge',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -63,7 +80,7 @@ function Footer({ onNavigate }) {
       ),
     },
     {
-      label: 'តារាងពិន្ទុ',
+      labelKey: 'footer.quickLinks.leaderboard',
       href: '#leaderboard',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,7 +97,7 @@ function Footer({ onNavigate }) {
 
   const supportLinks = [
     {
-      label: 'របៀបប្រើប្រាស់ក្តារចុចខ្មែរ',
+      labelKey: 'footer.supportLinks.guide',
       href: '#guide',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,7 +111,7 @@ function Footer({ onNavigate }) {
       ),
     },
     {
-      label: 'សំណួរញឹកញាប់ (FAQ)',
+      labelKey: 'footer.supportLinks.faq',
       href: '#faq',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -108,7 +125,7 @@ function Footer({ onNavigate }) {
       ),
     },
     {
-      label: 'គោលការណ៍ឯកជនភាព',
+      labelKey: 'footer.supportLinks.privacy',
       href: '#privacy',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -122,7 +139,7 @@ function Footer({ onNavigate }) {
       ),
     },
     {
-      label: 'លក្ខខណ្ឌប្រើប្រាស់',
+      labelKey: 'footer.supportLinks.terms',
       href: '#terms',
       icon: (
         <svg className="w-4 h-4 text-amber-400/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -138,7 +155,9 @@ function Footer({ onNavigate }) {
   ];
 
   return (
-    <footer className="relative overflow-hidden bg-gradient-to-b from-[#120302] via-[#190504] to-[#0f0202] text-amber-50 border-t border-amber-500/25">
+    <footer
+      className={`relative overflow-hidden bg-gradient-to-b from-[#120302] via-[#190504] to-[#0f0202] text-amber-50 border-t border-amber-500/25 ${fontClass}`}
+    >
       {/* បន្ទាត់ពន្លឺពណ៌មាស និង Ambient Glow ខាងលើ */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
       <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-16 w-[32rem] h-28 bg-amber-500/10 blur-3xl rounded-full" />
@@ -151,35 +170,35 @@ function Footer({ onNavigate }) {
               href="#home"
               onClick={(event) => handleLinkClick(event, '#home')}
               className="inline-flex items-center gap-3.5 group rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400"
-              aria-label="Khmer Typing | cambodia - Home"
+              aria-label={t('footer.brandAriaLabel')}
             >
               <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/50 bg-white shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all duration-300 group-hover:border-amber-300">
                 <img
                   src={logo}
-                  alt="Khmer Typing | cambodia Logo"
+                  alt={t('footer.logoAlt')}
                   className="h-full w-full object-contain"
                 />
               </div>
 
               <div className="flex flex-col">
                 <span className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
-                  អក្សរខ្មែរ
+                  {t('footer.title')}
                 </span>
-                <span className="text-[10px] font-bold tracking-[0.2em] text-amber-300/85 uppercase -mt-0.5">
-                  KHMER TYPING | CAMBODIA
+                <span className="font-sans text-[10px] font-bold tracking-[0.2em] text-amber-300/85 uppercase -mt-0.5">
+                  {t('footer.subtitle')}
                 </span>
               </div>
             </a>
 
             <p className="text-sm text-amber-100/70 leading-relaxed max-w-md">
-              វេទិកាហ្វឹកហាត់ និងប្រកួតប្រជែងវាយអក្សរខ្មែរ Unicode តាមអនឡាញ ជួយលើកកម្ពស់ល្បឿន ភាពត្រឹមត្រូវ និងការថែរក្សាអក្សរសាស្ត្រជាតិក្នុងយុគសម័យឌីជីថល។
+              {t('footer.description')}
             </p>
 
             {/* ប៊ូតុងបណ្តាញសង្គម (Social Icons) */}
             <div className="flex items-center gap-3 pt-1">
               <a
                 href="#facebook"
-                aria-label="Facebook"
+                aria-label={t('footer.socialAria.facebook')}
                 className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -188,7 +207,7 @@ function Footer({ onNavigate }) {
               </a>
               <a
                 href="#youtube"
-                aria-label="YouTube"
+                aria-label={t('footer.socialAria.youtube')}
                 className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -197,7 +216,7 @@ function Footer({ onNavigate }) {
               </a>
               <a
                 href="#telegram"
-                aria-label="Telegram"
+                aria-label={t('footer.socialAria.telegram')}
                 className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -210,11 +229,11 @@ function Footer({ onNavigate }) {
           {/* ២. តំណភ្ជាប់រហ័ស (Quick Links) */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-400">
-              តំណភ្ជាប់រហ័ស
+              {t('footer.quickLinksTitle')}
             </h3>
             <ul className="space-y-2.5 text-sm">
               {quickLinks.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <a
                     href={link.href}
                     onClick={(event) => handleLinkClick(event, link.href)}
@@ -223,7 +242,7 @@ function Footer({ onNavigate }) {
                     <span className="transition-transform duration-200 group-hover:translate-x-0.5">
                       {link.icon}
                     </span>
-                    <span>{link.label}</span>
+                    <span>{t(link.labelKey)}</span>
                   </a>
                 </li>
               ))}
@@ -233,11 +252,11 @@ function Footer({ onNavigate }) {
           {/* ៣. ជំនួយ និងគោលការណ៍ (Support & Legal) */}
           <div className="lg:col-span-4 space-y-4">
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-400">
-              ជំនួយ និងគោលការណ៍
+              {t('footer.supportTitle')}
             </h3>
             <ul className="space-y-2.5 text-sm">
               {supportLinks.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <a
                     href={link.href}
                     className="group inline-flex items-center gap-2.5 text-amber-100/75 hover:text-amber-300 transition-colors"
@@ -245,7 +264,7 @@ function Footer({ onNavigate }) {
                     <span className="transition-transform duration-200 group-hover:translate-x-0.5">
                       {link.icon}
                     </span>
-                    <span>{link.label}</span>
+                    <span>{t(link.labelKey)}</span>
                   </a>
                 </li>
               ))}
@@ -256,11 +275,11 @@ function Footer({ onNavigate }) {
         {/* ផ្នែករក្សាសិទ្ធិខាងក្រោមបំផុត (Bottom Copyright Bar) */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-amber-100/60">
           <p>
-            © {currentYear} <span className="text-amber-300 font-semibold">អក្សរខ្មែរ (Khmer Typing | Cambodia)</span>. រក្សាសិទ្ធិគ្រប់យ៉ាង។
+            © {currentYear}{' '}
+            <span className="text-amber-300 font-semibold">{t('footer.copyrightBrand')}</span>.{' '}
+            {t('footer.copyrightText')}
           </p>
-          <p className="text-amber-300/80 font-medium">
-            រចនាដោយក្តីស្រឡាញ់សម្រាប់អក្សរសាស្ត្រខ្មែរ 🇰🇭
-          </p>
+          <p className="text-amber-300/80 font-medium">{t('footer.tagline')}</p>
         </div>
       </div>
     </footer>

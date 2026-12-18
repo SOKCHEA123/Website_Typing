@@ -1,7 +1,12 @@
 import { apiRequest } from "./client";
 import { toNFC } from "../utils/khmerText";
 
-export function fetchLessons({ isChallenge = null, level = "", search = "" } = {}) {
+export function fetchLessons({
+  isChallenge = null,
+  level = "",
+  search = "",
+  categoryId = null,
+} = {}) {
   const params = new URLSearchParams();
   if (isChallenge !== null && isChallenge !== undefined) {
     params.set("is_challenge", String(isChallenge));
@@ -11,6 +16,9 @@ export function fetchLessons({ isChallenge = null, level = "", search = "" } = {
   }
   if (search.trim()) {
     params.set("search", toNFC(search.trim()));
+  }
+  if (categoryId !== null && categoryId !== undefined) {
+    params.set("category_id", String(categoryId));
   }
   const query = params.toString() ? `?${params.toString()}` : "";
   return apiRequest(`/api/lessons${query}`);

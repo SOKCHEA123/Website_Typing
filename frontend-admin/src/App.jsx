@@ -2,13 +2,17 @@ import React, { useEffect, useState } from "react";
 import AdminLayout from "./components/layout/AdminLayout";
 import DashboardPage from "./pages/Dashboard/pages/DashboardPage";
 import LessonsPage from "./pages/Lessons/pages/LessonsPage";
+import CategoryPage from "./pages/Category/pages/CategoryPage";
+import ChallengesPage from "./pages/Challenges/pages/ChallengesPage";
 import UsersPage from "./pages/Users/pages/UsersPage";
 import ResultsPage from "./pages/Results/pages/ResultsPage";
 import LeaderboardPage from "./pages/Leaderboard/pages/LeaderboardPage";
 import ReportsPage from "./pages/Reports/pages/ReportsPage";
 import SettingsPage from "./pages/Settings/pages/SettingsPage";
+import ProfilePage from "./pages/Profile/ProfilePage";
 import LoginPage from "./pages/Auth/LoginPage";
 import useAuth from "./hooks/useAuth";
+import { isAdminUser } from "./service/authApi";
 import { LanguageProvider } from "./translate";
 
 function getSystemTheme() {
@@ -27,6 +31,33 @@ export default function App() {
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
   const { user, authChecked, loginRequired, setAuthenticatedUser, logout } =
     useAuth();
+  const isAdmin = isAdminUser(user);
+  const permittedTabs = isAdmin
+    ? [
+        "dashboard",
+        "lessons",
+        "categories",
+        "challenges",
+        "users",
+        "results",
+        "leaderboard",
+        "reports",
+        "settings",
+        "profile",
+      ]
+    : ["lessons", "categories", "challenges", "reports", "profile"];
+  const visibleActiveTab =
+    user && !permittedTabs.includes(activeTab)
+      ? isAdmin
+        ? "dashboard"
+        : "lessons"
+      : activeTab;
+
+  useEffect(() => {
+    if (user && activeTab !== visibleActiveTab) {
+      setActiveTab(visibleActiveTab);
+    }
+  }, [activeTab, user, visibleActiveTab]);
 
   useEffect(() => {
     if (!window.matchMedia) return;
@@ -53,7 +84,7 @@ export default function App() {
       <>
         {authChecked && !loginRequired && (
           <AdminLayout
-            activeTab={activeTab}
+            activeTab={visibleActiveTab}
             setActiveTab={setActiveTab}
             user={user}
             theme={effectiveTheme}
@@ -61,16 +92,38 @@ export default function App() {
             onToggleTheme={setThemeMode}
             onLogout={handleLogout}
             onOpenLogin={() => setLoginOpen(true)}
+            onOpenProfile={() => setActiveTab("profile")}
+            onOpenAccountSettings={
+              isAdmin ? () => setActiveTab("settings") : undefined
+            }
           >
-            {activeTab === "dashboard" && (
+            {visibleActiveTab === "dashboard" && isAdmin && (
               <DashboardPage onNavigate={setActiveTab} theme={effectiveTheme} />
             )}
-            {activeTab === "lessons" && <LessonsPage />}
-            {activeTab === "users" && <UsersPage />}
-            {activeTab === "results" && <ResultsPage />}
-            {activeTab === "leaderboard" && <LeaderboardPage />}
-            {activeTab === "reports" && <ReportsPage />}
-            {activeTab === "settings" && <SettingsPage />}
+            {visibleActiveTab === "lessons" && <LessonsPage />}
+            {visibleActiveTab === "categories" && (
+              <CategoryPage theme={effectiveTheme} />
+            )}
+            {visibleActiveTab === "challenges" && (
+              <ChallengesPage theme={effectiveTheme} />
+            )}
+            {visibleActiveTab === "users" && isAdmin && <UsersPage />}
+            {visibleActiveTab === "results" && isAdmin && (
+              <ResultsPage theme={effectiveTheme} />
+            )}
+            {visibleActiveTab === "leaderboard" && isAdmin && (
+              <LeaderboardPage theme={effectiveTheme} />
+            )}
+            {visibleActiveTab === "reports" && <ReportsPage />}
+            {visibleActiveTab === "settings" && isAdmin && (
+              <SettingsPage
+                themeMode={themeMode}
+                setThemeMode={setThemeMode}
+              />
+            )}
+            {visibleActiveTab === "profile" && (
+              <ProfilePage user={user} onUserUpdated={setAuthenticatedUser} />
+            )}
           </AdminLayout>
         )}
 
@@ -85,7 +138,7 @@ export default function App() {
             }}
             onSuccess={(loggedInUser) => {
               setAuthenticatedUser(loggedInUser);
-              setActiveTab("dashboard");
+              setActiveTab(isAdminUser(loggedInUser) ? "dashboard" : "lessons");
               setLoginOpen(false);
             }}
           />

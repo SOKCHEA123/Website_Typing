@@ -44,10 +44,10 @@ export async function apiRequest(endpoint, { method = "GET", body, headers = {} 
   }
 
   if (!response.ok) {
-    const message =
-      data?.detail ||
-      (Array.isArray(data?.detail) ? data.detail.map((d) => d.msg).join(", ") : null) ||
-      `Request failed with status ${response.status}`;
+    const detail = data?.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((item) => item.msg || String(item)).join(", ")
+      : detail || `Request failed with status ${response.status}`;
     throw new Error(message);
   }
 

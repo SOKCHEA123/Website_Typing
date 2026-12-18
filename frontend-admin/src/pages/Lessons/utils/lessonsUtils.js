@@ -2,6 +2,8 @@
 export const INITIAL_FORM = {
   title: "",
   level: "Beginner",
+  category: "paragraph",
+  category_id: null,
   target_wpm: 30,
   duration_seconds: 60,
   content_text: "",

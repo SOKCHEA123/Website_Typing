@@ -1,31 +1,91 @@
-import React, { useEffect, useMemo } from 'react';
-import { leaderboardList } from '../../data/typingData';
+import React, { useEffect, useMemo, useState } from 'react';
+import { arenaService } from '../../services/arenaService';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 /* ------------------------------------------------------------------ */
-/*  Khmer Fonts — ធានាថា Kantumruy Pro + Kdam Thmor Pro ដំណើរការជានិច្ច */
+/*  Khmer Fonts — ស្អាត ទំនើប និងច្បាស់ (Kantumruy Pro + Battambang)   */
 /* ------------------------------------------------------------------ */
 
 const FONT_STYLE = `
-  .font-khmer {
-    font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Battambang', system-ui, sans-serif;
-    font-feature-settings: 'kern' 1;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  /* Fallback @font-face ពី jsDelivr */
+  @font-face {
+    font-family: 'Kantumruy Pro';
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/kantumruypro/KantumruyPro%5Bwght%5D.ttf') format('truetype');
   }
-  .font-khmer-display {
-    font-family: 'Kdam Thmor Pro', 'Konkhmer Sleokchher', 'Kantumruy Pro', system-ui, sans-serif;
+  @font-face {
+    font-family: 'Dangrek';
+    font-style: normal;
     font-weight: 400;
-    line-height: 1.9;
-    letter-spacing: 0;
-    padding-top: 0.12em;
-    padding-bottom: 0.2em;
-    text-rendering: optimizeLegibility;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/dangrek/Dangrek-Regular.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Battambang';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/battambang/Battambang-Regular.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Battambang';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/battambang/Battambang-Bold.ttf') format('truetype');
+  }
+
+  .font-khmer {
+    font-family: 'Kantumruy Pro', 'Battambang', 'Noto Sans Khmer', 'Khmer OS Siemreap', system-ui, sans-serif;
+    font-feature-settings: normal;
+    font-kerning: normal;
+    font-synthesis: none;
+    text-rendering: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* ចំណងជើងស្អាត ទំនើប ស្ត្រូកស្មើគ្នា */
+  .font-khmer-display {
+    font-family: 'Kantumruy Pro', 'Battambang', system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1.85;
+    letter-spacing: 0;
+    padding-top: 0.08em;
+    padding-bottom: 0.14em;
+    font-synthesis: none;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Badge / Accent មូលៗ ទាក់ទាញ */
+  .font-khmer-accent {
+    font-family: 'Dangrek', 'Kantumruy Pro', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: 0.02em;
+    font-synthesis: none;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Subtitle / Description អានងាយ មិនជាប់ជើងអក្សរ */
+  .font-khmer-body {
+    font-family: 'Battambang', 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 2.05;
+    letter-spacing: 0;
+    font-synthesis: none;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   @keyframes pulseSlow {
     0%, 100% { opacity: 0.45; }
     50% { opacity: 0.85; }
@@ -39,13 +99,42 @@ const useKhmerFonts = () => {
   useEffect(() => {
     const LINK_ID = 'khmer-fonts-link';
     const STYLE_ID = 'khmer-fonts-style';
+    const PRECONNECT_GOOGLE_ID = 'khmer-fonts-preconnect-google';
+    const PRECONNECT_GSTATIC_ID = 'khmer-fonts-preconnect-gstatic';
+    const BUNNY_LINK_ID = 'khmer-fonts-bunny-link';
+
+    if (!document.getElementById(PRECONNECT_GOOGLE_ID)) {
+      const preconnect = document.createElement('link');
+      preconnect.id = PRECONNECT_GOOGLE_ID;
+      preconnect.rel = 'preconnect';
+      preconnect.href = 'https://fonts.googleapis.com';
+      document.head.appendChild(preconnect);
+    }
+
+    if (!document.getElementById(PRECONNECT_GSTATIC_ID)) {
+      const preconnect = document.createElement('link');
+      preconnect.id = PRECONNECT_GSTATIC_ID;
+      preconnect.rel = 'preconnect';
+      preconnect.href = 'https://fonts.gstatic.com';
+      preconnect.crossOrigin = 'anonymous';
+      document.head.appendChild(preconnect);
+    }
+
+    if (!document.getElementById(BUNNY_LINK_ID)) {
+      const bunny = document.createElement('link');
+      bunny.id = BUNNY_LINK_ID;
+      bunny.rel = 'stylesheet';
+      bunny.href =
+        'https://fonts.bunny.net/css?family=battambang:400,700|dangrek:400|kantumruy-pro:300,400,500,600,700&display=swap';
+      document.head.appendChild(bunny);
+    }
 
     if (!document.getElementById(LINK_ID)) {
       const link = document.createElement('link');
       link.id = LINK_ID;
       link.rel = 'stylesheet';
       link.href =
-        'https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Kdam+Thmor+Pro&family=Konkhmer+Sleokchher&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap';
+        'https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Dangrek&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap';
       document.head.appendChild(link);
     }
 
@@ -161,16 +250,40 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
   useKhmerFonts();
   const t = COPY[lang] || COPY.KH;
   const isEnglish = lang === 'EN';
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [leaderboardError, setLeaderboardError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    arenaService.getLeaderboard()
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error('Invalid leaderboard response.');
+        }
+        if (active) {
+          setLeaderboard(data);
+          setLeaderboardError('');
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setLeaderboardError(error instanceof Error ? error.message : 'មិនអាចទាញយកតារាងពិន្ទុបានទេ។');
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const topThree = useMemo(() => {
-    const list = Array.isArray(leaderboardList) ? leaderboardList : [];
-    return list.slice(0, 3).map((player, idx) => ({
+    return leaderboard.slice(0, 3).map((player, idx) => ({
       ...player,
       rank: player.rank ?? idx + 1,
       name: player.name || t.defaultPlayer,
       wpm: Number(player.wpm) || 0,
     }));
-  }, [t.defaultPlayer]);
+  }, [leaderboard, t.defaultPlayer]);
 
   return (
     <section
@@ -203,7 +316,7 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
               className={`inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-500/10 px-4 py-1.5 text-xs font-bold text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.12)] backdrop-blur-md sm:text-sm ${
                 isEnglish
                   ? 'font-sans uppercase tracking-[0.2em]'
-                  : 'font-khmer'
+                  : 'font-khmer-accent'
               }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
@@ -211,18 +324,20 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
             </span>
 
             <h2
-              className={`mt-4 text-3xl text-amber-50 drop-shadow-[0_3px_14px_rgba(0,0,0,0.8)] sm:text-4xl lg:text-[44px] ${
+              className={`mt-4 text-amber-50 drop-shadow-[0_3px_14px_rgba(0,0,0,0.8)] ${
                 isEnglish
-                  ? 'font-black leading-tight tracking-tight'
-                  : 'font-khmer-display text-[27px] sm:text-[36px] lg:text-[42px]'
+                  ? 'text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-[44px]'
+                  : 'font-khmer-display text-[28px] sm:text-[34px] lg:text-[40px]'
               }`}
             >
               {t.heading}
             </h2>
 
             <p
-              className={`mt-2 text-sm text-amber-100/70 sm:text-base ${
-                isEnglish ? 'font-sans' : 'font-khmer leading-[1.95]'
+              className={`mt-2 text-amber-100/80 ${
+                isEnglish
+                  ? 'font-sans text-sm sm:text-base'
+                  : 'font-khmer-body text-[15px] sm:text-[17px]'
               }`}
             >
               {t.headingSub}
@@ -232,7 +347,7 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
           <button
             type="button"
             onClick={() => onNavigate('Leaderboard')}
-            className={`group inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-amber-400/25 bg-black/45 px-6 py-3.5 text-base font-bold text-amber-200 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/50 hover:bg-black/65 hover:text-amber-50 active:scale-95 ${
+            className={`group inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-amber-400/25 bg-black/45 px-6 py-3.5 text-base font-semibold text-amber-200 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/50 hover:bg-black/65 hover:text-amber-50 active:scale-95 ${
               isEnglish ? 'font-sans' : 'font-khmer'
             }`}
           >
@@ -249,9 +364,7 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                 key={shortcut.tab}
                 className="group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-400/15 bg-[#150403]/78 p-7 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/40 hover:shadow-[0_24px_60px_rgba(251,191,36,0.12)] sm:p-9"
               >
-                {/* Top hairline */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/45 to-transparent" />
-                {/* Hover radial glow */}
                 <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-amber-400/10 blur-3xl transition-opacity duration-500 group-hover:bg-amber-400/20" />
 
                 <div>
@@ -266,9 +379,9 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                   </div>
 
                   <h3
-                    className={`text-2xl text-amber-50 sm:text-[26px] ${
+                    className={`text-amber-50 ${
                       isEnglish
-                        ? 'font-black leading-snug'
+                        ? 'text-2xl font-black leading-snug sm:text-[26px]'
                         : 'font-khmer-display text-[22px] sm:text-[26px]'
                     }`}
                   >
@@ -276,10 +389,10 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                   </h3>
 
                   <p
-                    className={`mt-3 min-h-[4.5rem] text-[15px] text-amber-100/70 sm:text-base ${
+                    className={`mt-3 min-h-[4.5rem] text-amber-100/75 ${
                       isEnglish
-                        ? 'font-sans leading-relaxed'
-                        : 'font-khmer leading-[1.95]'
+                        ? 'font-sans text-[15px] leading-relaxed sm:text-base'
+                        : 'font-khmer-body text-[15px] sm:text-base'
                     }`}
                   >
                     {shortcut.description}
@@ -289,7 +402,7 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                 <button
                   type="button"
                   onClick={() => onNavigate(shortcut.tab)}
-                  className={`mt-8 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-6 py-3.5 text-base font-bold text-[#1b0503] shadow-[0_6px_24px_rgba(251,191,36,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(251,191,36,0.42)] active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-8 ${
+                  className={`mt-8 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-6 py-3.5 text-base font-semibold text-[#1b0503] shadow-[0_6px_24px_rgba(251,191,36,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(251,191,36,0.42)] active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-8 ${
                     isEnglish ? 'font-sans' : 'font-khmer'
                   }`}
                 >
@@ -324,15 +437,15 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                     className={`text-xs font-bold text-amber-400/85 ${
                       isEnglish
                         ? 'font-sans uppercase tracking-wider'
-                        : 'font-khmer'
+                        : 'font-khmer-accent'
                     }`}
                   >
                     {t.topBadge}
                   </span>
                   <h3
-                    className={`mt-1 text-2xl text-amber-50 sm:text-[26px] ${
+                    className={`mt-1 text-amber-50 ${
                       isEnglish
-                        ? 'font-black leading-snug'
+                        ? 'text-2xl font-black leading-snug sm:text-[26px]'
                         : 'font-khmer-display text-[22px] sm:text-[26px]'
                     }`}
                   >
@@ -368,7 +481,7 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                           {MEDALS[idx] || player.rank}
                         </span>
                         <span
-                          className={`truncate font-semibold ${
+                          className={`truncate font-medium ${
                             isEnglish ? 'font-sans' : 'font-khmer'
                           }`}
                         >
@@ -382,10 +495,14 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
                     </li>
                   ))}
                 </ol>
+              ) : leaderboardError ? (
+                <p role="alert" className={`mt-6 rounded-2xl border border-red-400/20 bg-red-950/35 p-4 text-sm text-red-200/80 ${isEnglish ? 'font-sans' : 'font-khmer-body'}`}>
+                  {leaderboardError}
+                </p>
               ) : (
                 <p
                   className={`mt-6 rounded-2xl border border-amber-400/10 bg-black/35 p-4 text-sm text-amber-100/60 ${
-                    isEnglish ? 'font-sans' : 'font-khmer'
+                    isEnglish ? 'font-sans' : 'font-khmer-body'
                   }`}
                 >
                   {t.noPlayers}
@@ -396,7 +513,7 @@ function ArenaShowcase({ onNavigate = () => {}, lang = 'KH' }) {
             <button
               type="button"
               onClick={() => onNavigate('Leaderboard')}
-              className={`mt-8 inline-flex cursor-pointer items-center gap-2 text-base font-bold text-amber-300 transition hover:translate-x-1 hover:text-amber-100 ${
+              className={`mt-8 inline-flex cursor-pointer items-center gap-2 text-base font-semibold text-amber-300 transition hover:translate-x-1 hover:text-amber-100 ${
                 isEnglish ? 'font-sans' : 'font-khmer'
               }`}
             >

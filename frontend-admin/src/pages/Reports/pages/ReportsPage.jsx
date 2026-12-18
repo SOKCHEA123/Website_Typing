@@ -1,36 +1,82 @@
 // Reports/pages/ReportsPage.jsx
-import React, { useState } from "react";
-import { BarChart3 } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "../../../translate";
 import PageHeader from "../components/ui/PageHeader";
 import EmptyState from "../shared/EmptyState";
 import ReportsTable from "../components/tables/ReportsTable";
 import ReportDetailModal from "../modals/ReportDetailModal";
-import { INITIAL_REPORTS } from "../utils/reportsUtils";
+import { REPORT_FILTERS } from "../utils/reportsUtils";
+import { fetchReports } from "../../../service/reportsApi";
 
 export default function ReportsPage() {
   const { t } = useLanguage();
-  const [reports] = useState(INITIAL_REPORTS);
+  const [reports, setReports] = useState([]);
+  const [period, setPeriod] = useState("weekly");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
 
-  // ដាក់ false ដើម្បីបង្ហាញសារ Placeholder ដូចកូដដើម
-  // ដាក់ true ពេលចាប់ផ្តើមមានទិន្នន័យពិត
-  const isFeatureReady = true;
+  const loadReports = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await fetchReports(period);
+      if (!Array.isArray(data)) {
+        throw new Error(t("reports.invalid_response"));
+      }
+      setReports(data);
+    } catch (requestError) {
+      setError(requestError.message || t("មិនអាចទាញរបាយការណ៍បានទេ។"));
+    } finally {
+      setLoading(false);
+    }
+  }, [period, t]);
+
+  useEffect(() => {
+    loadReports();
+  }, [loadReports]);
 
   return (
     <section className="rounded-2xl border border-stone-800 bg-stone-900 p-6">
-      <PageHeader icon={BarChart3} title={t("របាយការណ៍")} />
-
-      {!isFeatureReady ? (
-        <EmptyState message={t("មុខងារនេះនៅមិនទាន់បានបង្កើតទេ")} />
+      <PageHeader
+        title={t("របាយការណ៍")}
+        onRefresh={loadReports}
+        loading={loading}
+        t={t}
+      />
+      <div className="my-5 flex flex-wrap items-center justify-between gap-3">
+        <label className="text-sm text-stone-300">
+          {t("រយៈពេល")}
+          <select
+            value={period}
+            onChange={(event) => setPeriod(event.target.value)}
+            className="ml-3 rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-sm text-stone-100"
+          >
+            {REPORT_FILTERS.map((filter) => (
+              <option key={filter.id} value={filter.id}>{t(filter.labelKey)}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error ? (
+        <EmptyState
+          error={error}
+          onRetry={loadReports}
+          t={t}
+        />
       ) : (
-        <ReportsTable reports={reports} onSelect={setSelectedReport} />
+        <ReportsTable
+          reports={reports}
+          loading={loading}
+          onView={setSelectedReport}
+          t={t}
+        />
       )}
 
       <ReportDetailModal
-        isOpen={Boolean(selectedReport)}
+        report={selectedReport}
         onClose={() => setSelectedReport(null)}
-        data={selectedReport}
+        t={t}
       />
     </section>
   );

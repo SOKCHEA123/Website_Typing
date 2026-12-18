@@ -6,6 +6,7 @@ import {
   fetchLessons,
   updateLesson,
 } from "../../../service/lessonsApi";
+import { fetchCategories } from "../../../service/categoriesApi";
 import { useLanguage } from "../../../translate";
 
 import LessonsHeader from "../components/ui/LessonsHeader";
@@ -18,6 +19,7 @@ import { INITIAL_FORM } from "../utils/lessonsUtils";
 export default function LessonsPage() {
   const { t } = useLanguage();
   const [lessons, setLessons] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all"); // all | practice | challenge
   const [loading, setLoading] = useState(true);
@@ -47,6 +49,12 @@ export default function LessonsPage() {
     loadLessons();
   }, [typeFilter]);
 
+  useEffect(() => {
+    fetchCategories()
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err.message || t("categories.load_error")));
+  }, []);
+
   function openCreateModal() {
     setEditingLesson(null);
     setForm(INITIAL_FORM);
@@ -58,6 +66,8 @@ export default function LessonsPage() {
     setForm({
       title: lesson.title,
       level: lesson.level,
+      category: lesson.category || "paragraph",
+      category_id: lesson.category_id ?? null,
       target_wpm: lesson.target_wpm,
       duration_seconds: lesson.duration_seconds,
       content_text: lesson.content_text,
@@ -78,6 +88,7 @@ export default function LessonsPage() {
     try {
       const payload = {
         ...form,
+        category_id: form.category_id ? Number(form.category_id) : null,
         target_wpm: Number(form.target_wpm),
         duration_seconds: Number(form.duration_seconds),
       };
@@ -135,6 +146,7 @@ export default function LessonsPage() {
 
       <LessonTable
         lessons={lessons}
+        categories={categories}
         loading={loading}
         onEdit={openEditModal}
         onDelete={handleDelete}
@@ -144,6 +156,7 @@ export default function LessonsPage() {
         open={modalOpen}
         editingLesson={editingLesson}
         form={form}
+        categories={categories}
         setForm={setForm}
         saving={saving}
         onClose={() => setModalOpen(false)}

@@ -16,6 +16,7 @@ export default function LessonFormModal({
   editingLesson,
   form,
   setForm,
+  categories = [],
   saving = false,
   onClose,
   onSubmit,
@@ -27,6 +28,18 @@ export default function LessonFormModal({
   const isEditing = Boolean(editingLesson);
   const HeaderIcon = isEditing ? Pencil : PlusCircle;
 
+  const selectClass = `w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition-colors focus:border-amber-500 ${
+    isLight
+      ? "border-stone-200 bg-stone-50 text-stone-900"
+      : "border-stone-700 bg-stone-800 text-white"
+  }`;
+
+  const inputClass = `w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-amber-500 ${
+    isLight
+      ? "border-stone-200 bg-stone-50 text-stone-900 placeholder:text-stone-400"
+      : "border-stone-700 bg-stone-800 text-white placeholder:text-stone-500"
+  }`;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
@@ -34,7 +47,7 @@ export default function LessonFormModal({
       aria-modal="true"
     >
       <div
-        className={`w-full max-w-lg rounded-2xl border p-6 shadow-2xl ${
+        className={`max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-6 shadow-2xl ${
           isLight
             ? "border-stone-200 bg-white text-stone-900"
             : "border-stone-800 bg-stone-900 text-white"
@@ -86,11 +99,7 @@ export default function LessonFormModal({
               value={form.title ?? ""}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder={t("lessons.example_title")}
-              className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-amber-500 ${
-                isLight
-                  ? "border-stone-200 bg-stone-50 text-stone-900 placeholder:text-stone-400"
-                  : "border-stone-700 bg-stone-800 text-white placeholder:text-stone-500"
-              }`}
+              className={inputClass}
             />
           </div>
 
@@ -110,12 +119,109 @@ export default function LessonFormModal({
                 setForm({ ...form, content_text: e.target.value })
               }
               placeholder={t("lessons.passage_placeholder")}
-              className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-amber-500 ${
-                isLight
-                  ? "border-stone-200 bg-stone-50 text-stone-900 placeholder:text-stone-400"
-                  : "border-stone-700 bg-stone-800 text-white placeholder:text-stone-500"
-              }`}
+              className={inputClass}
             />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {/* Row 1, Col 1: កម្រិត */}
+            <label className="space-y-1.5 text-xs font-medium">
+              <span>{t("កម្រិត")}</span>
+              <select
+                value={form.level || "Beginner"}
+                onChange={(e) => setForm({ ...form, level: e.target.value })}
+                className={selectClass}
+              >
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </label>
+
+            {/* Row 1, Col 2: ប្រភេទអត្ថបទ */}
+            <label className="space-y-1.5 text-xs font-medium">
+              <span>{t("ប្រភេទអត្ថបទ")}</span>
+              <select
+                value={form.category || "paragraph"}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className={selectClass}
+              >
+                <option value="words">{t("ពាក្យ")}</option>
+                <option value="paragraph">{t("កថាខណ្ឌ")}</option>
+                <option value="poem">{t("កំណាព្យ")}</option>
+              </select>
+            </label>
+
+            {/* Row 2, Col 1: ប្រភេទមេរៀន (Category relationship) */}
+            <label className="space-y-1.5 text-xs font-medium">
+              <span>{t("lessons.topic_category")}</span>
+              <select
+                value={form.category_id ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    category_id: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
+                className={selectClass}
+              >
+                <option value="">{t("lessons.uncategorized")}</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {/* Row 2, Col 2: ល្បឿនគោលដៅ (WPM) */}
+            <label className="space-y-1.5 text-xs font-medium">
+              <span>{t("ល្បឿនគោលដៅ (WPM)")}</span>
+              <input
+                type="number"
+                min={1}
+                max={300}
+                required
+                value={form.target_wpm ?? 30}
+                onChange={(e) => setForm({ ...form, target_wpm: e.target.value })}
+                className={selectClass}
+              />
+            </label>
+
+            {/* Row 3, Col 1: រយៈពេល (វិនាទី) */}
+            <label className="space-y-1.5 text-xs font-medium">
+              <span>{t("រយៈពេល (វិនាទី)")}</span>
+              <input
+                type="number"
+                min={5}
+                max={3600}
+                required
+                value={form.duration_seconds ?? 60}
+                onChange={(e) =>
+                  setForm({ ...form, duration_seconds: e.target.value })
+                }
+                className={selectClass}
+              />
+            </label>
+
+            {/* Row 3, Col 2: កំណត់ជាវិញ្ញាសាប្រកួត */}
+            <div className="flex items-end pb-1">
+              <label
+                className={`flex cursor-pointer items-center gap-2 text-sm ${
+                  isLight ? "text-stone-700" : "text-stone-300"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.is_challenge)}
+                  onChange={(e) =>
+                    setForm({ ...form, is_challenge: e.target.checked })
+                  }
+                  className="h-4 w-4 accent-amber-500"
+                />
+                <span>{t("កំណត់ជាវិញ្ញាសាប្រកួត")}</span>
+              </label>
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-1">

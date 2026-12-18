@@ -5,35 +5,34 @@ import { Trophy } from "lucide-react";
 export default function LeaderboardHeader({
   title,
   subtitle,
-  isLight = false,
+  isLight = true,
   action = null,
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-3.5">
+      <div className="flex min-w-0 items-center gap-3.5">
         <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${
-            isLight
-              ? "border-amber-300/80 bg-amber-100/80 text-amber-700 shadow-xs"
-              : "border-amber-400/25 bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-transparent text-amber-300 shadow-[0_8px_20px_rgba(245,158,11,0.12)]"
-          }`}
+          style={{
+            backgroundColor: isLight ? "#fef3c7" : "rgba(245, 158, 11, 0.16)",
+            color: isLight ? "#b45309" : "#fcd34d",
+            borderColor: isLight ? "#fcd34d" : "rgba(251, 191, 36, 0.3)",
+          }}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border"
         >
           <Trophy className="h-6 w-6" />
         </div>
 
         <div className="min-w-0">
           <h2
-            className={`text-xl font-extrabold tracking-tight sm:text-2xl ${
-              isLight ? "text-stone-900" : "text-white"
-            }`}
+            style={{ color: isLight ? "#111827" : "#ffffff" }}
+            className="text-xl font-extrabold tracking-tight sm:text-2xl"
           >
             {title}
           </h2>
           {subtitle && (
             <p
-              className={`mt-0.5 text-sm ${
-                isLight ? "text-stone-500" : "text-stone-400"
-              }`}
+              style={{ color: isLight ? "#374151" : "#a8a29e" }}
+              className="mt-0.5 text-[15px] leading-relaxed"
             >
               {subtitle}
             </p>
