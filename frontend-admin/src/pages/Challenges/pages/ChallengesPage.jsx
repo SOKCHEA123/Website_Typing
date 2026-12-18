@@ -170,7 +170,9 @@ export default function ChallengesPage({
 
         <button
           type="button"
+          disabled={!canCreate}
           onClick={() => {
+            if (!canCreate) return;
             setEditingItem(null);
             setError("");
             setModalOpen(true);
@@ -180,7 +182,7 @@ export default function ChallengesPage({
             borderColor: isLight ? "#92400e" : "#fbbf24",
             color: "#ffffff",
           }}
-          className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border bg-gradient-to-r from-rose-700 to-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:from-rose-600 hover:to-amber-500 active:scale-[0.98] ${
+          className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border bg-gradient-to-r from-rose-700 to-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:from-rose-600 hover:to-amber-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
             isLight
               ? "shadow-md shadow-amber-900/10"
               : "shadow-lg shadow-rose-950/50"
