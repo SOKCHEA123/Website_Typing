@@ -8,7 +8,7 @@ To reset the primary administrator's website password, run `python -m scripts.re
 
 Configure `ADMIN_MAIL_USERNAME`, `ADMIN_MAIL_PASSWORD` (a Gmail App Password), and optionally a valid `ADMIN_MAIL_FROM_ADDRESS` and `ADMIN_MAIL_FROM_NAME`. Gmail delivery uses `smtp.gmail.com` with STARTTLS on port 587; `ADMIN_MAIL_HOST` and `ADMIN_MAIL_PORT` can override these defaults. Mail delivery runs after registration and SMTP failures are logged without exposing credentials or preventing account creation.
 
-For an existing PostgreSQL database, apply `migrations/001_auth_practice_profiles.sql`, `migrations/002_admin_settings.sql`, and `migrations/003_lesson_categories.sql` before deploying this version. The backend also applies migrations 001 and 003 at startup. New databases get the updated schema from the SQLAlchemy models.
+For an existing PostgreSQL database, apply `migrations/001_auth_practice_profiles.sql`, `migrations/002_admin_settings.sql`, `migrations/003_lesson_categories.sql`, and `migrations/004_challenge_descriptions.sql` before deploying this version. The backend also applies migrations 001, 003, and 004 at startup. New databases get the updated schema from the SQLAlchemy models.
 
 ## Routes
 
@@ -24,6 +24,8 @@ For an existing PostgreSQL database, apply `migrations/001_auth_practice_profile
 | POST | `/api/practice/results` | Bearer token | Save `textId`, `wpm`, `accuracy`, `duration`, and optional `errors`. |
 | GET | `/api/challenges` | No | List lessons marked as challenges. |
 | POST | `/api/challenges/{id}/submit` | Bearer token | Save `wpm`, `accuracy`, `completionTime`, and optional `errors`; returns score and rank. |
+| POST | `/api/challenges` | Admin or Moderator bearer token | Create a challenge. |
+| PUT/DELETE | `/api/challenges/{id}` | Admin or Moderator bearer token | Update or delete a challenge. |
 | GET | `/api/leaderboard` | No | List results; accepts `period=daily\|weekly\|all-time` and `mode=all\|practice\|challenge`. |
 | GET | `/api/categories` | No | List categories with associated lesson counts; optional `is_challenge` filters the count. |
 | POST | `/api/categories` | Admin or Moderator bearer token | Create a category with `name`, optional `slug`, and optional `description`. |

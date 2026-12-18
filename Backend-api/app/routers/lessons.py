@@ -16,6 +16,7 @@ router = APIRouter(prefix="/api/lessons", tags=["Lessons"])
 
 class LessonUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
+    description: str | None = None
     level: str | None = Field(default=None, min_length=1, max_length=80)
     category: Literal["words", "paragraph", "poem"] | None = None
     category_id: int | None = Field(default=None, ge=1)
@@ -83,6 +84,7 @@ def create_lesson(
 
     lesson = Lesson(
         title=unicodedata.normalize("NFC", payload.title.strip()),
+        description=payload.description.strip(),
         level=payload.level.strip(),
         category=payload.category,
         category_id=payload.category_id,
@@ -110,6 +112,8 @@ def update_lesson(
 
     if payload.title is not None:
         lesson.title = unicodedata.normalize("NFC", payload.title.strip())
+    if payload.description is not None:
+        lesson.description = payload.description.strip()
     if payload.level is not None:
         lesson.level = payload.level.strip()
     if payload.category is not None:

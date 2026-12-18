@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 # ── Lessons ──
 class LessonBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=160)
+    description: str = ""
     level: str = Field(default="Beginner", max_length=80)
     category: Literal["words", "paragraph", "poem"] = "paragraph"
     category_id: int | None = Field(default=None, ge=1)

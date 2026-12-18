@@ -36,6 +36,7 @@ def apply_startup_migrations() -> None:
     for migration_name in (
         "001_auth_practice_profiles.sql",
         "003_lesson_categories.sql",
+        "004_challenge_descriptions.sql",
     ):
         migration_path = migrations_dir / migration_name
         if not migration_path.exists():

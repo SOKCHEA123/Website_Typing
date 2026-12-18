@@ -11,6 +11,7 @@ class Lesson(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     level: Mapped[str] = mapped_column(String(80), nullable=False, default="Beginner")
     category: Mapped[str] = mapped_column(String(30), nullable=False, default="paragraph")
     category_id: Mapped[int | None] = mapped_column(
