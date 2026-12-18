@@ -6,6 +6,25 @@ import ChallengeTable from "../components/tables/ChallengeTable";
 import ChallengeModal from "../modals/ChallengeModal";
 import DeleteChallengeModal from "../modals/DeleteChallengeModal";
 import { filterChallenges, normalizeChallenge } from "../utils/challengeHelpers";
+import { challengesApi } from "../../../service/challengesApi";
+
+function extractChallengeList(response) {
+  const payload = response?.data ?? response;
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.items)) return payload.items;
+  if (Array.isArray(payload?.challenges)) return payload.challenges;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
+
+function getErrorMessage(err, fallback) {
+  const detail = err?.response?.data?.detail;
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail.map((item) => item?.msg || String(item)).join(", ");
+  }
+  return err?.message || fallback;
+}
 
 export default function ChallengesPage({
   theme = "dark",
@@ -28,14 +47,24 @@ export default function ChallengesPage({
   const [deletingItem, setDeletingItem] = useState(null);
   const [error, setError] = useState("");
 
+  const createFn = createChallengeApi || challengesApi?.createChallenge;
+  const updateFn = updateChallengeApi || challengesApi?.updateChallenge;
+  const deleteFn = deleteChallengeApi || challengesApi?.deleteChallenge;
+
+  const canCreate = Boolean(createFn);
+  const canUpdate = Boolean(updateFn);
+  const canDelete = Boolean(deleteFn);
+
   const loadChallenges = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const data = fetchChallengesApi ? await fetchChallengesApi() : [];
+      const data = fetchChallengesApi
+        ? await fetchChallengesApi()
+        : extractChallengeList(await challengesApi.getChallenges());
       setChallenges(Array.isArray(data) ? data.map(normalizeChallenge) : []);
     } catch (err) {
-      setError(err?.message || t("common.server_error"));
+      setError(getErrorMessage(err, t("common.server_error")));
     } finally {
       setLoading(false);
     }
@@ -54,16 +83,31 @@ export default function ChallengesPage({
     setSaving(true);
     setError("");
     try {
-      if (payload.id && updateChallengeApi) {
-        await updateChallengeApi(payload.id, payload);
-      } else if (createChallengeApi) {
-        await createChallengeApi(payload);
+      if (payload?.id) {
+        if (!updateFn) {
+          throw new Error(
+            language === "km"
+              ? "Backend មិនទាន់មាន API កែសម្រួល Challenge ទេ។"
+              : "Challenge update API is not available on backend."
+          );
+        }
+        await updateFn(payload.id, payload);
+      } else {
+        if (!createFn) {
+          throw new Error(
+            language === "km"
+              ? "Backend មិនទាន់មាន API បង្កើត Challenge ទេ។"
+              : "Challenge create API is not available on backend."
+          );
+        }
+        await createFn(payload);
       }
+
       setModalOpen(false);
       setEditingItem(null);
       await loadChallenges();
     } catch (err) {
-      setError(err?.message || t("lessons.save_error"));
+      setError(getErrorMessage(err, t("lessons.save_error")));
     } finally {
       setSaving(false);
     }
@@ -74,13 +118,18 @@ export default function ChallengesPage({
     setDeleting(true);
     setError("");
     try {
-      if (deleteChallengeApi) {
-        await deleteChallengeApi(item.id);
+      if (!deleteFn) {
+        throw new Error(
+          language === "km"
+            ? "Backend មិនទាន់មាន API លុប Challenge ទេ។"
+            : "Challenge delete API is not available on backend."
+        );
       }
+      await deleteFn(item.id);
       setChallenges((prev) => prev.filter((row) => row.id !== item.id));
       setDeletingItem(null);
     } catch (err) {
-      setError(err?.message || t("lessons.delete_error"));
+      setError(getErrorMessage(err, t("lessons.delete_error")));
     } finally {
       setDeleting(false);
     }
@@ -123,6 +172,7 @@ export default function ChallengesPage({
           type="button"
           onClick={() => {
             setEditingItem(null);
+            setError("");
             setModalOpen(true);
           }}
           style={{
@@ -239,11 +289,19 @@ export default function ChallengesPage({
           isLight={isLight}
           language={language}
           t={t}
+          canEdit={canUpdate}
+          canDelete={canDelete}
           onEdit={(item) => {
+            if (!canUpdate) return;
             setEditingItem(item);
+            setError("");
             setModalOpen(true);
           }}
-          onDelete={(item) => setDeletingItem(item)}
+          onDelete={(item) => {
+            if (!canDelete) return;
+            setError("");
+            setDeletingItem(item);
+          }}
         />
       )}
 

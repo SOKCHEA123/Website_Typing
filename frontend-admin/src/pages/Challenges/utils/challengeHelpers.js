@@ -9,7 +9,9 @@ export function normalizeChallenge(raw = {}) {
     durationSec:
       Number(raw.duration_sec ?? raw.durationSec ?? raw.duration ?? 60) || 60,
     categoryId: raw.category_id ?? raw.categoryId ?? null,
-    categoryName: String(raw.category_name ?? raw.categoryName ?? "").trim(),
+    categoryName: String(
+      raw.category_name ?? raw.categoryName ?? raw.topic_category_name ?? ""
+    ).trim(),
     isActive:
       raw.is_active !== undefined
         ? Boolean(raw.is_active)
