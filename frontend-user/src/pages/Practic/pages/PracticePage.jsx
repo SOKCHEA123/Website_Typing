@@ -3,7 +3,15 @@ import StatCard from '../components/ui/StatCard';
 import TextDisplay from '../components/ui/TextDisplay';
 import KeyboardView from '../components/ui/KeyboardView';
 import AchievementPanel from '../components/ui/AchievementPanel';
-import { calcStats, getFingerHint, mapKeyToKhmer } from '../utils/khmerKeys';
+import {
+  calcStats,
+  getFingerHint,
+  getKeyboardKeyInfo,
+  getKeyboardTarget,
+  mapKeyToKhmer,
+  mapPhysicalKeyToKhmer,
+  normalizeNidaText,
+} from '../utils/khmerKeys';
 import { arenaService } from '../../../services/arenaService';
 import angkorEmblem from '../../../assets/image.png';
 import welcomeCharacter from '../../../assets/Logo.png';
@@ -256,7 +264,8 @@ function PracticeSession({
 }) {
   const { playNote, playClick } = useAudio();
 
-  const chars = useMemo(() => Array.from(lesson.text || ''), [lesson.text]);
+  const lessonText = useMemo(() => normalizeNidaText(lesson.text || ''), [lesson.text]);
+  const chars = useMemo(() => Array.from(lessonText), [lessonText]);
 
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState(0);
@@ -325,16 +334,30 @@ function PracticeSession({
   const keyHandlerRef = useRef(null);
   keyHandlerRef.current = (e) => {
     if (paused || finished) return;
-    if (!e.key || e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const physicalOutput = mapPhysicalKeyToKhmer(e.code, e.shiftKey);
+    const nativeKhmerKey = /[\u1780-\u17FF]/.test(e.key || '');
+    if (!e.key && !physicalOutput) return;
+    if ((e.key || '').length > 1 && !nativeKhmerKey && !physicalOutput) return;
 
+    e.preventDefault();
     if (!started) setStarted(true);
 
-    const typedChar = mapKeyToKhmer(e.key);
-    if (typedChar === chars[index]) {
+    const capsLockActive = e.getModifierState?.('CapsLock') || false;
+    const mappedKey = nativeKhmerKey || capsLockActive
+      ? mapKeyToKhmer(e.key || '')
+      : physicalOutput || mapKeyToKhmer(e.key || '');
+    const typedChars = Array.from(mappedKey);
+    const expectedChars = chars.slice(index, index + typedChars.length);
+    const matchesExpected = typedChars.length > 0
+      && expectedChars.length === typedChars.length
+      && typedChars.every((char, charIndex) => char === expectedChars[charIndex]);
+
+    if (matchesExpected) {
       if (music) playClick(true);
       setWrong(false);
-      setIndex((i) => i + 1);
-      setTyped((n) => n + 1);
+      setIndex((i) => i + typedChars.length);
+      setTyped((n) => n + typedChars.length);
     } else {
       if (music) playClick(false);
       setErrors((n) => n + 1);
@@ -365,9 +388,22 @@ function PracticeSession({
   }, []);
 
   const { cpm, accuracy } = calcStats({ typed, errors, elapsed: DURATION - left });
+  const keyboardTarget = getKeyboardTarget(chars, index);
+  const keyboardKeyInfo = getKeyboardKeyInfo(keyboardTarget);
+  const keyName = keyboardKeyInfo.physicalKey.length === 1
+    ? keyboardKeyInfo.physicalKey.toUpperCase()
+    : keyboardKeyInfo.physicalKey;
+  const keySequence = !keyboardTarget
+    ? []
+    : keyboardTarget === ' '
+      ? ['Space']
+      : keyboardKeyInfo.requiresShift
+        ? ['Shift', keyName]
+        : [keyName];
+  const targetLabel = keyboardTarget === ' ' ? 'ដកឃ្លា' : keyboardTarget;
 
   return (
-    <div className="kta-page">
+    <div className="kta-page kta-practice-page">
       <div
         className="kta-bg"
         style={{
@@ -387,7 +423,7 @@ function PracticeSession({
           </div>
           <div className={wrong ? 'kta-shake' : ''}>
             <TextDisplay
-              text={lesson.text}
+              text={lessonText}
               index={index}
               progress={(index / chars.length) * 100}
               lessonNum={lessonIdx + 1}
@@ -419,9 +455,28 @@ function PracticeSession({
             </div>
           ) : (
             <>
-              <KeyboardView target={chars[index]} />
-              <div className="kta-hint" lang="km">
-                {getFingerHint(chars[index])}
+              <KeyboardView target={keyboardTarget} />
+              <div className="kta-hint" lang="km" aria-live="polite">
+                <span className="kta-hint-label">ចុចគ្រាប់ចុចដែលភ្លឺពណ៌បៃតង</span>
+                <div
+                  className="kta-hint-keys"
+                  aria-label={keyboardTarget
+                    ? `ចុច ${keySequence.join(' + ')} ដើម្បីវាយ ${targetLabel}`
+                    : 'រួចរាល់'}
+                >
+                  {keySequence.map((key) => (
+                    <kbd key={key} className="kta-hint-key">{key}</kbd>
+                  ))}
+                  {keyboardTarget && (
+                    <>
+                      <span className="kta-hint-arrow" aria-hidden="true">→</span>
+                      <kbd className="kta-hint-target">{targetLabel}</kbd>
+                    </>
+                  )}
+                </div>
+                <strong className="kta-hint-instruction">
+                  {getFingerHint(keyboardTarget)}
+                </strong>
               </div>
             </>
           )}

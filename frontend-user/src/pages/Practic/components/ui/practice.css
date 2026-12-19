@@ -801,3 +801,711 @@
     overflow: hidden;
   }
 }
+
+/* Deep blue and cyan practice-room theme */
+.kta-practice-page {
+  --maroon: #102b42;
+  --deep: #071626;
+  --gold: #65d8eb;
+  --gold2: #267c99;
+  --paper: #dcecf4;
+  --ok: #36e6b5;
+  min-height: calc(100vh - 80px);
+  color: #e8f6ff;
+  background: #071426;
+}
+
+.kta-practice-page .kta-bg {
+  background-position: center 42%;
+  filter: saturate(.78);
+}
+
+.kta-practice-page .kta-main {
+  grid-template-columns: minmax(160px, 205px) minmax(0, 1fr) minmax(160px, 205px);
+  align-items: start;
+  gap: 16px;
+  padding: 28px clamp(14px, 2vw, 28px) 20px;
+}
+
+.kta-practice-page .kta-panel {
+  background: linear-gradient(145deg, #102b42f2, #081827f5);
+  border-color: #287894;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px #9aeaff18, 0 10px 26px #020913a8;
+}
+
+.kta-practice-page .kta-stat {
+  padding: 14px;
+}
+
+.kta-practice-page .kta-stat-icon {
+  color: #67dff1;
+}
+
+.kta-practice-page .kta-stat-value {
+  color: #7ee8f5;
+  font-size: clamp(26px, 2.4vw, 36px);
+  text-shadow: 0 0 16px #36c7e544;
+}
+
+.kta-practice-page .kta-center {
+  gap: 14px;
+}
+
+.kta-practice-page .kta-title {
+  padding: 8px 26px;
+  border-color: #368eaa;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0d293e, #091a2b);
+  color: #8ce7f3;
+  box-shadow: 0 0 24px #31c5e51f;
+}
+
+.kta-practice-page .kta-board {
+  padding: 14px 16px;
+}
+
+.kta-practice-page .kta-lesson-nav button {
+  border-color: #287894;
+  border-radius: 8px;
+  background: #102c43;
+  color: #8ce7f3;
+}
+
+.kta-practice-page .kta-bar {
+  border-color: #286d86;
+  background: #04111e;
+}
+
+.kta-practice-page .kta-bar i {
+  background: linear-gradient(90deg, #32b8d5, #4ee5cf);
+  box-shadow: 0 0 14px #37cfe677;
+}
+
+.kta-practice-page .kta-bar.gold i {
+  background: linear-gradient(90deg, #f3bd55, #ffe48c);
+}
+
+.kta-practice-page .kta-text {
+  border: 1px solid #347a95;
+  background: linear-gradient(145deg, #102a3f, #0a1c2d);
+  color: #e8f6ff;
+  box-shadow: inset 0 0 26px #020b14aa, 0 8px 18px #02091377;
+  font-size: clamp(24px, 3vw, 40px);
+}
+
+.kta-practice-page .kta-text .now {
+  border-radius: 5px;
+  background: #28c6aa;
+  color: #041a23;
+  box-shadow: 0 0 16px #36e6b588;
+}
+
+.kta-practice-page .kta-text .done {
+  color: #72c8d6;
+}
+
+.kta-practice-page .kta-keyboard {
+  border-color: #3285a1;
+  background: linear-gradient(180deg, #102a3e, #071522);
+  box-shadow: inset 0 0 24px #020a13cc, 0 12px 28px #020913b3;
+}
+
+.kta-practice-page .kta-keyboard kbd {
+  border-color: #28617a;
+  background: linear-gradient(180deg, #1a3b52, #102538);
+  box-shadow: 0 4px 0 #06111b, inset 0 1px 0 #d9f7ff20;
+  color: #e0f3fb;
+}
+
+.kta-practice-page .kta-keyboard kbd.mod {
+  border-color: #3a647a;
+  background: linear-gradient(180deg, #193347, #102334);
+  color: #a9cad8;
+}
+
+.kta-practice-page .kta-keyboard kbd.hit {
+  border-color: #a5fff0;
+  background: linear-gradient(180deg, #53f2c7, #19b99c);
+  box-shadow: 0 4px 0 #087663, 0 0 18px #35edc1b3;
+  color: #04221f;
+}
+
+.kta-practice-page .kta-hands-overlay path {
+  fill: #b6f3ff0a;
+  stroke: #b6eaff66;
+}
+
+.kta-practice-page .kta-hands-overlay path.on {
+  fill: #36e6b533;
+  stroke: #4fffd0;
+  filter: drop-shadow(0 0 8px #36e6b5);
+}
+
+.kta-practice-page .kta-side .kta-panel {
+  border-color: #287894;
+  background: linear-gradient(145deg, #102b42f2, #081827f5);
+}
+
+.kta-practice-page .kta-medal {
+  color: #ffd166;
+}
+
+.kta-practice-page .kta-hint {
+  border-color: #368eaa;
+  background: #0c263a;
+  color: #c8eff8;
+}
+
+.kta-practice-page .kta-done button {
+  border-color: #9af9e6;
+  background: linear-gradient(180deg, #53f2c7, #19b99c);
+  color: #04221f;
+}
+
+.kta-practice-page .kta-foot {
+  border-color: #3285a1;
+  background: #071a2be8;
+  box-shadow: 0 8px 24px #020913a8;
+}
+
+.kta-practice-page .kta-foot button {
+  border-color: #28617a;
+  background: linear-gradient(180deg, #1a3b52, #102538);
+  color: #e0f3fb;
+}
+
+.kta-practice-page .kta-foot button:hover {
+  border-color: #76e4f2;
+}
+
+.kta-practice-page .kta-foot button.exit {
+  border-color: #4bcbe3;
+  background: linear-gradient(180deg, #1689a7, #0b5672);
+}
+
+@media (max-width: 1000px) {
+  .kta-practice-page .kta-main {
+    grid-template-columns: 1fr;
+    padding-top: 20px;
+  }
+
+  .kta-practice-page .kta-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kta-practice-page .kta-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .kta-practice-page .kta-main {
+    padding: 16px 12px;
+  }
+
+  .kta-practice-page .kta-stats {
+    gap: 8px;
+  }
+
+  .kta-practice-page .kta-stat {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+
+  .kta-practice-page .kta-stat-icon {
+    font-size: 24px;
+  }
+
+  .kta-practice-page .kta-km {
+    font-size: 12px;
+  }
+
+  .kta-practice-page .kta-en {
+    font-size: 11px;
+  }
+
+  .kta-practice-page .kta-stat-value {
+    font-size: clamp(18px, 5vw, 26px);
+  }
+
+  .kta-practice-page .kta-board {
+    padding: 10px;
+  }
+
+  .kta-practice-page .kta-text {
+    padding: 12px;
+    font-size: clamp(21px, 6vw, 30px);
+  }
+
+  .kta-practice-page .kta-keyboard {
+    gap: 6px;
+    padding: 10px 7px;
+  }
+
+  .kta-practice-page .kta-krow {
+    gap: 4px;
+  }
+
+  .kta-practice-page .kta-keyboard kbd {
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .kta-practice-page .kta-side {
+    grid-template-columns: 1fr;
+  }
+
+  .kta-practice-page .kta-foot {
+    width: calc(100% - 24px);
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  .kta-practice-page .kta-foot button {
+    margin: 4px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}
+
+/* Restore the original crimson-and-gold palette while improving typing comfort. */
+.kta-practice-page {
+  --maroon: #4a0f14;
+  --deep: #2a0a0d;
+  --gold: #e0a93b;
+  --gold2: #8a5a14;
+  --paper: #fbf1d8;
+  --ok: #3ddc4f;
+  color: #f6e7c1;
+  background: var(--deep);
+}
+
+.kta-practice-page .kta-bg {
+  background-position: center 22%;
+  filter: none;
+}
+
+.kta-practice-page .kta-main {
+  grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) minmax(150px, 190px);
+  gap: 18px;
+  padding: 28px clamp(14px, 2vw, 28px) 20px;
+}
+
+.kta-practice-page .kta-panel {
+  background: linear-gradient(var(--maroon), var(--deep));
+  border-color: var(--gold);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #0005, 0 6px 18px #0008;
+}
+
+.kta-practice-page .kta-stat-value {
+  color: #ffd23f;
+  text-shadow: 0 0 14px #ffd23f33;
+}
+
+.kta-practice-page .kta-stat-icon {
+  color: var(--gold);
+}
+
+.kta-practice-page .kta-title {
+  padding: 7px 28px;
+  border-color: var(--gold);
+  border-radius: 20px;
+  background: var(--maroon);
+  color: #ffd45e;
+  box-shadow: 0 5px 16px #0006;
+}
+
+.kta-practice-page .kta-lesson-nav button {
+  border-color: var(--gold2);
+  background: var(--maroon);
+  color: var(--gold);
+}
+
+.kta-practice-page .kta-bar {
+  border-color: var(--gold2);
+  background: #0008;
+}
+
+.kta-practice-page .kta-bar i {
+  background: linear-gradient(#5dff6b, #1ea82c);
+  box-shadow: none;
+}
+
+.kta-practice-page .kta-bar.gold i {
+  background: linear-gradient(#ffe36b, #d19a14);
+}
+
+.kta-practice-page .kta-text {
+  padding: 18px 22px;
+  border: 0;
+  background: var(--paper);
+  color: #3a1c0c;
+  box-shadow: none;
+  font-size: clamp(25px, 2.6vw, 38px);
+  line-height: 1.8;
+}
+
+.kta-practice-page .kta-text .now {
+  border-radius: 6px;
+  background: var(--ok);
+  color: #17310e;
+  box-shadow: 0 0 0 2px #3ddc4f44;
+}
+
+.kta-practice-page .kta-text .done {
+  color: #8a7b62;
+}
+
+.kta-practice-page .kta-keyboard {
+  padding: 16px;
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #3a1a14, #1a0a08);
+  box-shadow: inset 0 0 24px #000a, 0 10px 28px #0009;
+}
+
+.kta-practice-page .kta-keyboard kbd {
+  position: relative;
+  height: 46px;
+  border-color: var(--gold2);
+  background: linear-gradient(180deg, #522d24, #2b1511);
+  box-shadow: 0 4px 0 #140806, inset 0 1px 0 #ffffff22;
+  color: #f6e7c1;
+}
+
+.kta-practice-page .kta-key-en-shift {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  color: #e3c991;
+  font: 700 14px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.kta-practice-page .kta-key-kh-shift {
+  position: absolute;
+  top: 1px;
+  right: 5px;
+  color: #e0a93b;
+  font: 400 14px/1 'Battambang', sans-serif;
+  pointer-events: none;
+}
+
+.kta-practice-page .kta-key-en {
+  position: absolute;
+  bottom: 3px;
+  left: 6px;
+  color: #f3dfb2;
+  font: 700 clamp(16px, 1.5vw, 20px)/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.kta-practice-page .kta-key-kh {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  color: #fff0cf;
+  font: 700 clamp(16px, 1.5vw, 20px)/1 'Battambang', sans-serif;
+  pointer-events: none;
+}
+
+.kta-practice-page .kta-key-special-en {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  color: #f3dfb2;
+  font: 700 13px/1 system-ui, sans-serif;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.kta-practice-page .kta-key-special-kh {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  left: 3px;
+  color: #fff0cf;
+  font: 700 clamp(12px, 1.15vw, 15px)/1.2 'Battambang', sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+.kta-practice-page .kta-keyboard kbd.mod {
+  border-color: var(--gold2);
+  background: linear-gradient(180deg, #42221b, #24110d);
+  color: #e6cfa0;
+}
+
+.kta-practice-page .kta-keyboard kbd.blank-mod {
+  flex: .8;
+}
+
+.kta-practice-page .kta-keyboard kbd.hit {
+  border-color: #b8ffbf;
+  background: linear-gradient(180deg, #59e86a, #1f9a30);
+  box-shadow: 0 4px 0 #115a1b, 0 0 16px #3ddc4f99;
+  color: #fff;
+}
+
+.kta-practice-page .kta-hands-overlay {
+  width: min(660px, 88%);
+  opacity: .58;
+}
+
+.kta-practice-page .kta-hands-overlay path {
+  fill: #ffffff08;
+  stroke: #f6e7c166;
+}
+
+.kta-practice-page .kta-hands-overlay path.on {
+  fill: #3ddc4f33;
+  stroke: #59e86a;
+  filter: drop-shadow(0 0 8px #3ddc4f);
+}
+
+.kta-practice-page .kta-side .kta-panel {
+  border-color: var(--gold);
+  background: linear-gradient(var(--maroon), var(--deep));
+}
+
+.kta-practice-page .kta-medal {
+  color: var(--gold);
+}
+
+.kta-practice-page .kta-hint {
+  border-color: var(--gold);
+  background: var(--maroon);
+}
+
+.kta-practice-page .kta-done button {
+  border-color: #b8ffbf;
+  background: linear-gradient(180deg, #59e86a, #1f9a30);
+  color: #fff;
+}
+
+.kta-practice-page .kta-foot {
+  border-color: var(--gold);
+  background: #2d0a0dcc;
+  box-shadow: 0 8px 24px #0008;
+}
+
+.kta-practice-page .kta-foot button {
+  border-color: var(--gold2);
+  background: linear-gradient(180deg, #5a161c, #380b10);
+  color: #f6e7c1;
+}
+
+.kta-practice-page .kta-foot button:hover {
+  border-color: var(--gold);
+}
+
+.kta-practice-page .kta-foot button.exit {
+  border-color: #ff8787;
+  background: linear-gradient(180deg, #c92a2a, #8a1818);
+}
+
+@media (max-width: 1000px) {
+  .kta-practice-page .kta-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .kta-practice-page .kta-main {
+    padding: 16px 12px;
+  }
+
+  .kta-practice-page .kta-text {
+    padding: 12px;
+    font-size: clamp(22px, 5.5vw, 30px);
+  }
+
+  .kta-practice-page .kta-keyboard {
+    gap: 6px;
+    padding: 10px 7px;
+  }
+
+  .kta-practice-page .kta-krow {
+    gap: 4px;
+  }
+
+  .kta-practice-page .kta-keyboard kbd {
+    height: 38px;
+    font-size: 15px;
+  }
+}
+
+.kta-practice-page .kta-hint {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 720px);
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4a0f14, #2a0a0d);
+  box-shadow: 0 6px 18px #0008, inset 0 1px 0 #ffffff18;
+  text-align: center;
+}
+
+.kta-practice-page .kta-hint-label {
+  color: #ffd45e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kta-practice-page .kta-hint-keys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  direction: ltr;
+}
+
+.kta-practice-page .kta-hint-key,
+.kta-practice-page .kta-hint-target {
+  min-width: 36px;
+  padding: 5px 12px;
+  border: 1px solid #d6a838;
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff4d4, #e7c77f);
+  color: #32140e;
+  box-shadow: 0 2px 6px #0005;
+  font: 700 clamp(18px, 1.8vw, 24px)/1.2 system-ui, sans-serif;
+}
+
+.kta-practice-page .kta-hint-target {
+  border-color: #31c650;
+  background: linear-gradient(180deg, #72f17b, #36c650);
+  color: #10240f;
+  font-family: 'Battambang', sans-serif;
+}
+
+.kta-practice-page .kta-hint-arrow {
+  color: #ffd45e;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.kta-practice-page .kta-hint-instruction {
+  color: #fff1d2;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.kta-practice-page .kta-hands-overlay path {
+  opacity: .24;
+}
+
+.kta-practice-page .kta-hands-overlay path.on {
+  opacity: 1;
+  stroke-width: 4.5;
+}
+
+.kta-practice-page .kta-keyboard kbd.hit {
+  outline: 2px solid #fff3;
+  outline-offset: 1px;
+}
+
+.kta-practice-page .kta-keyboard kbd.shift-hit {
+  border-color: #fff0a0;
+  background: linear-gradient(180deg, #ffe16b, #d29a1b);
+  box-shadow: 0 4px 0 #80520c, 0 0 14px #ffd84c88;
+  color: #381906;
+}
+
+@media (max-height: 820px) {
+  .kta-practice-page .kta-main {
+    gap: 12px;
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+
+  .kta-practice-page .kta-center {
+    gap: 8px;
+  }
+
+  .kta-practice-page .kta-title {
+    padding: 5px 20px;
+    font-size: 13px;
+  }
+
+  .kta-practice-page .kta-board {
+    padding: 9px 12px;
+  }
+
+  .kta-practice-page .kta-text {
+    margin-top: 8px;
+    padding: 12px 16px;
+    font-size: clamp(22px, 2.1vw, 30px);
+    line-height: 1.48;
+  }
+
+  .kta-practice-page .kta-keyboard {
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .kta-practice-page .kta-krow {
+    gap: 5px;
+  }
+
+  .kta-practice-page .kta-keyboard kbd {
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .kta-practice-page .kta-keyboard kbd.mod {
+    font-size: 11px;
+  }
+
+  .kta-practice-page .kta-stat {
+    padding: 10px;
+  }
+
+  .kta-practice-page .kta-side {
+    gap: 10px;
+  }
+
+  .kta-practice-page .kta-foot {
+    margin-bottom: 4px;
+    padding: 6px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kta-practice-page .kta-keyboard kbd {
+    min-width: 0;
+  }
+
+  .kta-practice-page .kta-hint-instruction {
+    font-size: 13px;
+  }
+
+  .kta-practice-page .kta-hint {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .kta-practice-page .kta-hint-key,
+  .kta-practice-page .kta-hint-target {
+    min-width: 30px;
+    padding: 4px 9px;
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kta-practice-page .kta-keyboard kbd.hit {
+    animation: none;
+  }
+}
