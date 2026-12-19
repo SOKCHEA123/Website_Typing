@@ -1,17 +1,41 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { authService } from './services/authService';
+import { arenaService } from './services/arenaService';
 
-test('navigates between home, practice, challenge, and leaderboard', async () => {
+test('requires login before opening practice, challenge, or leaderboard', async () => {
   render(<App />);
 
   expect(screen.getByRole('heading', { name: /បង្កើនល្បឿនម្រាមដៃ/ })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'ហ្វឹកហាត់' }));
-  expect(screen.getByRole('heading', { name: 'ហ្វឹកហាត់វាយអក្សរខ្មែរតាមលំដាប់' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'ចូលគណនី' })).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'ប្រកួតប្រជែង' }));
-  expect(screen.getByRole('heading', { name: 'ប្រកួតប្រជែងល្បឿនវាយអក្សរខ្មែរ' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'ចូលគណនី' })).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'តារាងពិន្ទុ' }));
-  expect(screen.getByRole('table')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'ចូលគណនី' })).toBeInTheDocument();
+});
+
+test('returns to the leaderboard after a successful login', async () => {
+  const loginSpy = jest
+    .spyOn(authService, 'login')
+    .mockResolvedValue({ user: { email: 'player@example.com' } });
+  const leaderboardSpy = jest.spyOn(arenaService, 'getLeaderboard').mockResolvedValue([]);
+
+  render(<App />);
+
+  await userEvent.click(screen.getByRole('button', { name: 'តារាងពិន្ទុ' }));
+  await userEvent.type(screen.getByLabelText('អ៊ីម៉ែល'), 'player@example.com');
+  await userEvent.type(screen.getByLabelText('ពាក្យសម្ងាត់'), 'password');
+  const loginForm = screen.getByLabelText('អ៊ីម៉ែល').closest('form');
+  await userEvent.click(within(loginForm).getByRole('button', { name: 'ចូលគណនី' }));
+
+  expect(await screen.findByRole('heading', { name: 'តារាងពិន្ទុ' })).toBeInTheDocument();
+  expect(loginSpy).toHaveBeenCalledWith('player@example.com', 'password');
+  expect(leaderboardSpy).toHaveBeenCalled();
+
+  loginSpy.mockRestore();
+  leaderboardSpy.mockRestore();
 });

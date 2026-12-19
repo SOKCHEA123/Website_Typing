@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import English from '../../translate/English';
 import Khmer from '../../translate/Khmer';
 
+// Import រូបភាពពី assets (ប្តូរទៅ image.png បើចង់ប្រើរូបនោះ)
+import logoImg from '../../assets/image.png';
+
 const TRANSLATIONS = {
   EN: English,
   KH: Khmer,
@@ -490,7 +493,7 @@ const Header = ({
             className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 ${s.logoIconBg}`}
           >
             <img
-              src={`${process.env.PUBLIC_URL}/angkor-bg.jpg`}
+              src={logoImg}
               alt={t('brand.logoAlt')}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
             />

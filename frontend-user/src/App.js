@@ -24,13 +24,13 @@ function AppContent() {
   const [lang, setLang] = useState('KH');
   const [user, setUser] = useState(null);
   const [dashboardSection, setDashboardSection] = useState('profile');
+  const [postLoginTab, setPostLoginTab] = useState(null);
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       try {
         const parsedUser = JSON.parse(savedUser);
-        setUser(parsedUser);
         if (parsedUser.lang === 'KH' || parsedUser.lang === 'EN') {
           setLang(parsedUser.lang);
         }
@@ -49,16 +49,39 @@ function AppContent() {
             if (freshUser.lang === 'KH' || freshUser.lang === 'EN') {
               setLang(freshUser.lang);
             }
+          } else {
+            localStorage.removeItem('user');
           }
         })
         .catch(() => {
           authService.logout();
+          localStorage.removeItem('user');
           setUser(null);
         });
     }
   }, []);
 
-  const navigate = (tab) => setActiveTab(tab);
+  const navigate = (tab) => {
+    if (
+      (tab === 'Practice' || tab === 'Challenge' || tab === 'Leaderboard') &&
+      !user
+    ) {
+      setPostLoginTab(tab);
+      setActiveTab('Login');
+      return;
+    }
+
+    if (tab !== 'Login' && postLoginTab) {
+      setPostLoginTab(null);
+    }
+
+    setActiveTab(tab);
+  };
+
+  const navigateAfterLogin = () => {
+    setActiveTab(postLoginTab || 'Home');
+    setPostLoginTab(null);
+  };
 
   const handleLogin = async ({ email, password }) => {
     const data = await authService.login(email, password);
@@ -68,7 +91,7 @@ function AppContent() {
     if (loggedInUser.lang === 'KH' || loggedInUser.lang === 'EN') {
       setLang(loggedInUser.lang);
     }
-    navigate('Home');
+    navigateAfterLogin();
   };
 
   // ទទួល { accessToken, profile } ពី Login.jsx
@@ -92,7 +115,7 @@ function AppContent() {
     if (loggedInUser.lang === 'KH' || loggedInUser.lang === 'EN') {
       setLang(loggedInUser.lang);
     }
-    navigate('Home');
+    navigateAfterLogin();
   };
 
   const handleRegister = async ({ username, email, password }) => {
@@ -102,6 +125,7 @@ function AppContent() {
 
   const handleLogout = () => {
     authService.logout();
+    localStorage.removeItem('user');
     setUser(null);
     navigate('Home');
   };
