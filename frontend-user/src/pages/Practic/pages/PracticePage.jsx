@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import StatCard from '../components/ui/StatCard';
 import TextDisplay from '../components/ui/TextDisplay';
 import KeyboardView from '../components/ui/KeyboardView';
@@ -433,26 +434,41 @@ function PracticeSession({
             />
           </div>
 
-          {finished ? (
-            <div className="kta-panel kta-done">
-              <div className="kta-km" lang="km">
-                {index >= chars.length
-                  ? '🎉 អបអរសាទរ! អ្នកបានវាយចប់ហើយ!'
-                  : '⏱ អស់ពេលហើយ!'}
-              </div>
-              <p>
-                Speed: <strong>{cpm} CPM</strong> &nbsp;|&nbsp; Accuracy:{' '}
-                <strong>{accuracy}%</strong>
-              </p>
-              {saveStatus === 'saving' && (
-                <p role="status">កំពុងរក្សាទុកលទ្ធផល...</p>
-              )}
-              {saveStatus === 'saved' && (
-                <p role="status">បានរក្សាទុកលទ្ធផលទៅគណនីរបស់អ្នក។</p>
-              )}
-              {saveError && <p role="alert">{saveError}</p>}
-              <button onClick={restart}>⟳ លេងម្តងទៀត (Play Again)</button>
-            </div>
+          {finished ? createPortal(
+            <div className="kta-completion-overlay">
+              <section
+                className="kta-panel kta-done"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="kta-completion-title"
+              >
+                <h2 id="kta-completion-title" className="kta-km" lang="km">
+                  {index >= chars.length
+                    ? '🎉 អបអរសាទរ! អ្នកបានវាយចប់ហើយ!'
+                    : '⏱ អស់ពេលហើយ!'}
+                </h2>
+                <p>
+                  Speed: <strong>{cpm} CPM</strong> &nbsp;|&nbsp; Accuracy:{' '}
+                  <strong>{accuracy}%</strong>
+                </p>
+                {saveStatus === 'saving' && (
+                  <p role="status">កំពុងរក្សាទុកលទ្ធផល...</p>
+                )}
+                {saveStatus === 'saved' && (
+                  <p role="status">បានរក្សាទុកលទ្ធផលទៅគណនីរបស់អ្នក។</p>
+                )}
+                {saveError && <p role="alert">{saveError}</p>}
+                <div className="kta-done-actions">
+                  <button className="return-to-lessons" onClick={onExit}>
+                    ← ត្រឡប់ទៅបញ្ជីមេរៀន
+                  </button>
+                  <button className="play-again" onClick={restart}>
+                    ⟳ លេងម្ដងទៀត (Play Again)
+                  </button>
+                </div>
+              </section>
+            </div>,
+            document.body
           ) : (
             <>
               <KeyboardView target={keyboardTarget} />

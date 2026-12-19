@@ -55,6 +55,17 @@ describe('Khmer NIDA keyboard guidance', () => {
     });
   });
 
+  it('converts non-breaking spaces and removes zero-width formatting marks', () => {
+    expect(normalizeNidaText('ក\u00a0ខ')).toBe('ក ខ');
+    expect(normalizeNidaText('ក\u2009ខ\u3000ឃ')).toBe('ក ខ ឃ');
+    expect(normalizeNidaText('ក\u200bខ\ufeff')).toBe('កខ');
+    expect(normalizeNidaText('ក ខ\nគ ឃ\r\nង')).toBe('ក ខ គ ឃ ង');
+    expect(getKeyboardKeyInfo('\u00a0')).toMatchObject({
+      keyLabel: 'Space',
+      physicalKey: 'Space',
+    });
+  });
+
   it('maps physical key positions to the NIDA base and Shift outputs', () => {
     expect(mapPhysicalKeyToKhmer('KeyQ')).toBe('ឆ');
     expect(mapPhysicalKeyToKhmer('KeyQ', true)).toBe('ឈ');

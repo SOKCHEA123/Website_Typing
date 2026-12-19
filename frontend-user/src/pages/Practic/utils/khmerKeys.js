@@ -145,11 +145,14 @@ const MULTI_CHAR_OUTPUTS = [...new Set(
 )].sort((a, b) => Array.from(b).length - Array.from(a).length);
 
 function normalizeNidaOutput(value) {
-  return value.replace(/[\u17fb-\u17ff]/g, (char) => NIDA_COMPOSITION_MAP[char] || char);
+  return value
+    .replace(/[\u17fb-\u17ff]/g, (char) => NIDA_COMPOSITION_MAP[char] || char)
+    .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, ' ')
+    .replace(/[\u200b\ufeff]/g, '');
 }
 
 export function normalizeNidaText(text) {
-  return normalizeNidaOutput(text);
+  return normalizeNidaOutput(text).replace(/[ \t]*(?:\r\n?|\n)[ \t]*/g, ' ');
 }
 
 export function mapKeyToKhmer(key) {
