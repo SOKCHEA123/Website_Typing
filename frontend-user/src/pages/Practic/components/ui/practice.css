@@ -1,64 +1,803 @@
+/* ============================================================
+   KHMER TYPING ARENA — Practice & Selection
+   ============================================================ */
+
+/* --- Fonts --- */
 @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap');
-.kta-page{--maroon:#4a0f14;--deep:#2a0a0d;--gold:#e0a93b;--gold2:#8a5a14;--paper:#fbf1d8;--ok:#3ddc4f;
-  position:relative;overflow:hidden;min-height:100vh;display:flex;flex-direction:column;color:#f6e7c1;font-family:'Battambang',system-ui,sans-serif;background:var(--deep)}
-.kta-bg{position:absolute;inset:0;background-position:center 22%;background-size:cover;animation:ktaKenBurns 24s ease-in-out infinite alternate;pointer-events:none;z-index:0}
-.kta-page>*:not(.kta-bg){position:relative;z-index:1}
-@keyframes ktaKenBurns{0%{transform:scale(1) translateY(0)}100%{transform:scale(1.08) translateY(-1.5%)}}
-.kta-panel{background:linear-gradient(var(--maroon),var(--deep));border:2px solid var(--gold);border-radius:14px;box-shadow:inset 0 0 0 3px #0006,0 6px 18px #0008}
-.kta-nav{display:flex;align-items:center;gap:24px;padding:10px 24px;background:linear-gradient(#5a1118,#2d0a0d);border-bottom:2px solid var(--gold)}
-.kta-brand b{font-family:'Moul';color:var(--gold);font-size:22px;display:block}.kta-brand small{font-size:12px;letter-spacing:.5px}
-.kta-nav nav{display:flex;gap:6px;flex:1;justify-content:center}
-.kta-nav nav button{background:none;border:1px solid transparent;border-radius:10px;color:inherit;padding:6px 16px;display:grid;font:inherit;cursor:pointer}
-.kta-nav nav button.on{background:#a2441c55;border-color:var(--gold)}
-.kta-nav small{font-size:12px;opacity:.85}
-.kta-user{display:flex;align-items:center;gap:10px}.kta-coin{background:#0006;border:1px solid var(--gold);border-radius:20px;padding:4px 14px;color:var(--gold);font-weight:700}
-.kta-main{flex:1;display:grid;grid-template-columns:220px 1fr 220px;gap:18px;padding:72px 24px 10px}
-.kta-stats{display:grid;gap:14px;align-content:start}
-.kta-stat{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px;align-items:center}
-.kta-stat-icon{font-size:34px}.kta-stat-value{grid-column:1/-1;text-align:center;font-size:40px;font-weight:700;color:#ffd23f}
-.kta-km{font-family:'Moul';font-size:15px;color:var(--gold)}.kta-en{font-size:13px}
-.kta-center{display:grid;gap:14px;align-content:start}
-.kta-title{justify-self:center;padding:6px 36px;border:2px solid var(--gold);border-radius:20px;background:var(--maroon);color:var(--gold);font-weight:700}
-.kta-board{padding:14px 18px}
-.kta-progress-row{display:flex;align-items:center;gap:16px;font-size:20px}
-.kta-lesson-nav{display:flex;align-items:center;gap:8px}
-.kta-lesson-nav button{background:var(--maroon);color:var(--gold);border:1px solid var(--gold2);border-radius:6px;padding:2px 8px;font-size:13px;cursor:pointer}
-.kta-bar{flex:1;height:14px;background:#0008;border-radius:8px;overflow:hidden;border:1px solid var(--gold2)}
-.kta-bar i{display:block;height:100%;background:linear-gradient(#5dff6b,#1ea82c);transition:width .15s}
-.kta-bar.gold i{background:linear-gradient(#ffe36b,#d19a14)}
-.kta-text{margin:12px 0 0;padding:16px 20px;background:var(--paper);border-radius:10px;color:#3a1c0c;font-size:clamp(28px,4vw,48px);font-weight:700;line-height:1.5;word-break:keep-all}
-.kta-text .now{background:var(--ok);border-radius:6px}.kta-text .done{color:#8a7b62}
-.kta-keyboard{padding:18px;background:linear-gradient(180deg,#3a1a14,#1a0a08);border:2px solid var(--gold);border-radius:18px;display:grid;gap:9px;box-shadow:inset 0 0 24px #000a,0 10px 28px #0009}
-.kta-krow{display:flex;gap:7px;width:100%}
-.kta-keyboard kbd{flex:1;min-width:0;height:44px;display:grid;place-items:center;font:700 21px 'Battambang',sans-serif;color:#f6e7c1;
-  background:linear-gradient(180deg,#522d24,#2b1511);border:1px solid var(--gold2);border-radius:9px;
-  box-shadow:0 4px 0 #140806,inset 0 1px 0 #ffffff22;transition:transform .08s,box-shadow .08s}
-.kta-keyboard kbd.mod{flex:1.35;font:600 13px system-ui,sans-serif;letter-spacing:.3px;color:#e6cfa0;background:linear-gradient(180deg,#42221b,#24110d)}
-.kta-keyboard kbd.wide{flex:2.1}
-.kta-keyboard kbd.hit{background:linear-gradient(180deg,#59e86a,#1f9a30);color:#fff;border-color:#b8ffbf;box-shadow:0 4px 0 #115a1b,0 0 16px var(--ok);transform:translateY(1px)}
-.kta-keyboard kbd.space{flex:6}
-.kta-kb-wrap{position:relative}
-.kta-hands-overlay{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:min(760px,98%);height:auto;pointer-events:none;z-index:3}
-.kta-shake{animation:ktaShake .2s}
-@keyframes ktaShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.kta-done{padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
-.kta-done button{background:linear-gradient(180deg,#59e86a,#1f9a30);color:#fff;border:1px solid #b8ffbf;border-radius:10px;padding:10px 24px;font:700 15px inherit;cursor:pointer}
-.kta-lessons-wrap{flex:1;display:grid;align-content:center;justify-items:center;gap:24px;padding:40px 24px;max-width:1040px;margin:0 auto;width:100%}
-.kta-lessons-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;width:100%}
-.kta-lesson-card{padding:20px;text-align:left;display:grid;gap:10px;cursor:pointer;color:inherit;font:inherit;transition:transform .15s,border-color .15s}
-.kta-lesson-card:hover{transform:translateY(-4px);border-color:#ffd23f}
-.kta-lesson-card p{margin:0;font-size:20px;color:#fbf1d8;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kta-start-pill{justify-self:start;padding:6px 14px;border-radius:8px;background:linear-gradient(180deg,#59e86a,#1f9a30);color:#fff;font-size:13px;font-weight:700}
-.kta-back-home{background:var(--maroon);color:var(--gold);border:1px solid var(--gold);border-radius:10px;padding:10px 20px;font:inherit;cursor:pointer}
-.kta-hands-overlay path{fill:#ffffff0a;stroke:#f6e7c166;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .12s,fill .12s}
-.kta-hands-overlay path.on{fill:#3ddc4f33;stroke:#59e86a;stroke-width:3.2;filter:drop-shadow(0 0 8px var(--ok))}
-.kta-hint{justify-self:center;padding:4px 30px;border:1px solid var(--gold);border-radius:16px;background:var(--maroon)}
-.kta-side{display:grid;gap:14px;align-content:start}
-.kta-ach,.kta-tip{padding:14px;text-align:center;display:grid;gap:6px}
-.kta-medal{font-size:64px;color:var(--gold)}
-.kta-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(920px,calc(100% - 48px));margin:0 auto 12px;padding:8px 18px;background:#2d0a0dcc;backdrop-filter:blur(8px);border:1.5px solid var(--gold);border-radius:16px;box-shadow:0 8px 24px #0008}
-.kta-foot button{background:linear-gradient(180deg,#5a161c,#380b10);color:inherit;border:1px solid var(--gold2);border-radius:10px;padding:8px 16px;margin-left:8px;font:600 14px inherit;cursor:pointer;transition:transform .12s,border-color .12s}
-.kta-foot button:hover{transform:translateY(-1px);border-color:var(--gold)}
-.kta-foot button:first-child{margin-left:0}
-.kta-foot button.exit{background:linear-gradient(180deg,#c92a2a,#8a1818);border-color:#ff8787}
-@media (max-width:1000px){.kta-main{grid-template-columns:1fr}.kta-stats{grid-template-columns:repeat(3,1fr)}.kta-side{grid-template-columns:1fr 1fr}.kta-keyboard kbd{min-width:30px;height:38px;font-size:18px}}
+
+
+/* ============================================================
+   1. ROOT & THEME
+   ============================================================ */
+.kta-page {
+  --maroon: #4a0f14;
+  --deep:   #2a0a0d;
+  --gold:   #e0a93b;
+  --gold2:  #8a5a14;
+  --paper:  #fbf1d8;
+  --ok:     #3ddc4f;
+
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #f6e7c1;
+  font-family: 'Battambang', system-ui, sans-serif;
+  background: var(--deep);
+}
+
+.kta-bg {
+  position: absolute;
+  inset: 0;
+  background-position: center 22%;
+  background-size: cover;
+  animation: ktaKenBurns 24s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kta-page > *:not(.kta-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ktaKenBurns {
+  0%   { transform: scale(1)    translateY(0); }
+  100% { transform: scale(1.08) translateY(-1.5%); }
+}
+
+
+/* ============================================================
+   2. SHARED PANEL
+   ============================================================ */
+.kta-panel {
+  background: linear-gradient(var(--maroon), var(--deep));
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 3px #0006, 0 6px 18px #0008;
+}
+
+
+/* ============================================================
+   3. NAVIGATION (header)
+   ============================================================ */
+.kta-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 24px;
+  background: linear-gradient(#5a1118, #2d0a0d);
+  border-bottom: 2px solid var(--gold);
+}
+
+.kta-brand b {
+  font-family: 'Moul';
+  color: var(--gold);
+  font-size: 22px;
+  display: block;
+}
+
+.kta-brand small {
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.kta-nav nav {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.kta-nav nav button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: inherit;
+  padding: 6px 16px;
+  display: grid;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kta-nav nav button.on {
+  background: #a2441c55;
+  border-color: var(--gold);
+}
+
+.kta-nav small {
+  font-size: 12px;
+  opacity: .85;
+}
+
+.kta-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kta-coin {
+  background: #0006;
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 4px 14px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+
+/* ============================================================
+   4. MAIN LAYOUT
+   ============================================================ */
+.kta-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 220px;
+  gap: 18px;
+  padding: 72px 24px 10px;
+}
+
+
+/* ============================================================
+   5. STATS (left column)
+   ============================================================ */
+.kta-stats {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.kta-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  padding: 14px;
+  align-items: center;
+}
+
+.kta-stat-icon  { font-size: 34px; }
+
+.kta-stat-value {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 700;
+  color: #ffd23f;
+}
+
+.kta-km { font-family: 'Moul'; font-size: 15px; color: var(--gold); }
+.kta-en { font-size: 13px; }
+
+
+/* ============================================================
+   6. PRACTICE CENTER
+   ============================================================ */
+.kta-center {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.kta-title {
+  justify-self: center;
+  padding: 6px 36px;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  background: var(--maroon);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* Board & progress */
+.kta-board {
+  padding: 14px 18px;
+}
+
+.kta-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 20px;
+}
+
+.kta-lesson-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kta-lesson-nav button {
+  background: var(--maroon);
+  color: var(--gold);
+  border: 1px solid var(--gold2);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.kta-bar {
+  flex: 1;
+  height: 14px;
+  background: #0008;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--gold2);
+}
+
+.kta-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#5dff6b, #1ea82c);
+  transition: width .15s;
+}
+
+.kta-bar.gold i {
+  background: linear-gradient(#ffe36b, #d19a14);
+}
+
+/* Text display */
+.kta-text {
+  margin: 12px 0 0;
+  padding: 16px 20px;
+  background: var(--paper);
+  border-radius: 10px;
+  color: #3a1c0c;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.kta-text .now  { background: var(--ok); border-radius: 6px; }
+.kta-text .done { color: #8a7b62; }
+
+/* Hint chip */
+.kta-hint {
+  justify-self: center;
+  padding: 4px 30px;
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  background: var(--maroon);
+}
+
+/* Error shake */
+.kta-shake {
+  animation: ktaShake .2s;
+}
+
+@keyframes ktaShake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX( 4px); }
+}
+
+/* Done panel */
+.kta-done {
+  padding: 28px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.kta-done button {
+  background: linear-gradient(180deg, #59e86a, #1f9a30);
+  color: #fff;
+  border: 1px solid #b8ffbf;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font: 700 15px inherit;
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   7. KEYBOARD
+   ============================================================ */
+.kta-keyboard {
+  padding: 18px;
+  background: linear-gradient(180deg, #3a1a14, #1a0a08);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  display: grid;
+  gap: 9px;
+  box-shadow: inset 0 0 24px #000a, 0 10px 28px #0009;
+}
+
+.kta-krow {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
+
+.kta-keyboard kbd {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font: 700 21px 'Battambang', sans-serif;
+  color: #f6e7c1;
+  background: linear-gradient(180deg, #522d24, #2b1511);
+  border: 1px solid var(--gold2);
+  border-radius: 9px;
+  box-shadow: 0 4px 0 #140806, inset 0 1px 0 #ffffff22;
+  transition: transform .08s, box-shadow .08s;
+}
+
+.kta-keyboard kbd.mod {
+  flex: 1.35;
+  font: 600 13px system-ui, sans-serif;
+  letter-spacing: .3px;
+  color: #e6cfa0;
+  background: linear-gradient(180deg, #42221b, #24110d);
+}
+
+.kta-keyboard kbd.wide { flex: 2.1; }
+.kta-keyboard kbd.space { flex: 6; }
+
+.kta-keyboard kbd.hit {
+  background: linear-gradient(180deg, #59e86a, #1f9a30);
+  color: #fff;
+  border-color: #b8ffbf;
+  box-shadow: 0 4px 0 #115a1b, 0 0 16px var(--ok);
+  transform: translateY(1px);
+}
+
+/* Hand overlay */
+.kta-kb-wrap {
+  position: relative;
+}
+
+.kta-hands-overlay {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: min(760px, 98%);
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.kta-hands-overlay path {
+  fill: #ffffff0a;
+  stroke: #f6e7c166;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .12s, fill .12s;
+}
+
+.kta-hands-overlay path.on {
+  fill: #3ddc4f33;
+  stroke: #59e86a;
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 8px var(--ok));
+}
+
+
+/* ============================================================
+   8. SIDE PANEL (right column)
+   ============================================================ */
+.kta-side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.kta-ach,
+.kta-tip {
+  padding: 14px;
+  text-align: center;
+  display: grid;
+  gap: 6px;
+}
+
+.kta-medal {
+  font-size: 64px;
+  color: var(--gold);
+}
+
+
+/* ============================================================
+   9. FOOTER
+   ============================================================ */
+.kta-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: min(920px, calc(100% - 48px));
+  margin: 0 auto 12px;
+  padding: 8px 18px;
+  background: #2d0a0dcc;
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #0008;
+}
+
+.kta-foot button {
+  background: linear-gradient(180deg, #5a161c, #380b10);
+  color: inherit;
+  border: 1px solid var(--gold2);
+  border-radius: 10px;
+  padding: 8px 16px;
+  margin-left: 8px;
+  font: 600 14px inherit;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s;
+}
+
+.kta-foot button:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold);
+}
+
+.kta-foot button:first-child { margin-left: 0; }
+
+.kta-foot button.exit {
+  background: linear-gradient(180deg, #c92a2a, #8a1818);
+  border-color: #ff8787;
+}
+
+
+/* ============================================================
+   10. LESSON LISTING (shared)
+   ============================================================ */
+.kta-lessons-wrap {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 40px 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.kta-lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 1040px;
+}
+
+.kta-lesson-card {
+  padding: 20px;
+  text-align: left;
+  display: grid;
+  gap: 10px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: transform .15s, border-color .15s;
+}
+
+.kta-lesson-card:hover {
+  transform: translateY(-4px);
+  border-color: #ffd23f;
+}
+
+.kta-lesson-card p {
+  margin: 0;
+  font-size: 20px;
+  color: #fbf1d8;
+  opacity: .9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kta-start-pill {
+  justify-self: start;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #59e86a, #1f9a30);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kta-back-home {
+  background: var(--maroon);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font: inherit;
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   11. SELECTION PAGE — overrides & hero
+   ============================================================ */
+.kta-selection-page {
+  min-height: calc(100vh - 80px);
+}
+
+.kta-selection-page .kta-bg {
+  background-position: center 42%;
+}
+
+.kta-selection-page .kta-lessons-wrap {
+  max-width: 1120px;
+  padding: clamp(16px, 3vh, 32px) 24px;
+  gap: clamp(12px, 2vh, 20px);
+}
+
+.kta-selection-hero {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* Welcome banner */
+.kta-welcome-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px 6px 8px;
+  border: 1px solid #f0bf45;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5a1118ed, #270607ed);
+  box-shadow: 0 8px 24px #0008, 0 0 20px #e0a93b55;
+}
+
+.kta-welcome-portrait {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  overflow: hidden;
+  border: 2px solid #ffd45e;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 18px #ffb51b66;
+}
+
+.kta-welcome-portrait img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  max-width: none;
+  height: auto;
+  transform: translate(-19%, -7%);
+}
+
+.kta-welcome-copy {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.kta-welcome-copy strong {
+  color: #ffd45e;
+  font-family: 'Moul', 'Battambang', sans-serif;
+  font-size: 14px;
+}
+
+.kta-welcome-copy span {
+  color: #fff0c2;
+  font: 600 11px system-ui, sans-serif;
+  letter-spacing: .08em;
+}
+
+/* Title variant */
+.kta-title.kta-selection-title {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #ffd45e;
+  font-family: 'Moul', 'Battambang', sans-serif;
+  font-size: clamp(20px, 2.5vw, 30px);
+  line-height: 1.45;
+  text-shadow: 0 3px 0 #66140c, 0 5px 16px #000;
+  max-width: 100%;
+}
+
+.kta-selection-subtitle {
+  margin: 0;
+  color: #fff0c2;
+  font-size: clamp(12px, 1.2vw, 14px);
+  text-shadow: 0 2px 6px #000;
+}
+
+.kta-selection-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(380px, 80vw);
+  color: #ffd45e;
+}
+
+.kta-selection-divider span {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #e0a93b);
+}
+
+.kta-selection-divider span:last-child {
+  transform: scaleX(-1);
+}
+
+
+/* ============================================================
+   12. SELECTION PAGE — category cards
+   ============================================================ */
+.kta-selection-page .kta-category-card {
+  position: relative;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 17px;
+  min-height: 164px;
+  padding: 16px;
+  background: linear-gradient(135deg, #610e0be8, #260606f5 72%);
+  border: 2px solid #e6a921;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px #ffdc6b44, 0 12px 30px #170302a6;
+  overflow: hidden;
+}
+
+.kta-selection-page .kta-category-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(#fff0a0, #d88913, #fff0a0);
+}
+
+.kta-selection-page .kta-category-card::after {
+  content: "";
+  position: absolute;
+  right: -44px;
+  top: -64px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: #ffbc2420;
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.kta-selection-page .kta-category-card:hover {
+  transform: translateY(-5px);
+  border-color: #ffe17a;
+  box-shadow:
+    inset 0 0 0 1px #fff0a077,
+    0 16px 34px #170302c7,
+    0 0 24px #e0a93b55;
+}
+
+.kta-lesson-art {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  padding: 9px;
+  border: 1px solid #f3c04b;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff8e4, #f2d89a);
+  box-shadow: 0 5px 18px #0008;
+}
+
+.kta-lesson-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.kta-lesson-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.kta-selection-page .kta-lesson-content strong {
+  color: #fff1c8;
+  font-size: clamp(18px, 2vw, 24px);
+  text-shadow: 0 2px 5px #000;
+}
+
+.kta-selection-page .kta-lesson-description {
+  max-width: 100%;
+  color: #f6dfb4;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kta-selection-page .kta-start-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+  padding: 8px 15px;
+  border: 1px solid #ffe382;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd858, #e9970b);
+  color: #4a1705;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px #0006;
+}
+
+.kta-selection-page .kta-back-home {
+  border: 1px solid #f3c04b;
+  border-radius: 999px;
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #620e0c, #300605);
+  color: #ffe28a;
+  box-shadow: 0 6px 16px #0007;
+  transition: transform .15s, box-shadow .15s;
+}
+
+.kta-selection-page .kta-back-home:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px #0009, 0 0 16px #e0a93b55;
+}
+
+.kta-selection-page .kta-category-card:focus-visible,
+.kta-selection-page .kta-back-home:focus-visible {
+  outline: 3px solid #fff0a0;
+  outline-offset: 4px;
+}
+
+
+/* ============================================================
+   13. RESPONSIVE
+   ============================================================ */
+
+/* Base layout */
+@media (max-width: 1000px) {
+  .kta-main         { grid-template-columns: 1fr; }
+  .kta-stats        { grid-template-columns: repeat(3, 1fr); }
+  .kta-side         { grid-template-columns: 1fr 1fr; }
+  .kta-keyboard kbd { min-width: 30px; height: 38px; font-size: 18px; }
+}
+
+/* Selection page — mobile */
+@media (max-width: 640px) {
+  .kta-selection-page                    { min-height: calc(100vh - 64px); }
+  .kta-selection-page .kta-lessons-wrap  { padding: 22px 16px; }
+  .kta-welcome-banner                    { gap: 10px; padding: 6px 12px 6px 7px; }
+  .kta-welcome-portrait                  { width: 58px; height: 58px; }
+  .kta-welcome-copy strong               { font-size: 12px; }
+  .kta-welcome-copy span                 { font-size: 9px; letter-spacing: 0; }
+
+  .kta-selection-page .kta-category-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 132px;
+    padding: 13px;
+  }
+
+  .kta-lesson-art {
+    width: 68px;
+    height: 68px;
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .kta-selection-page .kta-lesson-description {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

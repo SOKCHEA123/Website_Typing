@@ -13,6 +13,10 @@ const TRANSLATIONS = {
 const getByPath = (obj, path) =>
   path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined), obj);
 
+/* ---------- Shared Smooth Button Motion ---------- */
+const smoothBtnBase =
+  'touch-manipulation select-none transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-200 ease-out active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400/70';
+
 /* ---------- Icons ---------- */
 const icons = {
   home: (
@@ -124,15 +128,15 @@ const themeStyles = {
     'arena-page-background border-primary-500/25 shadow-[0_10px_35px_rgba(0,0,0,0.45)]',
   logoIconBg:
     'border-primary-400/45 bg-primary-500/10 ring-1 ring-primary-300/15 group-hover:border-primary-300/70 group-hover:shadow-[0_0_16px_rgba(245,158,11,0.25)]',
-  logoTitle: 'text-primary-300 group-hover:text-primary-200 transition-colors',
+  logoTitle: 'text-primary-300 group-hover:text-primary-200 transition-colors duration-200',
   logoSub: 'text-primary-300/60',
   nav: 'border-white/10 bg-black/25 backdrop-blur-md shadow-inner',
   navActive:
     'bg-gradient-to-r from-primary-300 via-primary-400 to-primary-500 text-crimson-950 font-bold shadow-[0_0_20px_rgba(245,158,11,0.4)]',
   navInactive:
-    'text-primary-100/80 hover:bg-white/[0.06] hover:text-primary-200 font-semibold',
-  navIconActive: 'text-crimson-950',
-  navIconInactive: 'text-primary-400/85',
+    'text-primary-100/80 hover:-translate-y-[1px] hover:bg-white/[0.07] hover:text-primary-200 font-semibold',
+  navIconActive: 'text-crimson-950 scale-105',
+  navIconInactive: 'text-primary-400/85 group-hover:scale-105',
   mobileBtn:
     'border-primary-400/35 bg-white/[0.04] text-primary-300 hover:border-primary-300/70 hover:bg-primary-500/15',
   mobileMenu:
@@ -140,7 +144,7 @@ const themeStyles = {
   mobileActive:
     'bg-gradient-to-r from-primary-300 via-primary-400 to-primary-500 text-crimson-950 font-bold shadow-[0_0_14px_rgba(245,158,11,0.3)]',
   mobileInactive:
-    'text-primary-100/80 hover:bg-white/[0.06] hover:text-primary-200',
+    'text-primary-100/80 hover:translate-x-1 hover:bg-white/[0.06] hover:text-primary-200',
   flagBtn:
     'border-primary-400/30 bg-white/[0.04] hover:border-primary-300/70 hover:bg-primary-500/15',
   avatarBtn:
@@ -148,11 +152,11 @@ const themeStyles = {
   dropdown:
     'border-primary-500/30 bg-crimson-950/95 backdrop-blur-2xl shadow-[0_16px_45px_rgba(0,0,0,0.75)]',
   menuItem:
-    'text-primary-100/85 hover:bg-primary-500/12 hover:text-primary-200',
+    'text-primary-100/85 hover:translate-x-0.5 hover:bg-primary-500/12 hover:text-primary-200',
   logoutItem:
-    'text-rose-300 hover:bg-rose-500/15 hover:text-rose-200',
+    'text-rose-300 hover:translate-x-0.5 hover:bg-rose-500/15 hover:text-rose-200',
   loginBtn:
-    'from-primary-300 via-primary-400 to-primary-500 text-crimson-950 shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110',
+    'from-primary-300 via-primary-400 to-primary-500 text-crimson-950 shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:-translate-y-[1px] hover:brightness-110 hover:shadow-[0_4px_24px_rgba(245,158,11,0.48)]',
 };
 
 /* ---------- Language Switch ---------- */
@@ -167,12 +171,13 @@ const LanguageSwitch = ({ lang, setLang, t }) => {
       onClick={() => setLang(nextLang)}
       title={titleText}
       aria-label={titleText}
-      className={`group flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 cursor-pointer ${s.flagBtn}`}
+      className={`group flex h-11 w-11 shrink-0 items-center justify-center rounded-full border cursor-pointer ${smoothBtnBase} ${s.flagBtn}`}
     >
       <img
+        key={lang}
         src={FLAG_URLS[lang]}
         alt={t('langSwitch.flagAlt')}
-        className="h-4 w-6 rounded-[2px] object-cover ring-1 ring-white/30 transition-transform duration-200 group-hover:scale-110"
+        className="h-4 w-6 rounded-[2px] object-cover ring-1 ring-white/30 transition-transform duration-300 ease-out group-hover:scale-110"
       />
     </button>
   );
@@ -261,7 +266,7 @@ const UserMenu = ({
         title={displayName}
         aria-label={t('userMenu.ariaLabel')}
         aria-expanded={open}
-        className={`group relative flex items-center gap-2 rounded-full border p-1 pr-2.5 transition-all duration-200 active:scale-95 cursor-pointer ${s.avatarBtn}`}
+        className={`group relative flex items-center gap-2 rounded-full border p-1 pr-2.5 cursor-pointer ${smoothBtnBase} ${s.avatarBtn}`}
       >
         <div className="relative flex h-9 w-9 shrink-0 items-center justify-center">
           <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-crimson-900 text-xs font-bold text-primary-300 ring-2 ring-primary-400/75">
@@ -282,7 +287,7 @@ const UserMenu = ({
         </div>
 
         <span
-          className={`text-primary-300/80 transition-transform duration-200 group-hover:text-primary-200 ${
+          className={`text-primary-300/80 transition-transform duration-300 ease-out group-hover:text-primary-200 ${
             open ? 'rotate-180' : ''
           }`}
         >
@@ -290,90 +295,92 @@ const UserMenu = ({
         </span>
       </button>
 
-      {open && (
-        <div
-          className={`absolute z-50 w-64 overflow-hidden rounded-2xl border p-2 transition-all duration-150 ${
-            s.dropdown
-          } ${compact ? 'bottom-full left-0 mb-2' : 'right-0 mt-2.5'}`}
-        >
-          <div className="mb-1.5 flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.04] p-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-crimson-900 text-sm font-bold text-primary-300 ring-2 ring-primary-400/75">
-              {avatarUrl && !imgError ? (
-                <img
-                  src={avatarUrl}
-                  alt={displayName}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span>{initial}</span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
+      <div
+        className={`absolute z-50 w-64 overflow-hidden rounded-2xl border p-2 transition-[opacity,transform,visibility] duration-200 ease-out ${
+          s.dropdown
+        } ${compact ? 'bottom-full left-0 mb-2 origin-bottom-left' : 'right-0 mt-2.5 origin-top-right'} ${
+          open
+            ? 'pointer-events-auto visible translate-y-0 scale-100 opacity-100'
+            : 'pointer-events-none invisible -translate-y-1.5 scale-95 opacity-0'
+        }`}
+      >
+        <div className="mb-1.5 flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.04] p-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-crimson-900 text-sm font-bold text-primary-300 ring-2 ring-primary-400/75">
+            {avatarUrl && !imgError ? (
+              <img
+                src={avatarUrl}
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span>{initial}</span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p
+              className={`truncate text-sm font-bold text-primary-200 ${fontClass}`}
+              title={displayName}
+            >
+              {displayName}
+            </p>
+            {email && (
               <p
-                className={`truncate text-sm font-bold text-primary-200 ${fontClass}`}
-                title={displayName}
+                className="truncate font-sans text-[11px] text-primary-100/55"
+                title={email}
               >
-                {displayName}
+                {email}
               </p>
-              {email && (
-                <p
-                  className="truncate font-sans text-[11px] text-primary-100/55"
-                  title={email}
-                >
-                  {email}
-                </p>
-              )}
-            </div>
+            )}
           </div>
+        </div>
 
-          <div className="space-y-0.5">
-            <button
-              type="button"
-              onClick={() =>
-                handleAction(
-                  onProfileClick ||
-                    (() => {
-                      window.location.href = '/profile';
-                    })
-                )
-              }
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${s.menuItem} ${fontClass}`}
-            >
-              <span className="text-primary-400">{icons.user}</span>
-              <span>{t('userMenu.profile')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                handleAction(
-                  onSettingsClick ||
-                    (() => {
-                      window.location.href = '/settings';
-                    })
-                )
-              }
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${s.menuItem} ${fontClass}`}
-            >
-              <span className="text-primary-400">{icons.settings}</span>
-              <span>{t('userMenu.settings')}</span>
-            </button>
-          </div>
-
-          <div className="my-1.5 border-t border-white/10" />
+        <div className="space-y-0.5">
+          <button
+            type="button"
+            onClick={() =>
+              handleAction(
+                onProfileClick ||
+                  (() => {
+                    window.location.href = '/profile';
+                  })
+              )
+            }
+            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer ${smoothBtnBase} ${s.menuItem} ${fontClass}`}
+          >
+            <span className="text-primary-400">{icons.user}</span>
+            <span>{t('userMenu.profile')}</span>
+          </button>
 
           <button
             type="button"
-            onClick={() => handleAction(onLogout)}
-            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${s.logoutItem} ${fontClass}`}
+            onClick={() =>
+              handleAction(
+                onSettingsClick ||
+                  (() => {
+                    window.location.href = '/settings';
+                  })
+              )
+            }
+            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer ${smoothBtnBase} ${s.menuItem} ${fontClass}`}
           >
-            <span>{icons.logout}</span>
-            <span>{t('userMenu.logout')}</span>
+            <span className="text-primary-400">{icons.settings}</span>
+            <span>{t('userMenu.settings')}</span>
           </button>
         </div>
-      )}
+
+        <div className="my-1.5 border-t border-white/10" />
+
+        <button
+          type="button"
+          onClick={() => handleAction(onLogout)}
+          className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer ${smoothBtnBase} ${s.logoutItem} ${fontClass}`}
+        >
+          <span>{icons.logout}</span>
+          <span>{t('userMenu.logout')}</span>
+        </button>
+      </div>
     </div>
   );
 };
@@ -410,7 +417,7 @@ const AuthActions = ({
     <button
       type="button"
       onClick={onLoginClick}
-      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r text-sm font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
+      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r text-sm font-semibold cursor-pointer ${smoothBtnBase} ${
         s.loginBtn
       } ${compact ? 'px-4 py-2.5' : 'px-5 py-2.5'}`}
     >
@@ -487,15 +494,15 @@ const Header = ({
         <button
           type="button"
           onClick={() => navigateTo('Home')}
-          className="group flex shrink-0 items-center gap-3 text-left cursor-pointer focus:outline-none"
+          className={`group flex shrink-0 items-center gap-3 text-left cursor-pointer rounded-xl p-1 -m-1 ${smoothBtnBase}`}
         >
           <div
-            className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 ${s.logoIconBg}`}
+            className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 ease-out ${s.logoIconBg}`}
           >
             <img
               src={logoImg}
               alt={t('brand.logoAlt')}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-110"
             />
           </div>
           <div className="flex flex-col leading-tight">
@@ -521,11 +528,15 @@ const Header = ({
                 key={item.id}
                 type="button"
                 onClick={() => navigateTo(item.id)}
-                className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full px-6 py-3 text-[15px] leading-none transition-all duration-200 cursor-pointer ${
+                className={`group inline-flex items-center gap-2.5 whitespace-nowrap rounded-full px-6 py-3 text-[15px] leading-none cursor-pointer ${smoothBtnBase} ${
                   isActive ? s.navActive : s.navInactive
                 }`}
               >
-                <span className={isActive ? s.navIconActive : s.navIconInactive}>
+                <span
+                  className={`transition-transform duration-200 ease-out ${
+                    isActive ? s.navIconActive : s.navIconInactive
+                  }`}
+                >
                   {item.icon}
                 </span>
                 <span className={fontClass}>{t(item.labelKey)}</span>
@@ -553,55 +564,71 @@ const Header = ({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 cursor-pointer lg:hidden ${s.mobileBtn}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full border cursor-pointer lg:hidden ${smoothBtnBase} ${s.mobileBtn}`}
             aria-label={menuAriaLabel}
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? icons.close : icons.menu}
+            <span
+              className={`transition-transform duration-200 ease-out ${
+                mobileMenuOpen ? 'rotate-90 scale-105' : 'rotate-0 scale-100'
+              }`}
+            >
+              {mobileMenuOpen ? icons.close : icons.menu}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile & Tablet Drawer */}
-      {mobileMenuOpen && (
-        <div className={`border-t px-4 py-4 lg:hidden ${s.mobileMenu}`}>
-          <div className="mx-auto max-w-7xl space-y-3">
-            <div className="flex flex-col gap-1.5">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateTo(item.id)}
-                    className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] transition-all duration-200 cursor-pointer ${
-                      isActive ? s.mobileActive : s.mobileInactive
-                    }`}
-                  >
-                    <span className={isActive ? s.navIconActive : s.navIconInactive}>
-                      {item.icon}
-                    </span>
-                    <span className={fontClass}>{t(item.labelKey)}</span>
-                  </button>
-                );
-              })}
-            </div>
+      {/* Mobile & Tablet Drawer (Smooth Height + Fade) */}
+      <div
+        className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out lg:hidden ${
+          mobileMenuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="min-h-0">
+          <div className={`border-t px-4 py-4 ${s.mobileMenu}`}>
+            <div className="mx-auto max-w-7xl space-y-3">
+              <div className="flex flex-col gap-1.5">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navigateTo(item.id)}
+                      className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] cursor-pointer ${smoothBtnBase} ${
+                        isActive ? s.mobileActive : s.mobileInactive
+                      }`}
+                    >
+                      <span
+                        className={`transition-transform duration-200 ease-out ${
+                          isActive ? s.navIconActive : s.navIconInactive
+                        }`}
+                      >
+                        {item.icon}
+                      </span>
+                      <span className={fontClass}>{t(item.labelKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="flex items-center justify-between border-t border-white/10 pt-3.5 md:hidden">
-              <AuthActions
-                lang={lang}
-                t={t}
-                user={user}
-                onLoginClick={handleLogin}
-                onLogout={handleLogout}
-                onProfileClick={handleProfile}
-                onSettingsClick={handleSettings}
-                compact
-              />
+              <div className="flex items-center justify-between border-t border-white/10 pt-3.5 md:hidden">
+                <AuthActions
+                  lang={lang}
+                  t={t}
+                  user={user}
+                  onLoginClick={handleLogin}
+                  onLogout={handleLogout}
+                  onProfileClick={handleProfile}
+                  onSettingsClick={handleSettings}
+                  compact
+                />
+              </div>
             </div>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 };

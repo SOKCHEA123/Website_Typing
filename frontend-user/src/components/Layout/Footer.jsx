@@ -154,6 +154,30 @@ function Footer({ onNavigate, lang = 'KH' }) {
     },
   ];
 
+  const socialLinks = [
+    {
+      id: 'facebook',
+      href: '#facebook',
+      label: t('footer.socialAria.facebook'),
+      iconClass: '-translate-x-[0.5px] -translate-y-[1px]',
+      path: 'M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V22h3.2z',
+    },
+    {
+      id: 'youtube',
+      href: '#youtube',
+      label: t('footer.socialAria.youtube'),
+      iconClass: '',
+      path: 'M21.6 7.2a2.7 2.7 0 00-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 00-1.9 1.9A28.4 28.4 0 002 12a28.4 28.4 0 00.4 4.8 2.7 2.7 0 001.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 001.9-1.9A28.4 28.4 0 0022 12a28.4 28.4 0 00-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z',
+    },
+    {
+      id: 'telegram',
+      href: '#telegram',
+      label: t('footer.socialAria.telegram'),
+      iconClass: '-translate-x-[0.5px] translate-y-[0.5px]',
+      path: 'M9.8 15.4l-.4 5.2c.5 0 .8-.2 1.1-.5l2.6-2.5 5.4 4c1 .5 1.7.3 2-.9l3.6-16.8c.4-1.5-.5-2.1-1.5-1.7L2.1 10.2c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.8 5.8c.6-.4 1.1-.2.7.2L9.8 15.4z',
+    },
+  ];
+
   return (
     <footer
       className={`relative overflow-hidden bg-gradient-to-b from-[#120302] via-[#190504] to-[#0f0202] text-amber-50 border-t border-amber-500/25 ${fontClass}`}
@@ -194,35 +218,36 @@ function Footer({ onNavigate, lang = 'KH' }) {
               {t('footer.description')}
             </p>
 
-            {/* ប៊ូតុងបណ្តាញសង្គម (Social Icons) */}
-            <div className="flex items-center gap-3 pt-1">
-              <a
-                href="#facebook"
-                aria-label={t('footer.socialAria.facebook')}
-                className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V22h3.2z" />
-                </svg>
-              </a>
-              <a
-                href="#youtube"
-                aria-label={t('footer.socialAria.youtube')}
-                className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M21.6 7.2a2.7 2.7 0 00-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 00-1.9 1.9A28.4 28.4 0 002 12a28.4 28.4 0 00.4 4.8 2.7 2.7 0 001.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 001.9-1.9A28.4 28.4 0 0022 12a28.4 28.4 0 00-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z" />
-                </svg>
-              </a>
-              <a
-                href="#telegram"
-                aria-label={t('footer.socialAria.telegram')}
-                className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition-all duration-300"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M9.8 15.4l-.4 5.2c.5 0 .8-.2 1.1-.5l2.6-2.5 5.4 4c1 .5 1.7.3 2-.9l3.6-16.8c.4-1.5-.5-2.1-1.5-1.7L2.1 10.2c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.8 5.8c.6-.4 1.1-.2.7.2L9.8 15.4z" />
-                </svg>
-              </a>
+            {/* ប៊ូតុងបណ្តាញសង្គម (Social Icons) - កែឱ្យស្អាត និងប្រណិត */}
+            <div className="flex items-center gap-3.5 pt-2">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  aria-label={social.label}
+                  title={social.label}
+                  className="group relative w-10 h-10 rounded-xl flex items-center justify-center text-amber-300/90
+                             bg-gradient-to-b from-amber-400/15 via-amber-500/[0.06] to-transparent
+                             border border-amber-400/30
+                             shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_12px_rgba(0,0,0,0.35)]
+                             backdrop-blur-sm transition-all duration-300 ease-out
+                             hover:-translate-y-1 hover:text-amber-200 hover:border-amber-300/70
+                             hover:bg-amber-400/20
+                             hover:shadow-[0_0_18px_rgba(245,158,11,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]
+                             active:scale-95 active:translate-y-0"
+                >
+                  {/* ពន្លឺ Glow ស្រាលៗពេល Hover */}
+                  <span className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-tr from-amber-500/0 via-amber-300/0 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                  <svg
+                    className={`relative w-[18px] h-[18px] shrink-0 transition-transform duration-300 group-hover:scale-110 ${social.iconClass}`}
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d={social.path} />
+                  </svg>
+                </a>
+              ))}
             </div>
           </div>
 
