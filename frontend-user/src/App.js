@@ -53,8 +53,8 @@ function AppContent() {
             localStorage.removeItem('user');
           }
         })
-        .catch(() => {
-          authService.logout();
+        .catch(async () => {
+          await authService.logout();
           localStorage.removeItem('user');
           setUser(null);
         });
@@ -83,15 +83,19 @@ function AppContent() {
     setPostLoginTab(null);
   };
 
+  const applyLoggedInUser = (nextUser) => {
+    localStorage.setItem('user', JSON.stringify(nextUser));
+    setUser(nextUser);
+    if (nextUser.lang === 'KH' || nextUser.lang === 'EN') {
+      setLang(nextUser.lang);
+    }
+    navigateAfterLogin();
+  };
+
   const handleLogin = async ({ email, password }) => {
     const data = await authService.login(email, password);
     const loggedInUser = (data && data.user) || { email };
-    localStorage.setItem('user', JSON.stringify(loggedInUser));
-    setUser(loggedInUser);
-    if (loggedInUser.lang === 'KH' || loggedInUser.lang === 'EN') {
-      setLang(loggedInUser.lang);
-    }
-    navigateAfterLogin();
+    applyLoggedInUser(loggedInUser);
   };
 
   // ទទួល { accessToken, profile } ពី Login.jsx
@@ -110,12 +114,25 @@ function AppContent() {
       : { user: fallbackUser };
 
     const loggedInUser = (data && data.user) || fallbackUser;
-    localStorage.setItem('user', JSON.stringify(loggedInUser));
-    setUser(loggedInUser);
-    if (loggedInUser.lang === 'KH' || loggedInUser.lang === 'EN') {
-      setLang(loggedInUser.lang);
-    }
-    navigateAfterLogin();
+    applyLoggedInUser(loggedInUser);
+  };
+
+  // ទទួល payload ពី TelegramLoginButton.jsx (ដែលផ្ទៀងផ្ទាត់នៅ Backend)
+  const handleTelegramLogin = async (tgUser) => {
+    const fallbackUser = {
+      id: tgUser?.id,
+      name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || tgUser?.username,
+      username: tgUser?.username,
+      avatar: tgUser?.photo_url,
+      provider: 'telegram',
+    };
+
+    const data = authService.loginWithTelegram
+      ? await authService.loginWithTelegram(tgUser)
+      : { user: fallbackUser };
+
+    const loggedInUser = (data && data.user) || fallbackUser;
+    applyLoggedInUser(loggedInUser);
   };
 
   const handleRegister = async ({ username, email, password }) => {
@@ -123,11 +140,14 @@ function AppContent() {
     navigate('Login');
   };
 
-  const handleLogout = () => {
-    authService.logout();
-    localStorage.removeItem('user');
-    setUser(null);
-    navigate('Home');
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+    } finally {
+      localStorage.removeItem('user');
+      setUser(null);
+      navigate('Home');
+    }
   };
 
   const openDashboard = (section) => {
@@ -192,6 +212,7 @@ function AppContent() {
           <Login
             onSubmitAuth={handleLogin}
             onGoogleLogin={handleGoogleLogin}
+            onTelegramLogin={handleTelegramLogin}
             onSwitchToRegister={() => navigate('Register')}
           />
         )}

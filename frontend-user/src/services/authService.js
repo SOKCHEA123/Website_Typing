@@ -7,8 +7,9 @@ export const authService = {
       body: { email, password },
     });
 
-    if (data.token) {
-      setAuthSession(data.token, data.user);
+    const token = data.token || data.access_token;
+    if (token) {
+      setAuthSession(token, data.user);
     }
     return data;
   },
@@ -26,8 +27,22 @@ export const authService = {
       body: { accessToken, profile },
     });
 
-    if (data.token) {
-      setAuthSession(data.token, data.user);
+    const token = data.token || data.access_token;
+    if (token) {
+      setAuthSession(token, data.user);
+    }
+    return data;
+  },
+
+  async loginWithTelegram(telegramPayload) {
+    const data = await apiRequest('/auth/telegram', {
+      method: 'POST',
+      body: telegramPayload,
+    });
+
+    const token = data.token || data.access_token;
+    if (token) {
+      setAuthSession(token, data.user);
     }
     return data;
   },
@@ -46,7 +61,17 @@ export const authService = {
     return currentUser;
   },
 
-  logout() {
-    clearAuthSession();
+  async logout() {
+    const token = getToken();
+    try {
+      if (token) {
+        await apiRequest('/auth/logout', {
+          method: 'POST',
+          token,
+        });
+      }
+    } finally {
+      clearAuthSession();
+    }
   },
 };
