@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     ADMIN_MAIL_FROM_NAME: str = "Typing Cambodia Admin"
     ADMIN_MAIL_HOST: str = "smtp.gmail.com"
     ADMIN_MAIL_PORT: int = 587
+    TELEGRAM_BOT_TOKEN: SecretStr | None = None
+    TELEGRAM_ADMIN_CHAT_ID: str | None = None
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
         "http://localhost:3000",

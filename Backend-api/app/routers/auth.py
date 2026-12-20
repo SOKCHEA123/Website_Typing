@@ -4,10 +4,10 @@ import secrets
 from uuid import uuid4
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request as UrllibRequest, urlopen
 
 import bcrypt
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 from pydantic import AliasChoices, BaseModel, EmailStr, Field
@@ -18,8 +18,9 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.email import send_admin_registration_notification
 from app.db.session import get_db
-from app.models.user import User
 from app.models.revoked_token import RevokedToken
+from app.models.user import User
+from app.services.auth_telegram import send_auth_telegram_alert
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -89,9 +90,54 @@ def create_access_token(user_id: int, role: str) -> str:
 
 
 def build_token_response(user: User) -> TokenResponse:
-    role = user.role or "user"
-    token = create_access_token(user.id, role)
+    role = user.role or "អ្នកប្រើប្រាស់"
+    token = create_access_token(user.id, user.role or "user")
     return TokenResponse(token=token, access_token=token, user=user)
+
+
+def _extract_client_meta(request: Request) -> tuple[str, str]:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip_address = (
+        forwarded.split(",")[0].strip()
+        if forwarded
+        else (request.client.host if request.client else "មិនស្គាល់")
+    )
+    user_agent = request.headers.get("user-agent", "មិនស្គាល់")
+    return ip_address or "មិនស្គាល់", user_agent or "មិនស្គាល់"
+
+
+def _queue_auth_alert(
+    background_tasks: BackgroundTasks,
+    request: Request,
+    *,
+    event: str,
+    user: User | None = None,
+    username: str = "មិនស្គាល់",
+    email: str = "មិនស្គាល់",
+    provider: str = "ពាក្យសម្ងាត់",
+    status_label: str = "ជោគជ័យ",
+) -> None:
+    ip_address, user_agent = _extract_client_meta(request)
+    full_name = (
+        getattr(user, "full_name", None)
+        or getattr(user, "name", None)
+        or (user.username if user else None)
+        or "មិនស្គាល់"
+    )
+    role_label = (user.role if user else None) or "មិនស្គាល់"
+    background_tasks.add_task(
+        send_auth_telegram_alert,
+        event,
+        user.username if user else username,
+        user.email if user else email,
+        user_id=user.id if user else None,
+        full_name=full_name,
+        role=role_label,
+        provider=provider,
+        ip_address=ip_address,
+        user_agent=user_agent,
+        status=status_label,
+    )
 
 
 def get_current_user(
@@ -152,7 +198,7 @@ def _google_request(url: str, access_token: str | None = None) -> dict:
         headers["Authorization"] = f"Bearer {access_token}"
 
     try:
-        with urlopen(Request(url, headers=headers), timeout=8) as response:
+        with urlopen(UrllibRequest(url, headers=headers), timeout=8) as response:
             data = json.loads(response.read().decode("utf-8"))
     except HTTPError:
         raise HTTPException(
@@ -218,11 +264,12 @@ def _unique_google_username(db: Session, requested_name: str, email: str) -> str
 @router.get("/health-db")
 def health_db(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
-    return {"status": "connected"}
+    return {"status": "បានតភ្ជាប់"}
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(
+    request: Request,
     payload: RegisterRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
@@ -251,30 +298,64 @@ def register(
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="ឈ្មោះអ្នកប្រើប្រាស់ ឬអ៊ីមែលនេះមានរួចហើយ។")
+
     background_tasks.add_task(
         send_admin_registration_notification,
         user.username,
         user.email,
     )
+    _queue_auth_alert(
+        background_tasks,
+        request,
+        event="ចុះឈ្មោះ",
+        user=user,
+        provider="ពាក្យសម្ងាត់",
+        status_label="ជោគជ័យ",
+    )
     return build_token_response(user)
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(
+    request: Request,
+    payload: LoginRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     identifier = payload.email.strip()
     user = db.query(User).filter(
         (User.email == identifier.lower()) | (User.username == identifier)
     ).first()
     if not user or not verify_password(payload.password, user.password_hash):
+        _queue_auth_alert(
+            background_tasks,
+            request,
+            event="ចូលគណនីបរាជ័យ",
+            user=user,
+            username=identifier or "មិនស្គាល់",
+            email=identifier.lower() if "@" in identifier else "មិនស្គាល់",
+            provider="ពាក្យសម្ងាត់",
+            status_label="បរាជ័យ",
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។",
         )
+
+    _queue_auth_alert(
+        background_tasks,
+        request,
+        event="ចូលគណនី",
+        user=user,
+        provider="ពាក្យសម្ងាត់",
+        status_label="ជោគជ័យ",
+    )
     return build_token_response(user)
 
 
 @router.post("/google", response_model=TokenResponse)
 def login_with_google(
+    request: Request,
     payload: GoogleLoginRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
@@ -317,6 +398,14 @@ def login_with_google(
             user.email,
         )
 
+    _queue_auth_alert(
+        background_tasks,
+        request,
+        event="ចូលគណនី Google",
+        user=user,
+        provider="Google",
+        status_label="ជោគជ័យ",
+    )
     return build_token_response(user)
 
 
@@ -344,10 +433,18 @@ def change_password(
 
 @router.post("/logout")
 def logout(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    request: Request,
+    background_tasks: BackgroundTasks,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="សូមចូលគណនីជាមុនសិន។",
+        )
+
     payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
     token_id = payload.get("jti")
     if token_id:
@@ -361,4 +458,13 @@ def logout(
             )
         )
         db.commit()
+
+    _queue_auth_alert(
+        background_tasks,
+        request,
+        event="ចាកចេញ",
+        user=current_user,
+        provider="JWT",
+        status_label="ជោគជ័យ",
+    )
     return {"message": "បានចាកចេញពីគណនីដោយជោគជ័យ។"}
