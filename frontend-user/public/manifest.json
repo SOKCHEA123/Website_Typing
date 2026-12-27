@@ -1,18 +1,18 @@
 {
-  "short_name": "Typing Cambodia",
-  "name": "Typing Cambodia — Khmer Typing Arena",
+  "short_name": "Typing | Cambodia",
+  "name": "Typing | Cambodia — Khmer Typing Arena",
   "icons": [
     {
-      "src": "Logo.png?v=2",
+      "src": "/Logo.png?v=2",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "Logo.png?v=2",
+      "src": "/Logo.png?v=2",
       "type": "image/png",
       "sizes": "512x512",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
   "start_url": "/",
