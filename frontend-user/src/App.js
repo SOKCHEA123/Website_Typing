@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { Analytics } from '@vercel/analytics/react';
 import Header from './components/Layout/Header';
 import HeroSection from './components/Home/HeroSection';
 import ArenaShowcase from './components/Home/ArenaShowcase';
@@ -235,6 +236,7 @@ function App() {
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <AppContent />
+      <Analytics />
     </GoogleOAuthProvider>
   );
 }
