@@ -1,8 +1,14 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from './App';
 import { authService } from './services/authService';
 import { arenaService } from './services/arenaService';
+
+// Mock Vercel Analytics - must be before importing App
+jest.mock('@vercel/analytics/react', () => ({
+  Analytics: () => null,
+}), { virtual: true });
+
+import App from './App';
 
 test('requires login before opening practice, challenge, or leaderboard', async () => {
   render(<App />);
