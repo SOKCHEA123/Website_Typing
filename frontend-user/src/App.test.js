@@ -4,6 +4,15 @@ import App from './App';
 import { authService } from './services/authService';
 import { arenaService } from './services/arenaService';
 
+// Mock Vercel Analytics - use virtual mock since package may not be in test environment
+jest.mock(
+  '@vercel/analytics/react',
+  () => ({
+    Analytics: () => null,
+  }),
+  { virtual: true }
+);
+
 test('requires login before opening practice, challenge, or leaderboard', async () => {
   render(<App />);
 
